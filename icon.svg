@@ -1,6 +1,150 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect width="128" height="128" fill="#2a1f18"/>
-  <rect x="18" y="72" width="92" height="38" rx="6" fill="#c9974f"/>
-  <rect x="30" y="46" width="68" height="30" rx="8" fill="#f2d39b"/>
-  <circle cx="64" cy="61" r="8" fill="#2a1f18"/>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="55%" r="70%">
+      <stop offset="0%" stop-color="#1a1230"/>
+      <stop offset="100%" stop-color="#060410"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4900a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d4900a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="face_grad" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#dfa070"/>
+      <stop offset="100%" stop-color="#b06840"/>
+    </radialGradient>
+  </defs>
+
+  <!-- ── BACKGROUND ── -->
+  <rect width="128" height="128" rx="16" fill="url(#bg)"/>
+  <!-- subtle scanlines -->
+  <g opacity="0.04" stroke="#9060e0" stroke-width="0.4">
+    <line x1="0" y1="16" x2="128" y2="16"/><line x1="0" y1="32" x2="128" y2="32"/>
+    <line x1="0" y1="48" x2="128" y2="48"/><line x1="0" y1="64" x2="128" y2="64"/>
+    <line x1="0" y1="80" x2="128" y2="80"/><line x1="0" y1="96" x2="128" y2="96"/>
+    <line x1="0" y1="112" x2="128" y2="112"/>
+  </g>
+  <!-- ambient glow behind character -->
+  <circle cx="64" cy="60" r="54" fill="url(#glow)"/>
+
+  <!-- ── ĐIẾU CÀY (drawn behind character) ── -->
+  <!-- Main bamboo tube: from (18,120) to (110,14) diagonal -->
+  <!-- Lower half of tube -->
+  <line x1="18" y1="120" x2="62" y2="65" stroke="#7aaa38" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Bamboo joint ring 1 -->
+  <rect x="28" y="99" width="8" height="3" rx="1.5" fill="#5a8a20"
+        transform="rotate(-54 32 100)"/>
+  <!-- Bamboo joint ring 2 -->
+  <rect x="42" y="81" width="7" height="3" rx="1.5" fill="#5a8a20"
+        transform="rotate(-54 45 82)"/>
+
+  <!-- WATER CHAMBER (bầu điếu) — round body at mid-point -->
+  <ellipse cx="65" cy="62" rx="11" ry="8" fill="#2d5818" transform="rotate(-54 65 62)"/>
+  <ellipse cx="65" cy="62" rx="9"  ry="6" fill="#3e7224" transform="rotate(-54 65 62)"/>
+  <!-- water inside -->
+  <ellipse cx="67" cy="64" rx="6" ry="3.5" fill="#2878a8" opacity="0.55" transform="rotate(-54 67 64)"/>
+  <!-- chamber highlight -->
+  <ellipse cx="62" cy="59" rx="3" ry="1.8" fill="white" opacity="0.1" transform="rotate(-54 62 59)"/>
+  <!-- Small tobacco bowl (nõ) on side of chamber -->
+  <ellipse cx="72" cy="55" rx="4.5" ry="3" fill="#4a2808" transform="rotate(36 72 55)"/>
+  <ellipse cx="72" cy="55" rx="3"   ry="2" fill="#2a1404" transform="rotate(36 72 55)"/>
+  <!-- ember glow in bowl -->
+  <circle cx="73" cy="54" r="2.2" fill="#ff5500" opacity="0.85"/>
+  <circle cx="73" cy="54" r="1.2" fill="#ffcc00"/>
+
+  <!-- Upper tube: chamber to mouthpiece near face -->
+  <line x1="70" y1="55" x2="108" y2="16" stroke="#7aaa38" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Bamboo joint ring upper -->
+  <rect x="84" y="37" width="7" height="2.5" rx="1.2" fill="#5a8a20"
+        transform="rotate(-54 87 39)"/>
+  <!-- Mouthpiece tip (angled cut) -->
+  <ellipse cx="109" cy="15" rx="3.5" ry="5" fill="#9aca50" transform="rotate(-54 109 15)"/>
+
+  <!-- Smoke wisps from bowl (curling upward) -->
+  <g opacity="0.55" fill="none" stroke-linecap="round">
+    <path d="M74 50 Q70 43 73 37 Q76 31 73 25" stroke="#d0d0e8" stroke-width="1.5"/>
+    <path d="M77 50 Q81 43 78 37 Q75 31 79 26" stroke="#d0d0e8" stroke-width="1.1"/>
+    <path d="M75 48 Q78 40 74 33" stroke="#d0d0e8" stroke-width="0.8" opacity="0.4"/>
+  </g>
+
+  <!-- ── CHARACTER BODY (in front of điếu cày) ── -->
+  <!-- Torso / dark army-green jacket -->
+  <path d="M22 128 Q22 74 38 65 L54 58 L74 58 L90 65 Q106 74 106 128 Z" fill="#223322"/>
+  <!-- jacket lapels / collar -->
+  <path d="M58 58 L64 55 L70 58 L67 66 L61 66 Z" fill="#182818"/>
+  <!-- chest crease lines on jacket -->
+  <line x1="50" y1="75" x2="58" y2="95" stroke="#1a2a1a" stroke-width="1" opacity="0.5"/>
+  <line x1="78" y1="75" x2="70" y2="95" stroke="#1a2a1a" stroke-width="1" opacity="0.5"/>
+
+  <!-- NECK -->
+  <rect x="59" y="48" width="10" height="13" rx="4" fill="url(#face_grad)"/>
+
+  <!-- ── HEAD ── -->
+  <!-- Face base (circle + jaw rect) -->
+  <circle cx="64" cy="32" r="17" fill="url(#face_grad)"/>
+  <rect x="51" y="37" width="26" height="12" rx="6" fill="url(#face_grad)"/>
+
+  <!-- HAIR — messy dark hair -->
+  <path d="M47 29 Q48 9 64 8 Q80 9 81 29 Q76 14 64 13 Q52 14 47 29 Z" fill="#120a04"/>
+  <path d="M47 29 Q42 20 45 14 Q48 10 53 12 Q50 18 47 29 Z" fill="#120a04"/>
+  <path d="M81 29 Q86 20 83 14 Q80 10 75 12 Q78 18 81 29 Z" fill="#120a04"/>
+  <!-- hair strands at top -->
+  <path d="M60 8 Q58 3 61 2" stroke="#120a04" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M67 8 Q70 3 68 1" stroke="#120a04" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M64 8 Q64 3 66 1" stroke="#120a04" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Right ear -->
+  <ellipse cx="81" cy="34" rx="4" ry="5.5" fill="#c0784a"/>
+  <ellipse cx="81" cy="34" rx="2.5" ry="3.5" fill="#a05a30"/>
+
+  <!-- EYEBROWS (furrowed, determined) -->
+  <path d="M52 24 Q57 21 62 23" stroke="#120a04" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M76 24 Q71 21 66 23" stroke="#120a04" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+  <!-- EYES (half-lidded, cool) -->
+  <!-- Left eye -->
+  <path d="M52 28 Q57 26 62 28 Q57 32 52 28 Z" fill="#120a04"/>
+  <circle cx="57" cy="28" r="1.2" fill="white" opacity="0.65"/>
+  <!-- Right eye -->
+  <path d="M76 28 Q71 26 66 28 Q71 32 76 28 Z" fill="#120a04"/>
+  <circle cx="71" cy="28" r="1.2" fill="white" opacity="0.65"/>
+
+  <!-- NOSE -->
+  <path d="M62 31 Q61 35 64 38 Q67 35 66 31" fill="#9a5530" opacity="0.5"/>
+  <circle cx="61" cy="38" r="1.3" fill="#8a4020" opacity="0.6"/>
+  <circle cx="67" cy="38" r="1.3" fill="#8a4020" opacity="0.6"/>
+
+  <!-- MOUTH — slight smirk, cigarette holder on right corner -->
+  <path d="M56 42 Q62 46 70 43" stroke="#8a3818" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- smirk line right corner -->
+  <path d="M70 43 Q72 41 71 40" stroke="#8a3818" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+  <!-- RIGHT HAND gripping upper part of tube near mouthpiece -->
+  <path d="M90 65 Q104 74 103 90 Q101 97 97 95 Q93 83 84 72 Z" fill="#223322"/>
+  <ellipse cx="99" cy="96" rx="7" ry="5" fill="#c0784a" transform="rotate(30 99 96)"/>
+  <!-- finger wrap -->
+  <path d="M95 94 Q100 90 104 93" stroke="#a85a30" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+  <!-- LEFT HAND gripping lower part of tube -->
+  <path d="M38 65 Q24 74 25 90 Q27 97 31 95 Q35 83 44 72 Z" fill="#223322"/>
+  <ellipse cx="28" cy="96" rx="7" ry="5" fill="#c0784a" transform="rotate(-25 28 96)"/>
+  <!-- finger wrap -->
+  <path d="M24 94 Q28 91 32 93" stroke="#a85a30" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+  <!-- ── CẬU VÀNG — small gold silhouette bottom-right ── -->
+  <g transform="translate(84,102)" opacity="0.90">
+    <ellipse cx="16" cy="14" rx="14" ry="8" fill="#c8900a"/>
+    <circle  cx="28" cy="10" r="8" fill="#c8900a"/>
+    <ellipse cx="33" cy="4"  rx="3.5" ry="5" fill="#a07008" transform="rotate(20 33 4)"/>
+    <ellipse cx="35" cy="12" rx="4.5" ry="2.8" fill="#daa828"/>
+    <circle  cx="31" cy="7"  r="1.8" fill="#120a04"/>
+    <circle  cx="39" cy="11" r="1.2" fill="#120a04"/>
+    <path d="M2 10 Q-5 5 -4 -1" stroke="#c8900a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <line x1="9"  y1="21" x2="8"  y2="28" stroke="#a07008" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="16" y1="22" x2="15" y2="29" stroke="#a07008" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="23" y1="22" x2="23" y2="29" stroke="#a07008" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- ── TITLE mark ── -->
+  <text x="5" y="124" font-size="5.5" fill="#ffd700" font-family="monospace"
+        opacity="0.55" letter-spacing="1.2">DESKVERSE</text>
 </svg>

@@ -1,0 +1,220 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
+<rect width="64" height="64" fill="none"/>
+<!-- ground shadow -->
+<rect x="12" y="61" width="38" height="3" fill="rgba(0,0,0,0.17)"/>
+
+<!--  BACKWARDS SNAPBACK CAP (black)  -->
+<!-- dome main body -->
+<rect x="18" y="2"  width="26" height="9"  fill="#111111"/>
+<rect x="16" y="4"  width="3"  height="7"  fill="#111111"/>
+<rect x="43" y="4"  width="3"  height="7"  fill="#111111"/>
+<!-- brim pointing backward (top shadow line) -->
+<rect x="20" y="1"  width="22" height="3"  fill="#0d0d0d"/>
+<rect x="23" y="0"  width="16" height="2"  fill="#090909"/>
+<!-- adjustor strap / snap band at bottom of dome -->
+<rect x="22" y="9"  width="18" height="2"  fill="#1e1e1e"/>
+<rect x="27" y="9"  width="8"  height="2"  fill="#2a2a2a"/>
+<!-- cap sweatband line -->
+<rect x="18" y="10" width="26" height="1"  fill="#181818"/>
+<!-- red logo patch on back panel (visible, facing viewer) -->
+<rect x="27" y="4"  width="8"  height="4"  fill="#cc1111"/>
+<rect x="29" y="5"  width="4"  height="2"  fill="#ff2222"/>
+
+<!--  UNDERCUT (shaved sides visible below cap)  -->
+<rect x="17" y="10" width="4"  height="5"  fill="#1a0d08"/>
+<rect x="41" y="10" width="4"  height="5"  fill="#1a0d08"/>
+<!-- top hair visible at sides of cap -->
+<rect x="18" y="3"  width="2"  height="4"  fill="#2e1d14"/>
+<rect x="42" y="3"  width="2"  height="4"  fill="#2e1d14"/>
+
+<!--  HEAD / FACE  -->
+<rect x="19" y="11" width="24" height="13" fill="#f1c08a"/>
+<!-- cheek shading -->
+<rect x="19" y="14" width="2"  height="7"  fill="#e8ab75"/>
+<rect x="41" y="14" width="2"  height="7"  fill="#e8ab75"/>
+<!-- sharp jawline bottom cut -->
+<rect x="20" y="23" width="22" height="1"  fill="#d4975a"/>
+<!-- ears -->
+<rect x="17" y="13" width="2"  height="6"  fill="#f1c08a"/>
+<rect x="43" y="13" width="2"  height="6"  fill="#f1c08a"/>
+<!-- gold stud earring (left ear) -->
+<rect x="17" y="16" width="2"  height="2"  fill="#e8c030"/>
+
+<!-- eyebrows: thick, sharp, stylish -->
+<rect x="20" y="12" width="8"  height="2"  fill="#1a1008"/>
+<rect x="34" y="12" width="8"  height="2"  fill="#1a1008"/>
+<!-- inner brow highlight -->
+<rect x="20" y="12" width="1"  height="1"  fill="#2e1d14"/>
+<rect x="34" y="12" width="1"  height="1"  fill="#2e1d14"/>
+
+<!-- eyes: half-lidded, cool/confident -->
+<!-- upper eyelid heavy line -->
+<rect x="21" y="14" width="7"  height="1"  fill="#0a0a0a"/>
+<rect x="34" y="14" width="7"  height="1"  fill="#0a0a0a"/>
+<!-- iris (dark brown) -->
+<rect x="22" y="15" width="5"  height="3"  fill="#1a1008"/>
+<rect x="35" y="15" width="5"  height="3"  fill="#1a1008"/>
+<!-- eye shine -->
+<rect x="22" y="15" width="2"  height="2"  fill="#ffffff"/>
+<rect x="35" y="15" width="2"  height="2"  fill="#ffffff"/>
+<!-- lower eyelid -->
+<rect x="22" y="17" width="5"  height="1"  fill="#c4895a"/>
+<rect x="35" y="17" width="5"  height="1"  fill="#c4895a"/>
+
+<!-- nose -->
+<rect x="29" y="17" width="2"  height="2"  fill="#d4975a"/>
+<rect x="28" y="19" width="5"  height="1"  fill="#d4975a"/>
+
+<!-- chin stubble / jawline -->
+<rect x="22" y="22" width="18" height="1"  fill="#c09058"/>
+<rect x="21" y="21" width="3"  height="1"  fill="#c09058"/>
+<rect x="38" y="21" width="3"  height="1"  fill="#c09058"/>
+
+<!-- mouth: confident smirk (right side higher) -->
+<rect x="25" y="20" width="12" height="1"  fill="#9d4d35"/>
+<rect x="24" y="21" width="3"  height="1"  fill="#9d4d35"/>
+<rect x="35" y="20" width="2"  height="1"  fill="#9d4d35"/>
+
+<!--  NECK  -->
+<rect x="27" y="24" width="8"  height="3"  fill="#f1c08a"/>
+
+<!--  GOLD CHAIN NECKLACE  -->
+<rect x="22" y="26" width="18" height="1"  fill="#c8aa30"/>
+<rect x="21" y="27" width="3"  height="1"  fill="#c8aa30"/>
+<rect x="25" y="27" width="12" height="1"  fill="#c8aa30"/>
+<rect x="38" y="27" width="3"  height="1"  fill="#c8aa30"/>
+<!-- pendant (small cross/dog tag shape) -->
+<rect x="29" y="28" width="4"  height="4"  fill="#e0c040"/>
+<rect x="30" y="27" width="2"  height="6"  fill="#e0c040"/>
+
+<!--  BLACK TRACK JACKET  -->
+<!-- main body -->
+<rect x="15" y="24" width="32" height="16" fill="#111111"/>
+<!-- white tee collar visible -->
+<rect x="25" y="24" width="12" height="4"  fill="#e8e8e8"/>
+<rect x="27" y="24" width="8"  height="6"  fill="#e8e8e8"/>
+<!-- jacket collar flaps (black over white) -->
+<rect x="16" y="24" width="8"  height="10" fill="#111111"/>
+<rect x="38" y="24" width="8"  height="10" fill="#111111"/>
+<!-- jacket center zip strip -->
+<rect x="28" y="24" width="6"  height="16" fill="#1a1a1a"/>
+<rect x="30" y="25" width="2"  height="1"  fill="#333333"/>
+<rect x="30" y="27" width="2"  height="1"  fill="#333333"/>
+<rect x="30" y="29" width="2"  height="1"  fill="#333333"/>
+<rect x="30" y="31" width="2"  height="1"  fill="#333333"/>
+<rect x="30" y="33" width="2"  height="1"  fill="#333333"/>
+<!-- ORANGE side panels (streetwear stripes) on jacket body -->
+<rect x="15" y="24" width="4"  height="16" fill="#cc4400"/>
+<rect x="43" y="24" width="4"  height="16" fill="#cc4400"/>
+<!-- shoulder seam lines -->
+<rect x="19" y="24" width="1"  height="16" fill="#222222"/>
+<rect x="42" y="24" width="1"  height="16" fill="#222222"/>
+
+<!--  LEFT ARM (hanging, casual)  -->
+<rect x="8"  y="24" width="7"  height="12" fill="#111111"/>
+<!-- orange stripe on sleeve -->
+<rect x="8"  y="24" width="2"  height="12" fill="#cc4400"/>
+<rect x="10" y="24" width="1"  height="12" fill="#222222"/>
+<!-- cuff band -->
+<rect x="8"  y="34" width="7"  height="2"  fill="#333333"/>
+<!-- hand/fist -->
+<rect x="9"  y="36" width="6"  height="5"  fill="#f1c08a"/>
+<rect x="10" y="37" width="1"  height="3"  fill="#e0a870"/>
+<rect x="12" y="37" width="1"  height="3"  fill="#e0a870"/>
+<rect x="14" y="37" width="1"  height="3"  fill="#e0a870"/>
+
+<!--  RIGHT ARM (holding điếu cày)  -->
+<rect x="47" y="24" width="7"  height="12" fill="#111111"/>
+<!-- orange stripe on sleeve -->
+<rect x="51" y="24" width="2"  height="12" fill="#cc4400"/>
+<rect x="50" y="24" width="1"  height="12" fill="#222222"/>
+<!-- cuff band -->
+<rect x="47" y="34" width="7"  height="2"  fill="#333333"/>
+<!-- hand/fist grasping pipe -->
+<rect x="48" y="36" width="6"  height="5"  fill="#f1c08a"/>
+<rect x="49" y="37" width="1"  height="3"  fill="#e0a870"/>
+<rect x="51" y="37" width="1"  height="3"  fill="#e0a870"/>
+<rect x="53" y="37" width="1"  height="3"  fill="#e0a870"/>
+
+<!--  ĐIẾU CÀY (bamboo water pipe)  -->
+<!-- bamboo tube body (going up from fist, slight diagonal) -->
+<rect x="50" y="4"  width="4"  height="33" fill="#c8a060"/>
+<!-- bamboo tube highlight (left face) -->
+<rect x="50" y="4"  width="1"  height="33" fill="#daba78"/>
+<!-- bamboo tube shadow (right face) -->
+<rect x="53" y="4"  width="1"  height="33" fill="#a07838"/>
+<!-- bamboo joint rings (đốt tre) -->
+<rect x="49" y="12" width="6"  height="2"  fill="#8a6030"/>
+<rect x="49" y="22" width="6"  height="2"  fill="#8a6030"/>
+<rect x="49" y="32" width="6"  height="2"  fill="#8a6030"/>
+<!-- joint ring highlight -->
+<rect x="50" y="12" width="4"  height="1"  fill="#b08848"/>
+<rect x="50" y="22" width="4"  height="1"  fill="#b08848"/>
+<!-- water inside (bottom gurgles) - dark water hint at bottom -->
+<rect x="50" y="34" width="4"  height="3"  fill="#4a6a8a"/>
+
+<!-- điếu bowl (chén điếu) - sticks out to the right -->
+<rect x="54" y="17" width="6"  height="5"  fill="#5a3a20"/>
+<rect x="55" y="18" width="4"  height="3"  fill="#3a2010"/>
+<!-- bowl rim -->
+<rect x="54" y="17" width="6"  height="1"  fill="#8a5a30"/>
+<!-- tobacco ember glow inside bowl -->
+<rect x="56" y="19" width="2"  height="2"  fill="#ff6600"/>
+<rect x="56" y="19" width="2"  height="1"  fill="#ffaa00"/>
+
+<!-- smoke wisps from bowl top -->
+<rect x="57" y="14" width="1"  height="2"  fill="rgba(200,200,200,0.6)"/>
+<rect x="58" y="11" width="1"  height="2"  fill="rgba(200,200,200,0.4)"/>
+<rect x="56" y="9"  width="1"  height="2"  fill="rgba(200,200,200,0.3)"/>
+
+<!-- pipe mouthpiece top (tẩu hút) -->
+<rect x="50" y="2"  width="4"  height="3"  fill="#8a6030"/>
+<rect x="51" y="2"  width="2"  height="2"  fill="#2a1a08"/>
+
+<!-- smoke from mouthpiece top -->
+<rect x="51" y="0"  width="2"  height="2"  fill="rgba(180,180,180,0.5)"/>
+
+<!--  BELT  -->
+<rect x="15" y="40" width="32" height="2"  fill="#1a1a1a"/>
+<!-- side-release buckle (left) -->
+<rect x="24" y="39" width="14" height="4"  fill="#444444"/>
+<rect x="26" y="39" width="10" height="4"  fill="#555555"/>
+<!-- buckle center gap -->
+<rect x="30" y="39" width="2"  height="4"  fill="#222222"/>
+
+<!--  BLACK TRACK PANTS  -->
+<!-- left leg -->
+<rect x="16" y="42" width="12" height="16" fill="#111111"/>
+<!-- right leg -->
+<rect x="33" y="42" width="12" height="16" fill="#111111"/>
+<!-- centre shadow -->
+<rect x="28" y="42" width="5"  height="16" fill="#0a0a0a"/>
+<!-- ORANGE side stripe (left) -->
+<rect x="16" y="42" width="2"  height="16" fill="#cc4400"/>
+<!-- ORANGE side stripe (right) -->
+<rect x="43" y="42" width="2"  height="16" fill="#cc4400"/>
+<!-- pant seam highlight -->
+<rect x="27" y="42" width="1"  height="16" fill="#1e1e1e"/>
+<rect x="44" y="42" width="1"  height="16" fill="#1e1e1e"/>
+<!-- cargo pocket (left leg) -->
+<rect x="19" y="46" width="7"  height="6"  fill="#0a0a0a"/>
+<rect x="22" y="51" width="4"  height="1"  fill="#1a1a1a"/>
+
+<!--  SNEAKERS (white chunky Air Force style)  -->
+<!-- left shoe -->
+<rect x="14" y="58" width="16" height="5"  fill="#e8e8e8"/>
+<rect x="14" y="61" width="16" height="2"  fill="#888888"/>
+<rect x="13" y="58" width="3"  height="5"  fill="#dddddd"/>
+<!-- left shoe Nike swoosh hint (grey curve) -->
+<rect x="17" y="59" width="7"  height="1"  fill="#aaaaaa"/>
+<rect x="19" y="60" width="5"  height="1"  fill="#aaaaaa"/>
+<!-- left lace area -->
+<rect x="15" y="58" width="12" height="1"  fill="#cccccc"/>
+<!-- right shoe -->
+<rect x="33" y="58" width="16" height="5"  fill="#e8e8e8"/>
+<rect x="33" y="61" width="16" height="2"  fill="#888888"/>
+<rect x="32" y="58" width="3"  height="5"  fill="#dddddd"/>
+<rect x="38" y="59" width="7"  height="1"  fill="#aaaaaa"/>
+<rect x="36" y="60" width="5"  height="1"  fill="#aaaaaa"/>
+<rect x="34" y="58" width="12" height="1"  fill="#cccccc"/>
+</svg>

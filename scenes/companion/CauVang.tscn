@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/companion/cau_vang.gd" id="1_it0ho"]
+[ext_resource type="Texture2D" path="res://assets/art/cau_vang.svg" id="2_n4ff1"]
+
+[node name="CauVang" type="Node2D"]
+script = ExtResource("1_it0ho")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_n4ff1")
+position = Vector2(0, -8)
+scale = Vector2(0.8, 0.8)

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190" viewBox="0 0 260 190">
+
+  <defs>
+    <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4fc3dc"/>
+      <stop offset="100%" stop-color="#1e7f96"/>
+    </linearGradient>
+
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d6f82"/>
+      <stop offset="100%" stop-color="#1c4f5e"/>
+    </linearGradient>
+
+    <linearGradient id="counterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#235765"/>
+      <stop offset="100%" stop-color="#163f4b"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Ground Shadow -->
+  <ellipse cx="130" cy="175" rx="95" ry="10" fill="#000" opacity="0.18"/>
+
+  <!-- Roof -->
+  <rect x="20" y="35" width="220" height="28"
+        rx="10"
+        fill="url(#roofGrad)"
+        stroke="#166879"
+        stroke-width="3"
+        filter="url(#softShadow)"/>
+
+  <!-- Decorative stripes -->
+  <g opacity="0.25">
+    <rect x="30" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="50" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="70" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="90" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="110" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="130" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="150" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="170" y="35" width="8" height="28" fill="#ffffff"/>
+    <rect x="190" y="35" width="8" height="28" fill="#ffffff"/>
+  </g>
+
+  <!-- Back Wall -->
+  <rect x="25" y="63" width="210" height="90"
+        rx="18"
+        fill="url(#wallGrad)"
+        stroke="#143f4b"
+        stroke-width="3"
+        filter="url(#softShadow)"/>
+
+  <!-- Side pillars -->
+  <rect x="35" y="75" width="40" height="65" rx="10" fill="#183e49"/>
+  <rect x="185" y="75" width="40" height="65" rx="10" fill="#183e49"/>
+
+  <!-- Counter middle -->
+  <rect x="85" y="75" width="90" height="65"
+        rx="14"
+        fill="url(#counterGrad)"/>
+
+  <!-- Drink machine -->
+  <rect x="92" y="95" width="16" height="32"
+        rx="4"
+        fill="#e74c3c"
+        stroke="#a61e1e"
+        stroke-width="2"/>
+
+  <rect x="96" y="88" width="8" height="8"
+        rx="2"
+        fill="#ecf0f1"/>
+
+  <!-- Glass cups -->
+  <rect x="115" y="105" width="12" height="25"
+        rx="3"
+        fill="#b8f2e6"
+        opacity="0.8"/>
+
+  <rect x="132" y="105" width="12" height="25"
+        rx="3"
+        fill="#b8f2e6"
+        opacity="0.8"/>
+
+  <!-- Tea jar -->
+  <rect x="150" y="100" width="22" height="28"
+        rx="6"
+        fill="#d9a441"
+        stroke="#9a6f22"
+        stroke-width="2"/>
+
+  <rect x="150" y="96" width="22" height="6"
+        rx="3"
+        fill="#fff3d6"/>
+
+  <!-- Signboard -->
+  <rect x="75" y="8" width="110" height="34"
+        rx="12"
+        fill="#dff6ff"
+        stroke="#9bd4e6"
+        stroke-width="3"
+        filter="url(#softShadow)"/>
+
+  <rect x="80" y="13" width="100" height="24"
+        rx="8"
+        fill="#1c4f5e"/>
+
+</svg>

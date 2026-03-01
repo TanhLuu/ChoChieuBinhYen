@@ -1,0 +1,17 @@
+<svg width="2400" height="1400" viewBox="0 0 2400 1400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pho_bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#45322a"/>
+      <stop offset="100%" stop-color="#231915"/>
+    </linearGradient>
+  </defs>
+  <rect width="2400" height="1400" fill="url(#pho_bg)"/>
+  <rect x="0" y="760" width="2400" height="640" fill="#49372f"/>
+  <rect x="0" y="930" width="2400" height="90" fill="#2f2722"/>
+  <rect x="130" y="170" width="440" height="540" fill="#5a4034"/>
+  <rect x="610" y="210" width="380" height="500" fill="#553c31"/>
+  <rect x="1680" y="170" width="600" height="540" fill="#523a2f"/>
+  <rect x="930" y="760" width="280" height="44" fill="#a4513c"/>
+  <rect x="1360" y="760" width="260" height="44" fill="#8f4332"/>
+  <rect x="260" y="300" width="120" height="44" fill="#d1b75a"/>
+</svg>

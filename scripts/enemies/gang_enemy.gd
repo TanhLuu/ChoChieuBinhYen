@@ -1,0 +1,332 @@
+class_name GangEnemy
+extends CharacterBody2D
+
+const ENEMY_TEX_VENDOR := preload("res://assets/art/hub/npc_vendor.svg")
+const ENEMY_TEX_OLDMAN := preload("res://assets/art/hub/npc_oldman.svg")
+const ENEMY_TEX_CUSTOMER := preload("res://assets/art/hub/npc_customer.svg")
+const ENEMY_TEX_FEMALE_VENDOR := preload("res://assets/art/hub/npc_female_vendor.svg")
+const ENEMY_TEX_FEMALE_TEA := preload("res://assets/art/hub/npc_female_tea.svg")
+const ENEMY_TEX_FEMALE_CITIZEN := preload("res://assets/art/hub/npc_female_citizen.svg")
+
+signal defeated(money_drop: int)
+
+@export var hp_max: float = 40.0
+@export var move_speed: float = 120.0
+@export var contact_damage: float = 8.0
+@export var money_drop: int = 18
+
+var hp: float = 40.0
+var target: DeskversePlayer
+var _stun_until: float = 0.0
+var _attack_cd: float = 0.0
+var enemy_name: String = "Địch"
+var role_id: String = "street_brawler"
+var skill_id: String = "heavy_hit"
+var is_boss: bool = false
+var skill_color: Color = Color(0.95, 0.35, 0.3)
+var _skill_cd: float = 0.0
+var _frenzy_timer: float = 0.0
+var _guard_timer: float = 0.0
+var boss_damage_min: float = 5.0
+var boss_damage_max: float = 10.0
+var boss_keep_distance: float = 96.0
+var boss_chase_distance: float = 220.0
+var _skill_flash_tween: Tween
+var _name_tag: Label
+var _vfx_particles: CPUParticles2D
+var profile_texture: Texture2D
+
+@onready var sprite: Sprite2D = $Sprite2D
+
+
+func _ready() -> void:
+	hp = hp_max
+	add_to_group("enemy")
+	_ensure_name_tag()
+	_ensure_skill_particles()
+	_apply_profile_visuals()
+
+
+func _physics_process(delta: float) -> void:
+	if target == null:
+		return
+
+	if Time.get_unix_time_from_system() < _stun_until:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	_frenzy_timer = maxf(0.0, _frenzy_timer - delta)
+	_guard_timer = maxf(0.0, _guard_timer - delta)
+	_skill_cd = maxf(0.0, _skill_cd - delta)
+
+	var to_target := target.global_position - global_position
+	var speed_mult: float = 1.35 if _frenzy_timer > 0.0 else 1.0
+	var distance_to_target: float = to_target.length()
+	if is_boss:
+		if distance_to_target < boss_keep_distance and distance_to_target > 1.0:
+			velocity = -to_target.normalized() * move_speed * 0.7
+		elif distance_to_target > boss_chase_distance:
+			velocity = to_target.normalized() * move_speed * speed_mult * 0.92
+		elif distance_to_target > 1.0:
+			var side_direction := Vector2(-to_target.y, to_target.x).normalized()
+			var side_sign: float = 1.0 if int(Time.get_ticks_msec() / 420) % 2 == 0 else -1.0
+			velocity = side_direction * move_speed * 0.34 * side_sign
+		else:
+			velocity = Vector2.ZERO
+	else:
+		# Dừng ở khoảng cách đánh tay để không trùm lên nhau
+		if distance_to_target > 42.0:
+			velocity = to_target.normalized() * move_speed * speed_mult
+		else:
+			velocity = Vector2.ZERO
+
+	# Lực đẩy nhau giữa các địch để không xếp chồng
+	var separation_force := Vector2.ZERO
+	for other_node in get_tree().get_nodes_in_group("enemy"):
+		if other_node == self:
+			continue
+		if not other_node is GangEnemy:
+			continue
+		var other := other_node as GangEnemy
+		var diff: Vector2 = global_position - other.global_position
+		var dist: float = diff.length()
+		if dist > 0.1 and dist < 38.0:
+			separation_force += diff.normalized() * (38.0 - dist) * 2.2
+	velocity += separation_force
+
+	move_and_slide()
+	sprite.flip_h = velocity.x < 0.0
+
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if distance_to_target < 36.0 and _attack_cd <= 0.0:
+		_do_contact_attack()
+		_attack_cd = 0.9
+
+	if _skill_cd <= 0.0:
+		_try_cast_skill(to_target)
+
+
+func set_target(value: DeskversePlayer) -> void:
+	target = value
+
+
+func configure_profile(profile: Dictionary) -> void:
+	enemy_name = String(profile.get("name", enemy_name))
+	role_id = String(profile.get("role_id", role_id))
+	skill_id = String(profile.get("skill", skill_id))
+	profile_texture = null
+	var texture_path: String = String(profile.get("texture_path", ""))
+	if !texture_path.is_empty() and ResourceLoader.exists(texture_path):
+		var loaded_resource: Resource = load(texture_path)
+		if loaded_resource is Texture2D:
+			profile_texture = loaded_resource as Texture2D
+	is_boss = bool(profile.get("is_boss", false))
+	boss_damage_min = float(profile.get("boss_damage_min", boss_damage_min))
+	boss_damage_max = maxf(boss_damage_min, float(profile.get("boss_damage_max", boss_damage_max)))
+	boss_keep_distance = float(profile.get("boss_keep_distance", boss_keep_distance))
+	boss_chase_distance = maxf(boss_keep_distance + 20.0, float(profile.get("boss_chase_distance", boss_chase_distance)))
+	skill_color = profile.get("color", skill_color)
+	if is_boss:
+		if !is_in_group("boss_enemy"):
+			add_to_group("boss_enemy")
+	else:
+		if is_in_group("boss_enemy"):
+			remove_from_group("boss_enemy")
+	if is_inside_tree():
+		_apply_profile_visuals()
+
+
+func take_damage(amount: float) -> void:
+	var incoming: float = amount
+	if _guard_timer > 0.0:
+		incoming *= 0.5
+	hp = maxf(0.0, hp - incoming)
+	if hp <= 0.0:
+		defeated.emit(money_drop)
+		queue_free()
+
+
+func apply_stun(seconds: float) -> void:
+	_stun_until = maxf(_stun_until, Time.get_unix_time_from_system() + seconds)
+
+
+func _do_contact_attack() -> void:
+	if target == null:
+		return
+	var damage: float
+	if is_boss:
+		# Boss đánh 5–10 máu tùy loại
+		damage = randf_range(boss_damage_min, boss_damage_max)
+		if skill_id == "poison":
+			damage *= 1.1
+	else:
+		# Lính thường đánh 0–1 sát thương
+		damage = randf_range(0.0, 1.0)
+		if skill_id == "poison":
+			damage *= 1.1
+	_apply_damage_to_player(damage)
+
+
+func _try_cast_skill(to_target: Vector2) -> void:
+	if target == null:
+		return
+	var dist: float = to_target.length()
+	match skill_id:
+		"dash":
+			if dist >= 90.0 and dist <= 260.0:
+				global_position += to_target.normalized() * 80.0
+				if global_position.distance_to(target.global_position) < 42.0:
+					_apply_damage_to_player(contact_damage * 1.35)
+				_skill_cd = 2.2
+				_play_skill_flash(1.12)
+		"guard":
+			_guard_timer = 2.6
+			_skill_cd = 3.8
+			_play_skill_flash(1.08)
+		"heavy_hit":
+			if dist < 64.0:
+				_apply_damage_to_player(contact_damage * 1.7)
+				_skill_cd = 2.4
+				_play_skill_flash(1.16)
+		"burst":
+			if dist < 320.0:
+				_apply_damage_to_player(contact_damage * 0.8)
+				_apply_damage_to_player(contact_damage * 0.8)
+				_skill_cd = 2.8
+				_play_skill_flash(1.06)
+		"blink":
+			if dist >= 120.0 and dist <= 340.0:
+				global_position = target.global_position + Vector2(randf_range(-42.0, 42.0), randf_range(-42.0, 42.0))
+				_skill_cd = 3.1
+				_play_skill_flash(1.1)
+		"stomp":
+			if dist < 120.0:
+				_apply_damage_to_player(contact_damage * 1.05, true)
+				_skill_cd = 3.0
+				_play_skill_flash(1.14)
+		"poison":
+			if dist < 220.0:
+				_apply_damage_to_player(contact_damage * 0.5)
+				_apply_damage_to_player(contact_damage * 0.5)
+				_apply_damage_to_player(contact_damage * 0.5)
+				_skill_cd = 3.4
+				_play_skill_flash(1.08)
+		"frenzy":
+			_frenzy_timer = 3.8
+			_skill_cd = 4.6
+			_play_skill_flash(1.2)
+		"overlord":
+			if dist < 210.0:
+				_apply_damage_to_player(contact_damage * 1.25, true)
+			_frenzy_timer = 2.8
+			_guard_timer = 2.8
+			_skill_cd = 4.8
+			_play_skill_flash(1.28)
+		"warlord":
+			if dist < 180.0:
+				_apply_damage_to_player(contact_damage * 2.0)
+			_skill_cd = 4.2
+			_play_skill_flash(1.22)
+		"shadow":
+			if dist <= 360.0:
+				global_position = target.global_position + Vector2(randf_range(-26.0, 26.0), randf_range(-26.0, 26.0))
+				_apply_damage_to_player(contact_damage * 1.1, true)
+				_skill_cd = 4.0
+				_play_skill_flash(1.24)
+		_:
+			_skill_cd = 3.0
+
+
+func _apply_damage_to_player(amount: float, true_damage: bool = false) -> void:
+	if target == null:
+		return
+	var final_damage: float = amount
+	if is_boss:
+		final_damage = clampf(final_damage, boss_damage_min, boss_damage_max)
+	if true_damage:
+		target.take_true_damage(final_damage)
+	else:
+		target.take_damage(final_damage)
+
+
+func _apply_profile_visuals() -> void:
+	if sprite != null:
+		var tex: Texture2D = _resolve_role_texture()
+		if tex != null:
+			sprite.texture = tex
+		sprite.modulate = skill_color
+		sprite.scale = Vector2.ONE * (0.98 if !is_boss else 1.32)
+	if _name_tag != null:
+		_name_tag.text = enemy_name if !is_boss else "👑 %s" % enemy_name
+		_name_tag.add_theme_color_override("font_color", skill_color.lightened(0.2))
+	if _vfx_particles != null:
+		_vfx_particles.color = skill_color.lightened(0.15)
+		_vfx_particles.amount = 10 if !is_boss else 16
+
+
+func _play_skill_flash(scale_mul: float) -> void:
+	if sprite == null:
+		return
+	if _vfx_particles != null:
+		_vfx_particles.emitting = false
+		_vfx_particles.emitting = true
+	if _skill_flash_tween != null:
+		_skill_flash_tween.kill()
+	var base_scale: Vector2 = Vector2.ONE * (0.98 if !is_boss else 1.32)
+	sprite.scale = base_scale
+	_skill_flash_tween = create_tween()
+	_skill_flash_tween.tween_property(sprite, "scale", base_scale * scale_mul, 0.08)
+	_skill_flash_tween.tween_property(sprite, "scale", base_scale, 0.12)
+
+
+func _ensure_name_tag() -> void:
+	if _name_tag != null:
+		return
+	_name_tag = Label.new()
+	_name_tag.position = Vector2(-52, -42)
+	_name_tag.size = Vector2(104, 20)
+	_name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_tag.add_theme_font_size_override("font_size", 11)
+	_name_tag.modulate = Color(0.95, 0.95, 1.0, 0.95)
+	add_child(_name_tag)
+
+
+func _ensure_skill_particles() -> void:
+	if _vfx_particles != null:
+		return
+	_vfx_particles = CPUParticles2D.new()
+	_vfx_particles.position = Vector2(0.0, -6.0)
+	_vfx_particles.one_shot = true
+	_vfx_particles.emitting = false
+	_vfx_particles.amount = 10
+	_vfx_particles.lifetime = 0.28
+	_vfx_particles.initial_velocity_min = 20.0
+	_vfx_particles.initial_velocity_max = 52.0
+	_vfx_particles.gravity = Vector2(0.0, 60.0)
+	_vfx_particles.scale_amount_min = 1.0
+	_vfx_particles.scale_amount_max = 1.6
+	_vfx_particles.spread = 180.0
+	add_child(_vfx_particles)
+
+
+func _resolve_role_texture() -> Texture2D:
+	if profile_texture != null:
+		return profile_texture
+	if role_id.find("boss_") != -1:
+		return ENEMY_TEX_VENDOR
+	if role_id.find("assassin") != -1 or role_id.find("shadow") != -1 or role_id.find("silent") != -1:
+		return ENEMY_TEX_FEMALE_VENDOR
+	if role_id.find("gunner") != -1 or role_id.find("sniper") != -1 or role_id.find("shooter") != -1:
+		return ENEMY_TEX_CUSTOMER
+	if role_id.find("guard") != -1 or role_id.find("captain") != -1:
+		return ENEMY_TEX_VENDOR
+	if role_id.find("chemist") != -1 or role_id.find("venom") != -1 or role_id.find("toxic") != -1:
+		return ENEMY_TEX_FEMALE_TEA
+	if role_id.find("blade") != -1 or role_id.find("katana") != -1 or role_id.find("ronin") != -1:
+		return ENEMY_TEX_OLDMAN
+	if role_id.find("brute") != -1 or role_id.find("enforcer") != -1 or role_id.find("brawler") != -1:
+		return ENEMY_TEX_OLDMAN
+	if role_id.find("vendor") != -1 or role_id.find("market") != -1:
+		return ENEMY_TEX_FEMALE_CITIZEN
+	return ENEMY_TEX_CUSTOMER

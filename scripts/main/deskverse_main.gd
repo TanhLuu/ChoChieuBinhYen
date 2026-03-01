@@ -1,0 +1,2315 @@
+extends Node2D
+
+const PLAYER_SCENE := preload("res://scenes/player/DeskversePlayer.tscn")
+const DOG_SCENE := preload("res://scenes/companion/CauVangCompanion.tscn")
+const ENEMY_SCENE := preload("res://scenes/enemies/GangEnemy.tscn")
+const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
+const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
+const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
+
+@onready var hub_world: HubWorld = $Worlds/HubWorld
+@onready var dark_world: DarkWorld = $Worlds/DarkWorld
+@onready var entities: Node2D = $Entities
+@onready var projectiles: Node2D = $Projectiles
+@onready var hud_card: Panel = $UI/HUDCard
+@onready var hint_card: Panel = $UI/HintCard
+@onready var hud_label: Label = $UI/HUDLabel
+@onready var hint_label: Label = $UI/HintLabel
+@onready var top_notice_panel: Panel = $UI/TopNoticePanel
+@onready var top_notice_label: Label = $UI/TopNoticePanel/TopNoticeLabel
+@onready var top_action_buttons: HBoxContainer = $UI/TopActionButtons
+@onready var save_game_button: Button = $UI/TopActionButtons/SaveGameButton
+@onready var back_to_menu_button: Button = $UI/TopActionButtons/BackToMenuButton
+@onready var boss_hud_panel: Panel = $UI/BossHudPanel
+@onready var boss_name_label: Label = $UI/BossHudPanel/BossNameLabel
+@onready var boss_health_bar: ProgressBar = $UI/BossHudPanel/BossHealthBar
+@onready var butcher_menu_panel: Panel = $UI/ButcherMenuPanel
+@onready var butcher_title_label: Label = $UI/ButcherMenuPanel/ButcherTitle
+@onready var butcher_buy_panel: Panel = $UI/ButcherMenuPanel/BuyPanel
+@onready var butcher_talk_button: Button = $UI/ButcherMenuPanel/TalkButton
+@onready var butcher_buy_button: Button = $UI/ButcherMenuPanel/BuyButton
+@onready var butcher_steal_button: Button = $UI/ButcherMenuPanel/StealButton
+@onready var butcher_steal_second_button: Button = $UI/ButcherMenuPanel/StealSecondButton
+@onready var butcher_steal_third_button: Button = $UI/ButcherMenuPanel/StealThirdButton
+@onready var butcher_buy_title_label: Label = $UI/ButcherMenuPanel/BuyPanel/BuyTitle
+@onready var butcher_type_label: Label = $UI/ButcherMenuPanel/BuyPanel/TypeLabel
+@onready var butcher_kg_label: Label = $UI/ButcherMenuPanel/BuyPanel/KgLabel
+@onready var butcher_meat_type_option: OptionButton = $UI/ButcherMenuPanel/BuyPanel/MeatTypeOption
+@onready var butcher_kg_spin: SpinBox = $UI/ButcherMenuPanel/BuyPanel/KgSpin
+@onready var butcher_price_label: Label = $UI/ButcherMenuPanel/BuyPanel/PriceLabel
+@onready var butcher_confirm_buy_button: Button = $UI/ButcherMenuPanel/BuyPanel/ConfirmBuyButton
+@onready var butcher_back_buy_button: Button = $UI/ButcherMenuPanel/BuyPanel/BackBuyButton
+@onready var dark_map_select_panel: Panel = $UI/DarkMapSelectPanel
+@onready var dark_map_list: ItemList = $UI/DarkMapSelectPanel/DarkMapList
+@onready var dark_map_info_label: Label = $UI/DarkMapSelectPanel/DarkMapInfo
+@onready var dark_map_enter_button: Button = $UI/DarkMapSelectPanel/DarkMapEnterButton
+@onready var dark_map_back_button: Button = $UI/DarkMapSelectPanel/DarkMapBackButton
+@onready var backpack_panel: Panel = $UI/BackpackPanel
+@onready var bag_stats_label: Label = $UI/BackpackPanel/CharacterFrame/BagStats
+@onready var equipment_items_box: VBoxContainer = $UI/BackpackPanel/EquipmentFrame/EquipmentItems
+@onready var chili_items_box: VBoxContainer = $UI/BackpackPanel/ChiliFrame/ChiliItems
+@onready var tobacco_items_box: VBoxContainer = $UI/BackpackPanel/TobaccoFrame/TobaccoItems
+@onready var meat_items_box: VBoxContainer = $UI/BackpackPanel/MeatFrame/MeatItems
+@onready var bag_effects_label: Label = $UI/BackpackPanel/EffectsFrame/BagEffects
+@onready var bag_character_preview: TextureRect = $UI/BackpackPanel/CharacterFrame/BagCharacterPreview
+@onready var dialogue_panel: Panel = $UI/DialoguePanel
+@onready var speaker_label: Label = $UI/DialoguePanel/SpeakerLabel
+@onready var dialogue_label: Label = $UI/DialoguePanel/DialogueLabel
+@onready var continue_label: Label = $UI/DialoguePanel/ContinueLabel
+@onready var dino_game_popup: Panel = $UI/DinoGamePopup
+@onready var dino_status_label: Label = $UI/DinoGamePopup/Status
+@onready var dino_reward_label: Label = $UI/DinoGamePopup/Reward
+@onready var dino_area: Panel = $UI/DinoGamePopup/GameArea
+@onready var dino_actor: ColorRect = $UI/DinoGamePopup/GameArea/Dino
+@onready var dino_obstacle: ColorRect = $UI/DinoGamePopup/GameArea/Obstacle
+
+var run_manager: RunManager
+var progression: ProgressionSystem
+var player: DeskversePlayer
+var cau_vang: CauVangCompanion
+
+var _dialogue_full_text: String = ""
+var _dialogue_char_index: int = 0
+var _dialogue_char_timer: float = 0.0
+var _dialogue_linger_timer: float = 0.0
+var _bag_open: bool = false
+var _top_notice_timer: float = 0.0
+var _last_player_hp: float = 0.0
+var _is_processing_meat_heal: bool = false
+var _butcher_menu_open: bool = false
+var _butcher_close_grace_timer: float = 0.0
+var _butcher_reopen_lock_timer: float = 0.0
+var _interact_key_just_pressed: bool = false
+var _hud_icon_hover_ranges: Array[Dictionary] = []
+var _market_menu_mode: String = "butcher"
+var _market_trade_action: String = "buy"
+var _buy_option_keys: Array[String] = []
+var _map_select_open: bool = false
+var _dark_map_ids: Array[String] = []
+var _smoke_buff_timer: float = 0.0
+var _smoke_buff_damage_bonus: float = 0.0
+var _smoke_buff_crit_bonus: float = 0.0
+var _smoke_buff_armor_bonus: float = 0.0
+var _dino_game_open: bool = false
+var _dino_game_running: bool = false
+var _god_mode: bool = false
+var _dino_score: int = 0
+var _dino_speed: float = 220.0
+var _dino_ground_y: float = 236.0
+var _dino_velocity_y: float = 0.0
+var _dino_obstacle_start_x: float = 524.0
+
+const DIALOGUE_CHAR_INTERVAL: float = 0.018
+const EMPTY_ITEM_NOTICE := "bạn hết rồi, đi mua đi, hết tiền thì dẹp nhé"
+const BASE_COMBAT_POWER: int = 1000
+const CHARACTER_LEVEL_POWER_PER_LEVEL: int = 65
+const CLEAVER_POWER_BASE: int = 50
+const CLEAVER_POWER_PER_LEVEL: int = 60
+const SPEAR_POWER_BASE: int = 100
+const SPEAR_POWER_PER_LEVEL: int = 75
+const ARMOR_POWER_PER_LEVEL: int = 130
+const HELMET_POWER_PER_LEVEL: int = 110
+const STEAL_MEAT_SUCCESS_RATE: float = 0.30
+const STEAL_VEGGIE_SUCCESS_RATE: float = 0.20
+const STEAL_CHILI_SUCCESS_RATE: float = 0.15
+const TOBACCO_STAMINA_RECOVER: float = 24.0
+const MEAT_PRICE_PER_KG := {
+	"thit_ga": 50,
+	"thit_lon": 75,
+	"thit_bo": 100
+}
+const VEGGIE_PRICE_PER_UNIT := {
+	"rau_song": 1,
+	"rau_xanh": 2
+}
+const CHILI_PRICE_PER_UNIT := {
+	"ot_bot": 1,
+	"ot_kho": 1,
+	"ot_ngam": 2,
+	"ot_hiem": 3
+}
+const TEA_PRICE_PER_CUP := {
+	"tra_da_nho": 3,
+	"tra_da_to": 5
+}
+const TEA_STAMINA_RECOVER := {
+	"tra_da_nho": 5.0,
+	"tra_da_to": 10.0
+}
+const TOBACCO_PRICE_PER_UNIT := {
+	"nghe_an": 5,
+	"vinh_bao": 7,
+	"tien_lang": 10
+}
+const GROCERY_BUY_PRICE := {
+	"armor": 320,
+	"helmet": 340,
+	"cleaver": 700,
+	"spear": 800,
+	"smoke": 500
+}
+const GROCERY_SELL_PRICE := {
+	"armor": 220,
+	"helmet": 240,
+	"cleaver": 420,
+	"spear": 500,
+	"smoke": 300
+}
+const GROCERY_UPGRADE_PRICE := {
+	"armor": 120,
+	"helmet": 130,
+	"cleaver": 260,
+	"spear": 300,
+	"smoke": 180
+}
+const DINO_GRAVITY: float = 1450.0
+const DINO_JUMP_VELOCITY: float = -520.0
+const SAVE_FILE_PATH: String = "user://deskverse_save.json"
+const SAVE_VERSION: int = 1
+const AUTO_SAVE_INTERVAL: float = 6.0
+
+var _auto_save_timer: float = AUTO_SAVE_INTERVAL
+var _is_restoring_save: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_register_extra_input_actions()
+	_is_restoring_save = true
+	_set_gameplay_pause_modes()
+	run_manager = RunManager.new()
+	add_child(run_manager)
+	run_manager.money_changed.connect(_on_money_changed)
+
+	progression = ProgressionSystem.new()
+	add_child(progression)
+	progression.progression_changed.connect(_on_progression_changed)
+
+	_spawn_player_and_companion()
+	_enter_hub(true)
+	_on_progression_changed()
+	_update_hud()
+	_update_bag_panel()
+	backpack_panel.visible = false
+	top_notice_panel.visible = false
+	if butcher_menu_panel != null:
+		butcher_menu_panel.visible = false
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = false
+	_hide_boss_hud()
+	if dark_map_select_panel != null:
+		dark_map_select_panel.visible = false
+	if dino_game_popup != null:
+		dino_game_popup.visible = false
+	_setup_butcher_menu()
+	_setup_dark_map_selector()
+	_hide_dialogue()
+	_fit_top_cards()
+	_setup_hud_icon_tooltips()
+	_setup_top_action_buttons()
+	_fit_backpack_panel_to_content()
+	_setup_dino_game_state()
+	var loaded: bool = _load_game_if_exists()
+	if !loaded:
+		_is_restoring_save = false
+		_save_game(false)
+	else:
+		_is_restoring_save = false
+	_refresh_dark_map_selector()
+
+
+func _setup_hud_icon_tooltips() -> void:
+	if hud_label == null:
+		return
+	hud_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	if !hud_label.gui_input.is_connected(_on_hud_label_gui_input):
+		hud_label.gui_input.connect(_on_hud_label_gui_input)
+	if !hud_label.mouse_exited.is_connected(_on_hud_label_mouse_exited):
+		hud_label.mouse_exited.connect(_on_hud_label_mouse_exited)
+	_rebuild_hud_icon_hover_ranges()
+
+
+func _setup_top_action_buttons() -> void:
+	if save_game_button != null and !save_game_button.pressed.is_connected(_on_save_game_button_pressed):
+		save_game_button.pressed.connect(_on_save_game_button_pressed)
+	if back_to_menu_button != null and !back_to_menu_button.pressed.is_connected(_on_back_to_menu_button_pressed):
+		back_to_menu_button.pressed.connect(_on_back_to_menu_button_pressed)
+
+
+func _setup_butcher_menu() -> void:
+	if butcher_talk_button != null and !butcher_talk_button.pressed.is_connected(_on_butcher_talk_pressed):
+		butcher_talk_button.pressed.connect(_on_butcher_talk_pressed)
+	if butcher_buy_button != null and !butcher_buy_button.pressed.is_connected(_on_butcher_buy_pressed):
+		butcher_buy_button.pressed.connect(_on_butcher_buy_pressed)
+	if butcher_steal_button != null and !butcher_steal_button.pressed.is_connected(_on_butcher_steal_pressed):
+		butcher_steal_button.pressed.connect(_on_butcher_steal_pressed)
+	if butcher_steal_second_button != null and !butcher_steal_second_button.pressed.is_connected(_on_butcher_steal_second_pressed):
+		butcher_steal_second_button.pressed.connect(_on_butcher_steal_second_pressed)
+	if butcher_steal_third_button != null and !butcher_steal_third_button.pressed.is_connected(_on_butcher_steal_third_pressed):
+		butcher_steal_third_button.pressed.connect(_on_butcher_steal_third_pressed)
+	if butcher_confirm_buy_button != null and !butcher_confirm_buy_button.pressed.is_connected(_on_butcher_confirm_buy_pressed):
+		butcher_confirm_buy_button.pressed.connect(_on_butcher_confirm_buy_pressed)
+	if butcher_back_buy_button != null and !butcher_back_buy_button.pressed.is_connected(_on_butcher_back_buy_pressed):
+		butcher_back_buy_button.pressed.connect(_on_butcher_back_buy_pressed)
+	if butcher_meat_type_option != null and !butcher_meat_type_option.item_selected.is_connected(_on_butcher_buy_params_changed):
+		butcher_meat_type_option.item_selected.connect(_on_butcher_buy_params_changed)
+	if butcher_kg_spin != null and !butcher_kg_spin.value_changed.is_connected(_on_butcher_kg_changed):
+		butcher_kg_spin.value_changed.connect(_on_butcher_kg_changed)
+
+	_configure_market_menu_for_mode("butcher")
+	_rebuild_buy_options_for_current_mode()
+	_update_butcher_price_label()
+
+
+func _setup_dino_game_state() -> void:
+	if dino_actor != null:
+		_dino_ground_y = dino_actor.position.y
+	if dino_obstacle != null:
+		_dino_obstacle_start_x = dino_obstacle.position.x
+	_reset_dino_round(false)
+
+
+func _setup_dark_map_selector() -> void:
+	if dark_map_list != null and !dark_map_list.item_selected.is_connected(_on_dark_map_item_selected):
+		dark_map_list.item_selected.connect(_on_dark_map_item_selected)
+	if dark_map_enter_button != null and !dark_map_enter_button.pressed.is_connected(_on_dark_map_enter_pressed):
+		dark_map_enter_button.pressed.connect(_on_dark_map_enter_pressed)
+	if dark_map_back_button != null and !dark_map_back_button.pressed.is_connected(_on_dark_map_back_pressed):
+		dark_map_back_button.pressed.connect(_on_dark_map_back_pressed)
+	_refresh_dark_map_selector()
+
+
+func _refresh_dark_map_selector() -> void:
+	if dark_map_list == null or dark_world == null:
+		return
+	dark_map_list.clear()
+	_dark_map_ids.clear()
+	var entries: Array[Dictionary] = dark_world.get_map_entries()
+	for entry in entries:
+		var map_id: String = String(entry.get("id", ""))
+		if map_id == "":
+			continue
+		var title: String = String(entry.get("title", map_id))
+		var tier: int = int(entry.get("tier", 1))
+		var npc_count: int = int(entry.get("npc_count", 0))
+		var boss_count: int = int(entry.get("boss_count", 0))
+		dark_map_list.add_item("Lv.%d · %s  (%d NPC / %d Boss)" % [tier, title, npc_count, boss_count])
+		_dark_map_ids.append(map_id)
+
+	if _dark_map_ids.size() > 0:
+		var active_id: String = dark_world.get_active_map_id()
+		var select_index: int = 0
+		for i in _dark_map_ids.size():
+			if _dark_map_ids[i] == active_id:
+				select_index = i
+				break
+		dark_map_list.select(select_index)
+		_update_dark_map_info(select_index)
+
+
+func _update_dark_map_info(index: int) -> void:
+	if dark_map_info_label == null or dark_world == null:
+		return
+	if index < 0 or index >= _dark_map_ids.size():
+		dark_map_info_label.text = ""
+		return
+	var map_id: String = _dark_map_ids[index]
+	var entries: Array[Dictionary] = dark_world.get_map_entries()
+	for entry in entries:
+		if String(entry.get("id", "")) == map_id:
+			var title: String = String(entry.get("title", ""))
+			var theme: String = String(entry.get("theme", ""))
+			dark_map_info_label.text = "%s\n%s" % [title, theme]
+			return
+	dark_map_info_label.text = ""
+
+
+func _on_dark_map_item_selected(index: int) -> void:
+	_update_dark_map_info(index)
+
+
+func _on_dark_map_enter_pressed() -> void:
+	_start_selected_dark_map()
+
+
+func _on_dark_map_back_pressed() -> void:
+	_close_dark_map_selector()
+
+
+func _configure_market_menu_for_mode(mode: String) -> void:
+	_market_menu_mode = mode
+	_market_trade_action = "buy"
+	var is_butcher: bool = mode == "butcher"
+	var is_veggie: bool = mode == "veggie"
+	var is_tea: bool = mode == "tea"
+	var is_grocery: bool = mode == "grocery"
+	if butcher_title_label != null:
+		if is_butcher:
+			butcher_title_label.text = "🥩 Sạp thịt"
+		elif is_veggie:
+			butcher_title_label.text = "🥬 Sạp rau"
+		elif is_grocery:
+			butcher_title_label.text = "🛍️ Tiệm tạp hóa"
+		else:
+			butcher_title_label.text = "🧊 Quán trà đá"
+	if butcher_buy_button != null:
+		if is_butcher:
+			butcher_buy_button.text = "🛒 Mua thịt"
+		elif is_veggie:
+			butcher_buy_button.text = "🛒 Mua rau"
+		elif is_grocery:
+			butcher_buy_button.text = "🛒 Mua vật phẩm"
+		else:
+			butcher_buy_button.text = "🛒 Mua trà / thuốc"
+	if butcher_steal_button != null:
+		butcher_steal_button.visible = !is_tea
+		if is_butcher:
+			butcher_steal_button.text = "🥷 'Luộc' thịt"
+		elif is_veggie:
+			butcher_steal_button.text = "🥷 'Băm' rau"
+		else:
+			butcher_steal_button.text = "⬆️ Nâng cấp"
+	if butcher_steal_second_button != null:
+		butcher_steal_second_button.visible = is_veggie or is_grocery
+		butcher_steal_second_button.text = "🥷 'Băm' ớt" if is_veggie else "💸 Bán vật phẩm"
+	if butcher_steal_third_button != null:
+		butcher_steal_third_button.visible = is_grocery
+		butcher_steal_third_button.text = "🎮 Chơi Dino"
+	if butcher_buy_title_label != null:
+		if is_butcher:
+			butcher_buy_title_label.text = "Mua thịt theo kg"
+		elif is_veggie:
+			butcher_buy_title_label.text = "Mua rau/ớt"
+		elif is_grocery:
+			butcher_buy_title_label.text = "Mua vật phẩm"
+		else:
+			butcher_buy_title_label.text = "Mua trà đá & thuốc lào"
+	if butcher_type_label != null:
+		butcher_type_label.text = "Loại vật phẩm" if is_grocery else ("Loại thịt" if is_butcher else "Loại")
+	if butcher_kg_label != null:
+		butcher_kg_label.text = "Số cấp" if is_grocery else ("Số kg" if is_butcher else "Số lượng")
+	if butcher_kg_spin != null:
+		butcher_kg_spin.min_value = 1.0
+		butcher_kg_spin.max_value = 1.0 if is_grocery else 10.0
+		butcher_kg_spin.value = 1.0
+	if butcher_confirm_buy_button != null:
+		butcher_confirm_buy_button.text = "Mua"
+
+
+func _rebuild_buy_options_for_current_mode() -> void:
+	if butcher_meat_type_option == null:
+		return
+	butcher_meat_type_option.clear()
+	_buy_option_keys.clear()
+
+	if _market_menu_mode == "butcher":
+		butcher_meat_type_option.add_item("Thịt gà (50k/kg)", 0)
+		_buy_option_keys.append("thit_ga")
+		butcher_meat_type_option.add_item("Thịt lợn (75k/kg)", 1)
+		_buy_option_keys.append("thit_lon")
+		butcher_meat_type_option.add_item("Thịt bò (100k/kg)", 2)
+		_buy_option_keys.append("thit_bo")
+	elif _market_menu_mode == "veggie":
+		butcher_meat_type_option.add_item("Rau sống (1k)", 0)
+		_buy_option_keys.append("rau_song")
+		butcher_meat_type_option.add_item("Rau xanh (2k)", 1)
+		_buy_option_keys.append("rau_xanh")
+		butcher_meat_type_option.add_item("Ớt bột (1k)", 2)
+		_buy_option_keys.append("ot_bot")
+		butcher_meat_type_option.add_item("Ớt khô (1k)", 3)
+		_buy_option_keys.append("ot_kho")
+		butcher_meat_type_option.add_item("Ớt ngâm (2k)", 4)
+		_buy_option_keys.append("ot_ngam")
+		butcher_meat_type_option.add_item("Ớt hiểm (3k)", 5)
+		_buy_option_keys.append("ot_hiem")
+	else:
+		if _market_menu_mode == "tea":
+			butcher_meat_type_option.add_item("Trà đá cốc nhỏ (3k)", 0)
+			_buy_option_keys.append("tra_da_nho")
+			butcher_meat_type_option.add_item("Trà đá cốc to (5k)", 1)
+			_buy_option_keys.append("tra_da_to")
+			butcher_meat_type_option.add_item("Thuốc lào Nghệ An (5k)", 2)
+			_buy_option_keys.append("nghe_an")
+			butcher_meat_type_option.add_item("Thuốc lào Vĩnh Bảo (7k)", 3)
+			_buy_option_keys.append("vinh_bao")
+			butcher_meat_type_option.add_item("Thuốc lào Tiên Lãng (10k)", 4)
+			_buy_option_keys.append("tien_lang")
+		else:
+			_rebuild_grocery_trade_options()
+
+	butcher_meat_type_option.select(0)
+
+
+func _rebuild_grocery_trade_options() -> void:
+	if butcher_meat_type_option == null:
+		return
+	var keys: Array[String] = ["armor", "helmet", "cleaver", "spear", "smoke"]
+	for i in keys.size():
+		var item_key: String = keys[i]
+		var display_name: String = progression.get_gear_display_name(item_key)
+		var level_now: int = progression.get_gear_level(item_key)
+		var level_max: int = progression.get_gear_max_level(item_key)
+		var action_text: String = "Mua" if _market_trade_action == "buy" else ("Nâng" if _market_trade_action == "upgrade" else "Bán")
+		butcher_meat_type_option.add_item("%s - %s Lv.%d/%d" % [action_text, display_name, level_now, level_max], i)
+		_buy_option_keys.append(item_key)
+
+
+func _set_gameplay_pause_modes() -> void:
+	hub_world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	dark_world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	entities.process_mode = Node.PROCESS_MODE_PAUSABLE
+	projectiles.process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+func _input(event: InputEvent) -> void:
+	if !(event is InputEventKey):
+		return
+
+	var key_event := event as InputEventKey
+	if _map_select_open and key_event.pressed and !key_event.echo:
+		if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
+			_close_dark_map_selector()
+			get_viewport().set_input_as_handled()
+			return
+		if key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER or key_event.keycode == KEY_SPACE:
+			_start_selected_dark_map()
+			get_viewport().set_input_as_handled()
+			return
+
+	if _dino_game_open and key_event.pressed and !key_event.echo:
+		if key_event.keycode == KEY_SPACE or key_event.physical_keycode == KEY_SPACE:
+			_on_dino_space_pressed()
+			get_viewport().set_input_as_handled()
+			return
+		if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
+			_close_dino_game_popup()
+			get_viewport().set_input_as_handled()
+			return
+
+	if key_event.pressed and !key_event.echo and (key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E):
+		_interact_key_just_pressed = true
+
+	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
+	if _butcher_menu_open and key_event.pressed and !key_event.echo and pressed_e:
+		get_viewport().set_input_as_handled()
+		return
+
+	if key_event.is_action("open_bag") or key_event.keycode == KEY_TAB:
+		if key_event.pressed and !key_event.echo:
+			_set_bag_open(!_bag_open)
+			get_viewport().set_input_as_handled()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CHEAT / DEBUG KEYS (Ctrl + phím)
+# ─────────────────────────────────────────────────────────────────────────────
+func _process_cheat_keys() -> void:
+	# Ctrl+M — Thêm 5000k tiền
+	if Input.is_action_just_pressed("cheat_money"):
+		run_manager.add_money(5000)
+		_show_top_notice("[CHEAT] 💰 +5000k tiền")
+
+	# Ctrl+H — Hồi đầy HP và thể lực
+	elif Input.is_action_just_pressed("cheat_heal"):
+		player.heal_full()
+		player.stamina = player.stamina_max
+		_update_hud()
+		_show_top_notice("[CHEAT] ❤️ Hồi đầy HP và thể lực")
+
+	# Ctrl+G — Bật/tắt God Mode (bất tử)
+	elif Input.is_action_just_pressed("cheat_godmode"):
+		_god_mode = !_god_mode
+		_show_top_notice("[CHEAT] 🛡️ God Mode %s" % ("BẬT — bất tử" if _god_mode else "TẮT"))
+
+	# Ctrl+L — Lên cấp tối đa Lv.30
+	elif Input.is_action_just_pressed("cheat_maxlevel"):
+		if progression != null:
+			progression.character_level = 30
+			progression.character_exp = 0
+			progression.progression_changed.emit()
+			_update_hud()
+			_show_top_notice("[CHEAT] 🌟 Lên tối đa Lv.30")
+
+	# Ctrl+U — Max toàn bộ gear
+	elif Input.is_action_just_pressed("cheat_maxgear"):
+		if progression != null:
+			progression.cleaver_level  = progression.MAX_WEAPON_LEVEL
+			progression.spear_level    = progression.MAX_WEAPON_LEVEL
+			progression.armor_level    = progression.MAX_ARMOR_LEVEL
+			progression.helmet_level   = progression.MAX_HELMET_LEVEL
+			progression.smoke_tier     = progression.MAX_SMOKE_TIER
+			progression.backpack_level = 3
+			progression.progression_changed.emit()
+			_update_hud()
+			_show_top_notice("[CHEAT] ⚔️ Max tất cả gear (Lv.10/3/5)")
+
+	# Ctrl+K — Tiêu diệt tất cả quái trên màn hình
+	elif Input.is_action_just_pressed("cheat_killall"):
+		var killed := 0
+		for enemy_node in get_tree().get_nodes_in_group("enemy"):
+			if is_instance_valid(enemy_node) and enemy_node.has_method("take_damage"):
+				enemy_node.take_damage(99999.0)
+				killed += 1
+		_show_top_notice("[CHEAT] 💀 Tiêu diệt %d quái" % killed)
+
+	# Ctrl+R — Hồi toàn bộ cooldown Cậu Vàng
+	elif Input.is_action_just_pressed("cheat_resetcd"):
+		if cau_vang != null:
+			cau_vang.commanded_skill_cd = 0.0
+			cau_vang._bark_cd  = 0.0
+			cau_vang._bite_cd  = 0.0
+			cau_vang._support_cd = 0.0
+		_show_top_notice("[CHEAT] ⚡ Reset toàn bộ cooldown Cậu Vàng")
+
+	# Ctrl+E — Thêm 500 EXP
+	elif Input.is_action_just_pressed("cheat_addexp"):
+		if progression != null:
+			var leveled: int = progression.gain_character_exp(500)
+			progression.progression_changed.emit()
+			_update_hud()
+			if leveled > 0:
+				_show_top_notice("[CHEAT] 📈 +500 EXP — Lên cấp! Lv.%d" % progression.character_level)
+			else:
+				_show_top_notice("[CHEAT] 📈 +500 EXP")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+func _register_extra_input_actions() -> void:
+	if !InputMap.has_action("cau_vang_skill"):
+		InputMap.add_action("cau_vang_skill")
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_Z
+		InputMap.action_add_event("cau_vang_skill", ev)
+
+	# Đăng ký phím cheat: Ctrl + phím
+	var _cheat_defs: Array = [
+		["cheat_money",    KEY_M],
+		["cheat_heal",     KEY_H],
+		["cheat_godmode",  KEY_G],
+		["cheat_maxlevel", KEY_L],
+		["cheat_maxgear",  KEY_U],
+		["cheat_killall",  KEY_K],
+		["cheat_resetcd",  KEY_J],
+		["cheat_addexp",   KEY_E],
+	]
+	for def in _cheat_defs:
+		var action_name: String = def[0]
+		var keycode: int = def[1]
+		if !InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+			var ev := InputEventKey.new()
+			ev.keycode = keycode
+			ev.ctrl_pressed = true
+			InputMap.action_add_event(action_name, ev)
+
+
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	# Phím Z: kỹ năng chủ động của Cậu Vàng (Thunder Bark)
+	if cau_vang != null and Input.is_action_just_pressed("cau_vang_skill"):
+		var skill_fired: bool = cau_vang.use_commanded_skill()
+		if skill_fired:
+			_show_top_notice("⚡ Cậu Vàng tổng tấn công!")
+		else:
+			var cd_left: float = cau_vang.commanded_skill_cd
+			_show_top_notice("Cậu Vàng kỹ năng hồi sức: %.1fs" % cd_left)
+	_process_cheat_keys()
+	if _god_mode:
+		player.hp = player.hp_max
+		player.stamina = player.stamina_max
+	_auto_save_timer = maxf(0.0, _auto_save_timer - delta)
+	if _auto_save_timer <= 0.0:
+		_save_game(false)
+		_auto_save_timer = AUTO_SAVE_INTERVAL
+	_update_boss_hud()
+	if _map_select_open:
+		hint_label.text = "🌀 Chọn bản đồ Dị Giới - Enter/Space để vào, E để đóng"
+		_fit_top_cards()
+		return
+	if _dino_game_open:
+		_update_dino_minigame(delta)
+		hint_label.text = "🎮 Mini game Dino đang mở - SPACE để chơi, E để đóng"
+		_fit_top_cards()
+		return
+	if _smoke_buff_timer > 0.0:
+		_smoke_buff_timer = maxf(0.0, _smoke_buff_timer - delta)
+		if _smoke_buff_timer <= 0.0:
+			_clear_smoke_combo_buff()
+	var interact_just_pressed: bool = Input.is_action_just_pressed("interact") or _interact_key_just_pressed
+	_interact_key_just_pressed = false
+	_butcher_reopen_lock_timer = maxf(0.0, _butcher_reopen_lock_timer - delta)
+
+	_update_dialogue(delta)
+	_fit_top_cards()
+	_update_top_notice(delta)
+
+	if _bag_open:
+		hint_label.text = "🎒 Đang mở ba lô - nhấn TAB để đóng"
+		_fit_top_cards()
+		return
+
+	if _butcher_menu_open:
+		_butcher_close_grace_timer = maxf(0.0, _butcher_close_grace_timer - delta)
+		if _butcher_close_grace_timer <= 0.0 and interact_just_pressed:
+			_close_butcher_menu()
+			_butcher_reopen_lock_timer = 0.18
+			return
+		if _market_menu_mode == "butcher":
+			hint_label.text = "🥩 Sạp thịt - chọn thao tác"
+		elif _market_menu_mode == "veggie":
+			hint_label.text = "🥬 Sạp rau - chọn thao tác"
+		elif _market_menu_mode == "grocery":
+			hint_label.text = "🛍️ Tiệm tạp hóa - mua / nâng / bán / chơi"
+		else:
+			hint_label.text = "🧊 Quán trà đá - chọn thao tác"
+		_fit_top_cards()
+		return
+
+	if _consume_dialogue_interaction():
+		return
+
+	if run_manager.current_world == "hub":
+		_hide_boss_hud()
+		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
+		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
+		hub_world.set_gate_prompt_visible(is_near_gate)
+		hint_label.text = "🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng"
+		if hit_by_bike:
+			hint_label.text = "💥 -1❤️"
+		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
+			if is_near_gate:
+				_open_dark_map_selector()
+			else:
+				var handled: bool = _handle_hub_interaction()
+				if !handled:
+					_show_top_notice("Không có gì để tương tác ở đây.")
+	else:
+		hub_world.set_gate_prompt_visible(false)
+		hint_label.text = "🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng"
+		if Input.is_action_just_pressed("return_portal") and _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0):
+			_withdraw_to_hub(false, 0)
+
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		_save_game(false)
+
+
+func _spawn_player_and_companion() -> void:
+	player = PLAYER_SCENE.instantiate() as DeskversePlayer
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	entities.add_child(player)
+	var player_sprite := player.get_node("Sprite2D") as Sprite2D
+	if player_sprite != null and bag_character_preview != null:
+		bag_character_preview.texture = player_sprite.texture
+	player.spear_thrown.connect(_on_player_spear_thrown)
+	player.smoke_used.connect(_on_player_smoke_used)
+	player.player_died.connect(_on_player_died)
+	player.health_changed.connect(_on_player_health_changed)
+	player.stamina_changed.connect(func(_current: float, _max_v: float) -> void:
+		_update_hud()
+	)
+	_last_player_hp = player.hp
+
+	cau_vang = DOG_SCENE.instantiate() as CauVangCompanion
+	cau_vang.process_mode = Node.PROCESS_MODE_PAUSABLE
+	entities.add_child(cau_vang)
+	cau_vang.set_player(player)
+	player.add_collision_exception_with(cau_vang)
+	cau_vang.add_collision_exception_with(player)
+
+
+func _save_game(show_notice: bool = false) -> bool:
+	if _is_restoring_save:
+		return false
+	if player == null or progression == null or run_manager == null or dark_world == null:
+		return false
+
+	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
+	if file == null:
+		if show_notice:
+			_show_top_notice("⚠️ Không lưu được game")
+		return false
+
+	var payload: Dictionary = {
+		"version": SAVE_VERSION,
+		"saved_at_unix": Time.get_unix_time_from_system(),
+		"run": run_manager.get_save_data(),
+		"progression": progression.get_save_data(),
+		"dark_map_id": dark_world.get_active_map_id(),
+		"player": {
+			"position": _vector_to_dict(player.global_position),
+			"hp": player.hp,
+			"stamina": player.stamina
+		},
+		"companion": {
+			"position": _vector_to_dict(cau_vang.global_position)
+		}
+	}
+
+	file.store_string(JSON.stringify(payload))
+	if show_notice:
+		_show_top_notice("💾 Đã lưu game", 1.1)
+	return true
+
+
+func _load_game_if_exists() -> bool:
+	if !FileAccess.file_exists(SAVE_FILE_PATH):
+		return false
+
+	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
+	if file == null:
+		return false
+
+	var raw_text: String = file.get_as_text()
+	if raw_text.strip_edges().is_empty():
+		return false
+
+	var parsed: Variant = JSON.parse_string(raw_text)
+	if !(parsed is Dictionary):
+		return false
+
+	var data: Dictionary = parsed as Dictionary
+	var run_data: Dictionary = data.get("run", {}) as Dictionary
+	var progression_data: Dictionary = data.get("progression", {}) as Dictionary
+	var dark_map_id: String = String(data.get("dark_map_id", dark_world.get_active_map_id()))
+	var player_data: Dictionary = data.get("player", {}) as Dictionary
+	var companion_data: Dictionary = data.get("companion", {}) as Dictionary
+
+	_is_restoring_save = true
+	progression.apply_save_data(progression_data)
+	run_manager.apply_save_data(run_data)
+	if !dark_map_id.is_empty():
+		dark_world.set_active_map(dark_map_id)
+
+	if run_manager.current_world == "darkworld":
+		_enter_dark_world()
+	else:
+		_enter_hub(true)
+
+	player.global_position = _dict_to_vector(player_data.get("position", {}), player.global_position)
+	player.hp = clampf(float(player_data.get("hp", player.hp_max)), 1.0, player.hp_max)
+	player.stamina = clampf(float(player_data.get("stamina", player.stamina_max)), 0.0, player.stamina_max)
+	player.health_changed.emit(player.hp, player.hp_max)
+	player.stamina_changed.emit(player.stamina, player.stamina_max)
+
+	if cau_vang != null:
+		cau_vang.global_position = _dict_to_vector(companion_data.get("position", {}), player.global_position + Vector2(70, 24))
+
+	_is_restoring_save = false
+	_update_hud()
+	_update_bag_panel()
+	_show_top_notice("📂 Đã tải save game", 1.2)
+	return true
+
+
+func _vector_to_dict(value: Vector2) -> Dictionary:
+	return {
+		"x": value.x,
+		"y": value.y
+	}
+
+
+func _dict_to_vector(data: Variant, fallback: Vector2) -> Vector2:
+	if data is Dictionary:
+		var dict_data: Dictionary = data as Dictionary
+		return Vector2(float(dict_data.get("x", fallback.x)), float(dict_data.get("y", fallback.y)))
+	return fallback
+
+
+func _enter_hub(initial_spawn: bool) -> void:
+	if _bag_open:
+		_bag_open = false
+		backpack_panel.visible = false
+	_close_dark_map_selector(false)
+	_close_butcher_menu(false)
+	get_tree().paused = false
+	run_manager.set_world("hub")
+	hub_world.visible = true
+	dark_world.visible = false
+	hub_world.set_collision_enabled(true)
+	dark_world.set_collision_enabled(false)
+	_clear_enemies()
+	_hide_dialogue()
+
+	if initial_spawn:
+		player.global_position = hub_world.get_spawn_point()
+	else:
+		player.global_position = hub_world.get_gate_point() + Vector2(-130, 0)
+
+	cau_vang.global_position = player.global_position + Vector2(70, 24)
+	_show_top_notice("🌇 Thế giới: Chợ Chiều", 1.4)
+	if !_is_restoring_save:
+		_save_game(false)
+
+
+func _enter_dark_world() -> void:
+	if _bag_open:
+		_bag_open = false
+		backpack_panel.visible = false
+	_close_dark_map_selector(false)
+	_close_butcher_menu(false)
+	get_tree().paused = false
+	run_manager.set_world("darkworld")
+	hub_world.visible = false
+	dark_world.visible = true
+	hub_world.set_collision_enabled(false)
+	dark_world.set_collision_enabled(true)
+	_hide_dialogue()
+
+	player.global_position = dark_world.get_entry_point()
+	cau_vang.global_position = player.global_position + Vector2(80, 20)
+	_spawn_darkworld_enemies()
+	_update_hud()
+	_show_top_notice("🌌 Dị Giới: %s" % dark_world.get_active_map_name(), 1.4)
+	if !_is_restoring_save:
+		_save_game(false)
+
+
+func _spawn_darkworld_enemies() -> void:
+	_clear_enemies()
+	var spawn_profiles: Array[Dictionary] = dark_world.get_spawn_profiles()
+	for profile in spawn_profiles:
+		var is_boss: bool = bool(profile.get("is_boss", false))
+		var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
+		var enemy := enemy_scene.instantiate() as GangEnemy
+		enemy.hp_max *= float(profile.get("hp_mult", 1.0))
+		enemy.move_speed *= float(profile.get("speed_mult", 1.0))
+		enemy.contact_damage *= float(profile.get("damage_mult", 1.0))
+		enemy.money_drop = int(round(float(enemy.money_drop) * float(profile.get("money_mult", 1.0))))
+		enemy.scale = Vector2.ONE * (1.24 if is_boss else 1.0)
+		enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
+		enemy.global_position = profile.get("position", Vector2.ZERO)
+		enemy.configure_profile(profile)
+		enemy.set_target(player)
+		var exp_drop: int = int(profile.get("exp_drop", 18))
+		var enemy_name: String = String(profile.get("name", "Địch"))
+		enemy.defeated.connect(func(money_drop: int) -> void:
+			run_manager.add_money(money_drop)
+			progression.gain_weapon_mastery(1)
+			var leveled_up: int = progression.gain_character_exp(exp_drop)
+			if leveled_up > 0:
+				_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.7)
+			elif is_boss:
+				_show_top_notice("👑 Hạ boss %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.7)
+			_update_hud()
+		)
+		entities.add_child(enemy)
+
+
+func _clear_enemies() -> void:
+	for child in entities.get_children():
+		if child is GangEnemy:
+			child.queue_free()
+
+
+func _on_player_spear_thrown(origin: Vector2, direction: Vector2) -> void:
+	var spear := SPEAR_SCENE.instantiate() as SpearProjectile
+	spear.process_mode = Node.PROCESS_MODE_PAUSABLE
+	spear.global_position = origin
+	spear.direction = direction.normalized()
+	spear.damage = player.spear_damage + progression.get_damage_bonus()
+	projectiles.add_child(spear)
+
+
+func _on_player_smoke_used(position: Vector2) -> void:
+	var pipe_tier: int = progression.smoke_tier
+	var tobacco_type: String = progression.consume_best_tobacco_for_tier(pipe_tier)
+	if tobacco_type == "":
+		hint_label.text = "Hết thuốc lào! Không thể dùng điếu cày."
+		return
+
+	var stun_time := progression.get_smoke_stun_time() * progression.get_tobacco_power_multiplier(tobacco_type)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is GangEnemy:
+			var enemy := node as GangEnemy
+			if enemy.global_position.distance_to(position) <= 180.0:
+				enemy.apply_stun(stun_time)
+
+	_apply_smoke_combo_buff(tobacco_type, pipe_tier)
+
+	hint_label.text = "Dùng %s (%d còn)" % [
+		progression.get_tobacco_display_name(tobacco_type),
+		progression.get_total_tobacco()
+	]
+
+
+func _on_player_died() -> void:
+	var lost := 0
+	if run_manager.current_world == "darkworld":
+		lost = run_manager.on_player_death()
+	_withdraw_to_hub(true, lost)
+
+
+func _withdraw_to_hub(from_death: bool, lost_money: int) -> void:
+	if _bag_open:
+		_bag_open = false
+		backpack_panel.visible = false
+	_close_dark_map_selector(false)
+	_close_butcher_menu(false)
+	get_tree().paused = false
+	_enter_hub(false)
+	player.heal_full()
+
+	if from_death:
+		hint_label.text = "☠️ -%dk" % lost_money
+	else:
+		hint_label.text = "✅ Về làng an toàn"
+
+	_update_hud()
+	if !_is_restoring_save:
+		_save_game(false)
+
+
+func _on_money_changed(_money: int) -> void:
+	_update_hud()
+	if !_is_restoring_save:
+		_save_game(false)
+
+
+func _on_progression_changed() -> void:
+	_apply_player_modifiers()
+	run_manager.set_loss_reduction(progression.get_backpack_loss_reduction())
+	_update_hud()
+	_update_bag_panel()
+	if !_is_restoring_save:
+		_save_game(false)
+
+
+func _apply_player_modifiers() -> void:
+	if player == null or progression == null:
+		return
+	player.set_upgrade_modifiers(
+		progression.get_damage_bonus() + _smoke_buff_damage_bonus,
+		progression.get_crit_bonus() + _smoke_buff_crit_bonus,
+		progression.get_armor_damage_reduction() + _smoke_buff_armor_bonus
+	)
+
+
+func _clear_smoke_combo_buff() -> void:
+	_smoke_buff_damage_bonus = 0.0
+	_smoke_buff_crit_bonus = 0.0
+	_smoke_buff_armor_bonus = 0.0
+	_smoke_buff_timer = 0.0
+	_apply_player_modifiers()
+
+
+func _apply_smoke_combo_buff(tobacco_type: String, pipe_tier: int) -> void:
+	var duration: float = 10.0 + float(pipe_tier) * 1.2
+	var damage_bonus: float = 0.0
+	var crit_bonus: float = 0.0
+	var armor_bonus: float = 0.0
+
+	match tobacco_type:
+		"nghe_an":
+			damage_bonus = 1.0 + float(pipe_tier) * 0.45
+			armor_bonus = 0.015 + float(pipe_tier) * 0.005
+		"vinh_bao":
+			damage_bonus = 1.8 + float(pipe_tier) * 0.5
+			crit_bonus = 0.01 + float(pipe_tier) * 0.003
+		"tien_lang":
+			damage_bonus = 2.4 + float(pipe_tier) * 0.55
+			crit_bonus = 0.02 + float(pipe_tier) * 0.004
+			armor_bonus = 0.01 + float(pipe_tier) * 0.003
+
+	var preferred_tobacco: String = "nghe_an"
+	if pipe_tier <= 2:
+		preferred_tobacco = "nghe_an"
+	elif pipe_tier <= 4:
+		preferred_tobacco = "vinh_bao"
+	else:
+		preferred_tobacco = "tien_lang"
+
+	if tobacco_type == preferred_tobacco:
+		damage_bonus += 1.2
+		crit_bonus += 0.01
+		armor_bonus += 0.01
+		duration += 2.0
+		_show_top_notice("💨 Combo hợp điếu cày! Buff tăng mạnh hơn.", 1.6)
+
+	_smoke_buff_damage_bonus = damage_bonus
+	_smoke_buff_crit_bonus = crit_bonus
+	_smoke_buff_armor_bonus = armor_bonus
+	_smoke_buff_timer = duration
+	_apply_player_modifiers()
+
+
+func _on_player_health_changed(current: float, max_value: float) -> void:
+	if player != null and !_is_processing_meat_heal and current < _last_player_hp and current > 0.0:
+		_try_auto_consume_meat(current, max_value)
+	_last_player_hp = current
+	_update_hud()
+	_update_bag_panel()
+
+
+func _try_auto_consume_meat(current: float, max_value: float) -> void:
+	if progression == null or player == null:
+		return
+	if current >= max_value * 0.85:
+		return
+
+	var consumed_type: String = progression.consume_best_meat()
+	if consumed_type == "":
+		return
+
+	var heal_amount: float = progression.get_meat_heal_amount(consumed_type)
+	if heal_amount <= 0.0:
+		return
+
+	_is_processing_meat_heal = true
+	player.heal(heal_amount)
+	_is_processing_meat_heal = false
+	_last_player_hp = player.hp
+
+
+func _handle_hub_interaction() -> bool:
+	var stall := hub_world.get_near_stall(player.global_position)
+	if stall == "":
+		var npc_dialog_data: Dictionary = hub_world.get_near_npc_dialog_data_with_context(player.global_position, {
+			"money": run_manager.money,
+			"smoke_tier": progression.smoke_tier,
+			"armor_level": progression.armor_level,
+			"backpack_level": progression.backpack_level
+		})
+		if !npc_dialog_data.is_empty():
+			var npc_role: String = String(npc_dialog_data.get("role", ""))
+			if npc_role == "butcher":
+				_open_butcher_menu()
+				return true
+			if npc_role == "veggie":
+				_open_veggie_menu()
+				return true
+			if npc_role == "tea":
+				_open_tea_menu()
+				return true
+			if npc_role == "shop":
+				_open_grocery_menu()
+				return true
+			_show_dialogue(
+				String(npc_dialog_data.get("name", "Người dân chợ")),
+				String(npc_dialog_data.get("line", "..."))
+			)
+			return true
+		return false
+
+	match stall:
+		"sap_thit":
+			_open_butcher_menu()
+			return true
+		"sap_rau":
+			_open_veggie_menu()
+			return true
+		"quan_tra":
+			_open_tea_menu()
+			return true
+		"tap_hoa":
+			_open_grocery_menu()
+			return true
+
+	return false
+
+
+func _update_hud() -> void:
+	if player == null:
+		return
+
+	var combat_power: int = _get_combat_power()
+	var world_name: String = "Dị giới"
+	if run_manager.current_world == "hub":
+		world_name = "Chợ chiều"
+	elif run_manager.current_world == "darkworld" and dark_world != null:
+		world_name = dark_world.get_active_map_name()
+	hud_label.text = "%s   ⭐ Lv.%d   ❤️ %.0f/%.0f   ⚡ %.0f/%.0f   💵 %dk   ⚔️ %d   💨 T%d   🛡️ %d/3   ⛑️ %d/3   🎒 %d/3" % [
+		world_name,
+		progression.character_level,
+		player.hp,
+		player.hp_max,
+		player.stamina,
+		player.stamina_max,
+		run_manager.money,
+		combat_power,
+		progression.smoke_tier,
+		progression.armor_level,
+		progression.helmet_level,
+		progression.backpack_level
+	]
+	_rebuild_hud_icon_hover_ranges()
+	_fit_top_cards()
+
+
+func _rebuild_hud_icon_hover_ranges() -> void:
+	_hud_icon_hover_ranges.clear()
+	if hud_label == null:
+		return
+
+	var font: Font = hud_label.get_theme_font("font")
+	if font == null:
+		return
+
+	var font_size: int = hud_label.get_theme_font_size("font_size")
+	if font_size <= 0:
+		font_size = 16
+
+	var icon_tips: Dictionary = {
+		"⭐": "Cấp nhân vật",
+		"❤️": "Máu",
+		"⚡": "Thể lực",
+		"💵": "Tiền",
+		"⚔️": "Lực chiến",
+		"💨": "Cấp Điếu cày",
+		"🛡️": "Giáp",
+		"⛑️": "Mũ",
+		"🎒": "Ba lô"
+	}
+
+	var full_text: String = hud_label.text
+	for icon_variant in icon_tips.keys():
+		var icon: String = String(icon_variant)
+		var idx: int = full_text.find(icon)
+		if idx < 0:
+			continue
+
+		var prefix: String = full_text.substr(0, idx)
+		var start_x: float = font.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var icon_width: float = font.get_string_size(icon, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		_hud_icon_hover_ranges.append({
+			"min_x": start_x - 2.0,
+			"max_x": start_x + icon_width + 2.0,
+			"tip": String(icon_tips.get(icon, ""))
+		})
+
+
+func _on_hud_label_gui_input(event: InputEvent) -> void:
+	if !(event is InputEventMouseMotion):
+		return
+	if hud_label == null:
+		return
+
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	hud_label.tooltip_text = _get_hud_icon_tooltip_at(motion.position)
+
+
+func _on_hud_label_mouse_exited() -> void:
+	if hud_label == null:
+		return
+	hud_label.tooltip_text = ""
+
+
+func _on_save_game_button_pressed() -> void:
+	_save_game(true)
+
+
+func _on_back_to_menu_button_pressed() -> void:
+	_save_game(false)
+	get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
+
+
+func _get_hud_icon_tooltip_at(local_pos: Vector2) -> String:
+	if hud_label == null:
+		return ""
+	if local_pos.y < 0.0 or local_pos.y > hud_label.size.y:
+		return ""
+
+	for range_data in _hud_icon_hover_ranges:
+		var min_x: float = float(range_data.get("min_x", -1.0))
+		var max_x: float = float(range_data.get("max_x", -1.0))
+		if local_pos.x >= min_x and local_pos.x <= max_x:
+			return String(range_data.get("tip", ""))
+
+	return ""
+
+
+func _fit_top_cards() -> void:
+	if hud_card == null or hint_card == null or hud_label == null or hint_label == null:
+		return
+
+	var hud_width: float = clampf(hud_label.get_minimum_size().x + 28.0, 260.0, 1240.0)
+	hud_card.position = Vector2(12, 10)
+	hud_card.size = Vector2(hud_width, 46)
+	hud_label.position = Vector2(16, 21)
+	hud_label.size = Vector2(hud_width - 20.0, 32)
+
+	var hint_width: float = clampf(hint_label.get_minimum_size().x + 20.0, 96.0, 620.0)
+	hint_card.position = Vector2(12, 60)
+	hint_card.size = Vector2(hint_width, 38)
+	hint_label.position = Vector2(16, 66)
+	hint_label.size = Vector2(hint_width - 20.0, 26)
+
+	if boss_hud_panel != null and boss_hud_panel.visible:
+		boss_hud_panel.position = Vector2(maxf(16.0, get_viewport_rect().size.x - boss_hud_panel.size.x - 14.0), 60.0)
+
+	if top_action_buttons != null:
+		top_action_buttons.position = Vector2(maxf(16.0, get_viewport_rect().size.x - top_action_buttons.size.x - 14.0), 10.0)
+
+
+func _hide_boss_hud() -> void:
+	if boss_hud_panel != null:
+		boss_hud_panel.visible = false
+
+
+func _update_boss_hud() -> void:
+	if boss_hud_panel == null or boss_name_label == null or boss_health_bar == null:
+		return
+	if run_manager == null or player == null or run_manager.current_world != "darkworld":
+		_hide_boss_hud()
+		return
+
+	var closest_boss: GangEnemy
+	var closest_distance: float = INF
+	for node in get_tree().get_nodes_in_group("boss_enemy"):
+		if !(node is GangEnemy):
+			continue
+		var boss := node as GangEnemy
+		if boss.hp <= 0.0:
+			continue
+		var distance: float = boss.global_position.distance_to(player.global_position)
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_boss = boss
+
+	if closest_boss == null:
+		_hide_boss_hud()
+		return
+
+	boss_hud_panel.visible = true
+	boss_hud_panel.size = Vector2(360.0, 52.0)
+	boss_hud_panel.position = Vector2(maxf(16.0, get_viewport_rect().size.x - boss_hud_panel.size.x - 14.0), 60.0)
+	boss_name_label.text = "👑 %s" % closest_boss.enemy_name
+	boss_health_bar.value = clampf((closest_boss.hp / maxf(1.0, closest_boss.hp_max)) * 100.0, 0.0, 100.0)
+
+
+func _toggle_bag() -> void:
+	_set_bag_open(!_bag_open)
+
+
+func _set_bag_open(open: bool) -> void:
+	if open and _butcher_menu_open:
+		_close_butcher_menu(false)
+	if _bag_open == open:
+		return
+	_bag_open = open
+	if _bag_open:
+		if player != null:
+			player.velocity = Vector2.ZERO
+		_fit_backpack_panel_to_content()
+	backpack_panel.visible = _bag_open
+	get_tree().paused = _bag_open
+	_update_bag_panel()
+
+
+func _update_bag_panel() -> void:
+	if bag_stats_label == null or equipment_items_box == null or chili_items_box == null or tobacco_items_box == null or meat_items_box == null or bag_effects_label == null or progression == null:
+		return
+	var armor_power: int = max(0, progression.armor_level) * ARMOR_POWER_PER_LEVEL
+	var helmet_power: int = max(0, progression.helmet_level) * HELMET_POWER_PER_LEVEL
+	var exp_needed: int = progression.get_exp_needed_for_next_level()
+	var exp_text: String = "MAX" if progression.character_level >= 30 else "%d/%d" % [progression.character_exp, exp_needed]
+	bag_stats_label.text = "⭐ Cấp %d  (EXP %s)\n⚔️ Lực chiến %d\n🛡️ Giáp Lv.%d/3  (+%d LC)\n⛑️ Mũ Lv.%d/3  (+%d LC)" % [
+		progression.character_level,
+		exp_text,
+		_get_combat_power(),
+		progression.armor_level,
+		armor_power,
+		progression.helmet_level,
+		helmet_power
+	]
+
+	bag_effects_label.text = "🧱 Giảm sát thương: %d%%    💫 Kháng choáng: %d%%    🪙 Giảm mất tiền khi chết: %d%%" % [
+		int(round(progression.get_armor_damage_reduction() * 100.0)),
+		int(round(progression.get_helmet_stun_resist() * 100.0)),
+		int(round(progression.get_backpack_loss_reduction() * 100.0))
+	]
+
+	_rebuild_inventory_item_buttons()
+
+	_fit_backpack_panel_to_content()
+
+
+func _rebuild_inventory_item_buttons() -> void:
+	var dao_level: int = progression.cleaver_level
+	var phong_lon_level: int = progression.spear_level
+
+	_clear_item_box(meat_items_box)
+	_clear_item_box(tobacco_items_box)
+	_clear_item_box(chili_items_box)
+	_clear_item_box(equipment_items_box)
+
+	_add_readonly_item_line(equipment_items_box, "• Dao phay Lv.%d/10" % dao_level)
+	_add_readonly_item_line(equipment_items_box, "• Phóng lợn Lv.%d/10" % phong_lon_level)
+	_add_readonly_item_line(equipment_items_box, "• Điếu cày Lv.%d" % progression.smoke_tier)
+	_add_readonly_item_line(equipment_items_box, "  ↳ +%d LC từ Dao phay" % _get_cleaver_power(dao_level))
+	_add_readonly_item_line(equipment_items_box, "  ↳ +%d LC từ Phóng lợn" % _get_spear_power(phong_lon_level))
+
+	_add_inventory_item_button(meat_items_box, "meat", "thit_ga", "Thịt gà", progression.get_meat_count("thit_ga"))
+	_add_inventory_item_button(meat_items_box, "meat", "thit_bo", "Thịt bò", progression.get_meat_count("thit_bo"))
+	_add_inventory_item_button(meat_items_box, "meat", "thit_lon", "Thịt lợn", progression.get_meat_count("thit_lon"))
+
+	_add_inventory_item_button(tobacco_items_box, "tobacco", "tien_lang", "Tiên Lãng", progression.get_tobacco_count("tien_lang"))
+	_add_inventory_item_button(tobacco_items_box, "tobacco", "vinh_bao", "Vĩnh Bảo", progression.get_tobacco_count("vinh_bao"))
+	_add_inventory_item_button(tobacco_items_box, "tobacco", "nghe_an", "Nghệ An", progression.get_tobacco_count("nghe_an"))
+
+	_add_inventory_item_button(chili_items_box, "veggie", "rau_song", "Rau sống", progression.get_veggie_count("rau_song"))
+	_add_inventory_item_button(chili_items_box, "veggie", "rau_xanh", "Rau xanh", progression.get_veggie_count("rau_xanh"))
+	_add_inventory_item_button(chili_items_box, "chili", "ot_hiem", "Ớt hiểm", int(progression.chili_levels.get("ot_hiem", 0)))
+	_add_inventory_item_button(chili_items_box, "chili", "ot_ngam", "Ớt ngâm", int(progression.chili_levels.get("ot_ngam", 0)))
+	_add_inventory_item_button(chili_items_box, "chili", "ot_bot", "Ớt bột", int(progression.chili_levels.get("ot_bot", 0)))
+	_add_inventory_item_button(chili_items_box, "chili", "ot_kho", "Ớt khô", int(progression.chili_levels.get("ot_kho", 0)))
+
+
+func _get_combat_power() -> int:
+	if progression == null:
+		return BASE_COMBAT_POWER
+	var total: int = BASE_COMBAT_POWER
+	total += max(0, progression.character_level - 1) * CHARACTER_LEVEL_POWER_PER_LEVEL
+	total += _get_cleaver_power(progression.cleaver_level)
+	total += _get_spear_power(progression.spear_level)
+	total += max(0, progression.armor_level) * ARMOR_POWER_PER_LEVEL
+	total += max(0, progression.helmet_level) * HELMET_POWER_PER_LEVEL
+	if _smoke_buff_timer > 0.0:
+		total += int(round(_smoke_buff_damage_bonus * 18.0 + _smoke_buff_crit_bonus * 800.0 + _smoke_buff_armor_bonus * 1100.0))
+	return total
+
+
+func _get_cleaver_power(level: int) -> int:
+	if level <= 0:
+		return 0
+	return CLEAVER_POWER_BASE + max(0, level - 1) * CLEAVER_POWER_PER_LEVEL
+
+
+func _get_spear_power(level: int) -> int:
+	if level <= 0:
+		return 0
+	return SPEAR_POWER_BASE + max(0, level - 1) * SPEAR_POWER_PER_LEVEL
+
+
+func _clear_item_box(box: VBoxContainer) -> void:
+	if box == null:
+		return
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _add_inventory_item_button(box: VBoxContainer, category: String, item_id: String, item_name: String, count: int) -> void:
+	if box == null:
+		return
+
+	var item_button := Button.new()
+	item_button.flat = true
+	item_button.text = "• %s x%d" % [item_name, count]
+	item_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	item_button.custom_minimum_size = Vector2(0.0, 26.0)
+	item_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	item_button.add_theme_font_size_override("font_size", 15)
+	item_button.add_theme_color_override("font_color", Color(0.9, 0.94, 0.98, 1))
+	item_button.mouse_entered.connect(_on_inventory_item_hovered.bind(item_button))
+	item_button.mouse_exited.connect(_on_inventory_item_unhovered.bind(item_button))
+	item_button.pressed.connect(_on_inventory_item_pressed.bind(category, item_id, item_name))
+	box.add_child(item_button)
+
+
+func _add_readonly_item_line(box: VBoxContainer, line_text: String) -> void:
+	if box == null:
+		return
+	var line_label := Label.new()
+	line_label.text = line_text
+	line_label.add_theme_font_size_override("font_size", 15)
+	line_label.add_theme_color_override("font_color", Color(0.9, 0.94, 0.98, 1))
+	box.add_child(line_label)
+
+
+func _on_inventory_item_hovered(item_button: Button) -> void:
+	if item_button == null:
+		return
+	item_button.add_theme_color_override("font_color", Color(1.0, 0.97, 0.78, 1.0))
+
+
+func _on_inventory_item_unhovered(item_button: Button) -> void:
+	if item_button == null:
+		return
+	item_button.add_theme_color_override("font_color", Color(0.9, 0.94, 0.98, 1))
+
+
+func _on_inventory_item_pressed(category: String, item_id: String, item_name: String) -> void:
+	if progression == null:
+		return
+
+	match category:
+		"meat":
+			if player != null and player.hp >= player.hp_max - 0.01:
+				_show_top_notice("Máu đã đầy, không thể dùng thêm thịt.")
+				return
+			if !progression.consume_meat(item_id):
+				_show_top_notice(EMPTY_ITEM_NOTICE)
+				return
+			var heal_amount: float = progression.get_meat_heal_amount(item_id)
+			if player != null and heal_amount > 0.0 and player.hp > 0.0:
+				_is_processing_meat_heal = true
+				player.heal(heal_amount)
+				_is_processing_meat_heal = false
+				_last_player_hp = player.hp
+			hint_label.text = "Đã dùng %s." % item_name
+		"tobacco":
+			if player != null and player.stamina >= player.stamina_max - 0.01:
+				_show_top_notice("Thể lực đã đầy, không thể dùng thêm thuốc lào.")
+				return
+			if !progression.consume_tobacco(item_id):
+				_show_top_notice(EMPTY_ITEM_NOTICE)
+				return
+			if player != null:
+				player.recover_stamina(TOBACCO_STAMINA_RECOVER)
+			hint_label.text = "Đã dùng %s (+thể lực)." % item_name
+		"chili":
+			if !progression.consume_chili(item_id):
+				_show_top_notice(EMPTY_ITEM_NOTICE)
+				return
+			hint_label.text = "Đã dùng %s." % item_name
+		"veggie":
+			if player != null and player.stamina >= player.stamina_max - 0.01:
+				_show_top_notice("Năng lượng đã đầy, không thể dùng thêm rau.")
+				return
+			if !progression.consume_veggie(item_id):
+				_show_top_notice(EMPTY_ITEM_NOTICE)
+				return
+			if player != null:
+				var recover_amount: float = progression.get_veggie_stamina_recover(item_id)
+				player.recover_stamina(recover_amount)
+			hint_label.text = "Đã dùng %s." % item_name
+		_:
+			return
+
+	_update_hud()
+	_update_bag_panel()
+
+
+func _fit_backpack_panel_to_content() -> void:
+	if backpack_panel == null:
+		return
+
+	var min_pos := Vector2(INF, INF)
+	var max_pos := Vector2(-INF, -INF)
+
+	for child in backpack_panel.get_children():
+		if !(child is Control):
+			continue
+		var control := child as Control
+		if !control.visible:
+			continue
+		min_pos.x = minf(min_pos.x, control.position.x)
+		min_pos.y = minf(min_pos.y, control.position.y)
+		max_pos.x = maxf(max_pos.x, control.position.x + control.size.x)
+		max_pos.y = maxf(max_pos.y, control.position.y + control.size.y)
+
+	if !is_finite(min_pos.x) or !is_finite(min_pos.y):
+		return
+
+	var panel_width: float = clampf(max_pos.x + 20.0, 560.0, 1180.0)
+	var panel_height: float = clampf(max_pos.y + 22.0, 260.0, 650.0)
+	var viewport_width: float = get_viewport_rect().size.x
+
+	backpack_panel.position = Vector2((viewport_width - panel_width) * 0.5, 112.0)
+	backpack_panel.size = Vector2(panel_width, panel_height)
+
+
+func _open_butcher_menu() -> void:
+	_open_market_menu("butcher")
+
+
+func _open_veggie_menu() -> void:
+	_open_market_menu("veggie")
+
+
+func _open_tea_menu() -> void:
+	_open_market_menu("tea")
+
+
+func _open_grocery_menu() -> void:
+	_open_market_menu("grocery")
+
+
+func _open_dark_map_selector() -> void:
+	if dark_map_select_panel == null:
+		return
+	if _bag_open:
+		_set_bag_open(false)
+	if _butcher_menu_open:
+		_close_butcher_menu(false)
+	_refresh_dark_map_selector()
+	_map_select_open = true
+	dark_map_select_panel.visible = true
+	get_tree().paused = true
+
+
+func _close_dark_map_selector(restore_pause: bool = true) -> void:
+	_map_select_open = false
+	if dark_map_select_panel != null:
+		dark_map_select_panel.visible = false
+	if restore_pause and !_bag_open and !_butcher_menu_open and !_dino_game_open:
+		get_tree().paused = false
+
+
+func _start_selected_dark_map() -> void:
+	if dark_map_list == null or _dark_map_ids.is_empty():
+		return
+	var selected_items: PackedInt32Array = dark_map_list.get_selected_items()
+	var selected_index: int = 0 if selected_items.is_empty() else int(selected_items[0])
+	selected_index = clampi(selected_index, 0, _dark_map_ids.size() - 1)
+	var map_id: String = _dark_map_ids[selected_index]
+	if !dark_world.set_active_map(map_id):
+		_show_top_notice("Không thể mở bản đồ này.")
+		return
+	_close_dark_map_selector(false)
+	_enter_dark_world()
+
+
+func _open_market_menu(mode: String) -> void:
+	if butcher_menu_panel == null:
+		return
+	if _bag_open:
+		_set_bag_open(false)
+	_configure_market_menu_for_mode(mode)
+	_rebuild_buy_options_for_current_mode()
+	_butcher_menu_open = true
+	_butcher_close_grace_timer = 0.20
+	butcher_menu_panel.visible = true
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = false
+	_update_butcher_price_label()
+	get_tree().paused = true
+
+
+func _close_butcher_menu(restore_pause: bool = true) -> void:
+	if !_butcher_menu_open and (butcher_menu_panel == null or !butcher_menu_panel.visible):
+		return
+	_butcher_menu_open = false
+	_butcher_close_grace_timer = 0.0
+	if butcher_menu_panel != null:
+		butcher_menu_panel.visible = false
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = false
+	if restore_pause and !_bag_open:
+		get_tree().paused = false
+
+
+func _on_butcher_talk_pressed() -> void:
+	_close_butcher_menu()
+	if _market_menu_mode == "veggie":
+		_show_dialogue("Bạn & Chị Sạp Rau", _get_veggie_fun_chat())
+		return
+	if _market_menu_mode == "tea":
+		_show_dialogue("Bạn & Cô Bán Trà", _get_tea_fun_chat_with_context(run_manager.money))
+		return
+	if _market_menu_mode == "grocery":
+		_show_dialogue("Bạn & Cô Tạp Hóa", _get_grocery_fun_chat())
+		return
+	_show_dialogue("Bạn & Anh Hàng Thịt", _get_butcher_fun_chat())
+
+
+func _on_butcher_buy_pressed() -> void:
+	if _market_menu_mode == "grocery":
+		_open_market_trade_panel("buy")
+		return
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = true
+	_update_butcher_price_label()
+
+
+func _on_butcher_steal_pressed() -> void:
+	if _market_menu_mode == "tea":
+		return
+	if _market_menu_mode == "grocery":
+		_open_market_trade_panel("upgrade")
+		return
+	if _market_menu_mode == "veggie":
+		_handle_veggie_steal(false)
+		return
+
+	_close_butcher_menu()
+	var success: bool = randf() < STEAL_MEAT_SUCCESS_RATE
+	if success:
+		var picked: String = "thit_ga"
+		match randi() % 3:
+			0:
+				picked = "thit_ga"
+			1:
+				picked = "thit_bo"
+			2:
+				picked = "thit_lon"
+		progression.add_meat(picked, 1)
+		var picked_name: String = _get_meat_name_for_key(picked)
+		_show_top_notice("🥷 'Luộc' thịt thành công! Vớ được 1 phần %s." % picked_name, 2.0)
+		hint_label.text = "Nay tay nhanh hơn điện!"
+	else:
+		if player != null:
+			player.take_true_damage(20.0)
+			hint_label.text = "💥 Chủ sạp phang cho một đòn trời giáng!"
+		_show_top_notice("💢 Bị phát hiện! Chủ quật cho một trận (-20 HP).", 2.2)
+		_show_dialogue("Anh Hàng Thịt", _get_butcher_caught_scold_line())
+
+
+func _on_butcher_steal_second_pressed() -> void:
+	if _market_menu_mode == "grocery":
+		_open_market_trade_panel("sell")
+		return
+	if _market_menu_mode != "veggie":
+		return
+	_handle_veggie_steal(true)
+
+
+func _on_butcher_steal_third_pressed() -> void:
+	if _market_menu_mode != "grocery":
+		return
+	_open_dino_game_popup()
+
+
+func _handle_veggie_steal(is_chili: bool) -> void:
+	_close_butcher_menu()
+	var success_rate: float = STEAL_CHILI_SUCCESS_RATE if is_chili else STEAL_VEGGIE_SUCCESS_RATE
+	var success: bool = randf() < success_rate
+	if success:
+		if is_chili:
+			var chili_types: Array[String] = ["ot_bot", "ot_kho", "ot_ngam", "ot_hiem"]
+			var picked_chili: String = chili_types[randi() % chili_types.size()]
+			progression.level_up_chili(picked_chili)
+			_show_top_notice("🥷 'Băm' ớt thành công! Lấy được 1 phần %s." % _get_chili_name_for_key(picked_chili), 2.0)
+		else:
+			var veggie_types: Array[String] = ["rau_song", "rau_xanh"]
+			var picked_veggie: String = veggie_types[randi() % veggie_types.size()]
+			progression.add_veggie(picked_veggie, 1)
+			_show_top_notice("🥷 'Băm' rau thành công! Lấy được 1 phần %s." % _get_buy_item_name_for_key(picked_veggie), 2.0)
+		hint_label.text = "Tay nhanh như chớp!"
+		return
+
+	if player != null:
+		player.take_true_damage(5.0)
+		hint_label.text = "💥 Bị phát hiện, dính một cú quật!"
+	_show_top_notice("💢 Băm trượt! Bị phát hiện (-5 HP).", 2.2)
+	_show_dialogue("Chị Sạp Rau", _get_veggie_caught_scold_line())
+
+
+func _on_butcher_confirm_buy_pressed() -> void:
+	if _market_menu_mode == "grocery":
+		_handle_grocery_trade_confirm()
+		return
+
+	var item_key: String = _get_selected_meat_type_key()
+	var amount: int = _get_selected_kg_value()
+	var unit_price: int = _get_buy_item_price(item_key)
+	var total_cost: int = unit_price * amount
+	if item_key.begins_with("tra_da") and player != null and player.stamina >= player.stamina_max - 0.01:
+		_show_top_notice("Thể lực đã đầy, không cần uống thêm trà đá.")
+		return
+	if total_cost <= 0:
+		_show_top_notice("Không thể mua gói này.")
+		return
+
+	if !run_manager.spend_money(total_cost):
+		_show_top_notice("Không đủ tiền để mua.", 1.9)
+		return
+
+	if item_key.begins_with("thit_"):
+		progression.add_meat(item_key, amount)
+	elif item_key.begins_with("rau_"):
+		progression.add_veggie(item_key, amount)
+	elif item_key.begins_with("ot_"):
+		for i in amount:
+			progression.level_up_chili(item_key)
+	elif item_key.begins_with("tra_da"):
+		if player != null:
+			var stamina_gain: float = float(TEA_STAMINA_RECOVER.get(item_key, 0.0)) * amount
+			player.recover_stamina(stamina_gain)
+	elif TOBACCO_PRICE_PER_UNIT.has(item_key):
+		progression.add_tobacco(item_key, amount)
+	_close_butcher_menu()
+
+	var item_name: String = _get_buy_item_name_for_key(item_key)
+	var unit_text: String = _get_buy_item_unit(item_key)
+	hint_label.text = "Đã mua %d%s %s (-%dk)." % [amount, unit_text, item_name, total_cost]
+	if amount >= 3:
+		if _market_menu_mode == "veggie":
+			_show_dialogue("Chị Sạp Rau", _get_veggie_bulk_buy_fun_line(amount))
+		elif _market_menu_mode == "tea":
+			_show_dialogue("Cô Bán Trà", _get_tea_bulk_buy_fun_line(amount, item_key))
+		else:
+			_show_dialogue("Anh Hàng Thịt", _get_bulk_buy_fun_line(amount))
+	else:
+		_show_top_notice("🛒 Mua thành công %d%s %s." % [amount, unit_text, item_name], 1.6)
+
+
+func _open_market_trade_panel(action: String) -> void:
+	_market_trade_action = action
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = true
+
+	if butcher_buy_title_label != null:
+		if action == "buy":
+			butcher_buy_title_label.text = "Mua vật phẩm"
+		elif action == "upgrade":
+			butcher_buy_title_label.text = "Nâng cấp vật phẩm"
+		else:
+			butcher_buy_title_label.text = "Bán vật phẩm"
+
+	if butcher_type_label != null:
+		butcher_type_label.text = "Loại vật phẩm"
+	if butcher_kg_label != null:
+		butcher_kg_label.text = "Số cấp"
+	if butcher_confirm_buy_button != null:
+		if action == "buy":
+			butcher_confirm_buy_button.text = "Mua"
+		elif action == "upgrade":
+			butcher_confirm_buy_button.text = "Nâng"
+		else:
+			butcher_confirm_buy_button.text = "Bán"
+	if butcher_kg_spin != null:
+		butcher_kg_spin.min_value = 1.0
+		butcher_kg_spin.max_value = 1.0
+		butcher_kg_spin.value = 1.0
+
+	_rebuild_buy_options_for_current_mode()
+	_update_butcher_price_label()
+
+
+func _handle_grocery_trade_confirm() -> void:
+	var item_key: String = _get_selected_meat_type_key()
+	if item_key == "":
+		_show_top_notice("Không có vật phẩm để thao tác.")
+		return
+
+	var item_name: String = progression.get_gear_display_name(item_key)
+	var trade_price: int = _get_grocery_trade_price(item_key, _market_trade_action)
+	if trade_price <= 0:
+		_show_top_notice("Giá vật phẩm chưa hợp lệ.")
+		return
+
+	if _market_trade_action == "sell":
+		if !progression.can_decrease_gear(item_key):
+			_show_top_notice("%s đang ở mức tối thiểu, không thể bán thêm." % item_name)
+			return
+		if !progression.decrease_gear_level(item_key):
+			_show_top_notice("Bán thất bại, thử lại.")
+			return
+		run_manager.add_money(trade_price)
+		_close_butcher_menu()
+		hint_label.text = "Đã bán 1 cấp %s (+%dk)." % [item_name, trade_price]
+		_show_top_notice("💸 Bán thành công %s." % item_name, 1.6)
+		return
+
+	if _market_trade_action == "upgrade":
+		if !progression.can_increase_gear(item_key):
+			_show_top_notice("%s đã đạt cấp tối đa." % item_name)
+			return
+		if !run_manager.spend_money(trade_price):
+			_show_top_notice("Không đủ tiền để nâng cấp.")
+			return
+
+		var success_rate: float = _get_upgrade_success_rate(item_key)
+		var chance_percent: int = int(round(success_rate * 100.0))
+		if randf() <= success_rate:
+			if !progression.increase_gear_level(item_key):
+				run_manager.add_money(trade_price)
+				_show_top_notice("Không thể nâng cấp vật phẩm này.")
+				return
+			hint_label.text = "Nâng %s thành công! (-%dk · %d%%)" % [item_name, trade_price, chance_percent]
+			_show_top_notice("⬆️ Nâng cấp thành công %s." % item_name, 1.6)
+		else:
+			hint_label.text = "Nâng %s thất bại! (-%dk · %d%%)" % [item_name, trade_price, chance_percent]
+			_show_top_notice("❌ Nâng cấp thất bại, cấp giữ nguyên.", 1.7)
+
+		_rebuild_buy_options_for_current_mode()
+		_update_butcher_price_label()
+		return
+
+	if !progression.can_increase_gear(item_key):
+		_show_top_notice("%s đã đạt cấp tối đa." % item_name)
+		return
+	if !run_manager.spend_money(trade_price):
+		_show_top_notice("Không đủ tiền để thao tác.")
+		return
+	if !progression.increase_gear_level(item_key):
+		run_manager.add_money(trade_price)
+		_show_top_notice("Không thể nâng cấp vật phẩm này.")
+		return
+
+	_close_butcher_menu()
+	if _market_trade_action == "upgrade":
+		hint_label.text = "Đã nâng 1 cấp %s (-%dk)." % [item_name, trade_price]
+		_show_top_notice("⬆️ Nâng cấp %s thành công." % item_name, 1.6)
+	else:
+		hint_label.text = "Đã mua nâng cấp %s (-%dk)." % [item_name, trade_price]
+		_show_top_notice("🛒 Mua %s thành công." % item_name, 1.6)
+
+
+func _on_butcher_back_buy_pressed() -> void:
+	if butcher_buy_panel != null:
+		butcher_buy_panel.visible = false
+
+
+func _on_butcher_buy_params_changed(_index: int) -> void:
+	_update_butcher_price_label()
+
+
+func _on_butcher_kg_changed(_value: float) -> void:
+	_update_butcher_price_label()
+
+
+func _update_butcher_price_label() -> void:
+	if butcher_price_label == null:
+		return
+	var item_key: String = _get_selected_meat_type_key()
+	if _market_menu_mode == "grocery":
+		var trade_price: int = _get_grocery_trade_price(item_key, _market_trade_action)
+		var item_name: String = progression.get_gear_display_name(item_key)
+		if _market_trade_action == "sell":
+			butcher_price_label.text = "Nhận: +%dk  (%s)" % [trade_price, item_name]
+		else:
+			butcher_price_label.text = "Chi: -%dk  (%s)" % [trade_price, item_name]
+		return
+
+	var amount: int = _get_selected_kg_value()
+	var unit_price: int = _get_buy_item_price(item_key)
+	var total_cost: int = unit_price * amount
+	var unit_text: String = _get_buy_item_unit(item_key)
+	butcher_price_label.text = "Tổng: %dk  (%d%s)" % [total_cost, amount, unit_text]
+
+
+func _get_selected_meat_type_key() -> String:
+	if butcher_meat_type_option == null:
+		return "armor" if _market_menu_mode == "grocery" else "thit_ga"
+	if butcher_meat_type_option.selected < 0 or butcher_meat_type_option.selected >= _buy_option_keys.size():
+		return "armor" if _market_menu_mode == "grocery" else "thit_ga"
+	return _buy_option_keys[butcher_meat_type_option.selected]
+
+
+func _get_selected_kg_value() -> int:
+	if butcher_kg_spin == null:
+		return 1
+	if _market_menu_mode == "grocery":
+		return 1
+	return maxi(1, int(round(butcher_kg_spin.value)))
+
+
+func _get_meat_name_for_key(meat_type: String) -> String:
+	match meat_type:
+		"thit_ga":
+			return "thịt gà"
+		"thit_lon":
+			return "thịt lợn"
+		"thit_bo":
+			return "thịt bò"
+		"rau_song":
+			return "rau sống"
+		"rau_xanh":
+			return "rau xanh"
+		"ot_bot":
+			return "ớt bột"
+		"ot_kho":
+			return "ớt khô"
+		"ot_ngam":
+			return "ớt ngâm"
+		"ot_hiem":
+			return "ớt hiểm"
+		"tra_da_nho":
+			return "trà đá cốc nhỏ"
+		"tra_da_to":
+			return "trà đá cốc to"
+		"tien_lang":
+			return "thuốc lào Tiên Lãng"
+		"vinh_bao":
+			return "thuốc lào Vĩnh Bảo"
+		"nghe_an":
+			return "thuốc lào Nghệ An"
+		"armor":
+			return "giáp"
+		"helmet":
+			return "mũ"
+		"cleaver":
+			return "dao phay"
+		"spear":
+			return "phóng lợn"
+		"smoke":
+			return "điếu cày"
+		_:
+			return "thịt"
+
+
+func _get_buy_item_name_for_key(item_key: String) -> String:
+	return _get_meat_name_for_key(item_key)
+
+
+func _get_chili_name_for_key(chili_key: String) -> String:
+	return _get_meat_name_for_key(chili_key)
+
+
+func _get_buy_item_price(item_key: String) -> int:
+	if _market_menu_mode == "grocery":
+		return _get_grocery_trade_price(item_key, _market_trade_action)
+	if item_key.begins_with("thit_"):
+		return int(MEAT_PRICE_PER_KG.get(item_key, 0))
+	if item_key.begins_with("rau_"):
+		return int(VEGGIE_PRICE_PER_UNIT.get(item_key, 0))
+	if item_key.begins_with("ot_"):
+		return int(CHILI_PRICE_PER_UNIT.get(item_key, 0))
+	if item_key.begins_with("tra_da"):
+		return int(TEA_PRICE_PER_CUP.get(item_key, 0))
+	if TOBACCO_PRICE_PER_UNIT.has(item_key):
+		return int(TOBACCO_PRICE_PER_UNIT.get(item_key, 0))
+	return 0
+
+
+func _get_buy_item_unit(item_key: String) -> String:
+	if _market_menu_mode == "grocery":
+		return " cấp"
+	if item_key.begins_with("thit_"):
+		return "kg"
+	if item_key.begins_with("tra_da"):
+		return " cốc"
+	if TOBACCO_PRICE_PER_UNIT.has(item_key):
+		return " gói"
+	return " phần"
+
+
+func _get_grocery_trade_price(item_key: String, action: String) -> int:
+	if action == "sell":
+		return int(GROCERY_SELL_PRICE.get(item_key, 0))
+	if action == "upgrade":
+		return int(GROCERY_UPGRADE_PRICE.get(item_key, 0))
+	return int(GROCERY_BUY_PRICE.get(item_key, 0))
+
+
+func _get_upgrade_success_rate(item_key: String) -> float:
+	var current_level: int = progression.get_gear_level(item_key)
+	var max_level: int = progression.get_gear_max_level(item_key)
+	if current_level < 0 or max_level <= 0:
+		return 0.0
+	if current_level >= max_level:
+		return 0.0
+
+	var next_ratio: float = float(current_level + 1) / float(max_level)
+	var success_rate: float = 0.78 - next_ratio * 0.62
+	return clampf(success_rate, 0.08, 0.75)
+
+
+func _get_bulk_buy_fun_line(kg: int) -> String:
+	if kg == 2:
+		return "Em ăn khoẻ thật nha! 2kg là nồi lẩu mini rồi đó 😆"
+	if kg == 3:
+		return "3kg luôn á? Nhà em chắc mở tiệc tối nay hả?"
+	if kg == 4:
+		return "4kg rồi đó nha! Anh tưởng em nuôi cả đội bóng trong nhà luôn chứ."
+	if kg == 5:
+		return "5kg... trời ơi, em ăn kiểu này anh nhập thêm hàng mất thôi!"
+	if kg >= 6:
+		return "Mua %dkg luôn? Em không đi chợ, em đi gom kho phải không!" % kg
+	return "Ăn ngon nha em!"
+
+
+func _get_veggie_bulk_buy_fun_line(amount: int) -> String:
+	if amount == 3:
+		return "Mua 3 phần luôn hả? Hôm nay ăn sạch rau với ớt luôn rồi!"
+	if amount == 4:
+		return "4 phần nha, nhìn là biết em nấu món gì cũng cay cháy lưỡi!"
+	if amount == 5:
+		return "5 phần luôn, bữa nay bếp nhà em chắc đỏ lửa tới khuya đó 😆"
+	if amount >= 6:
+		return "Mua %d phần liền tay, đúng khách ruột của sạp rau!" % amount
+	return "Mua vậy là đủ xài ngon lành rồi nè!"
+
+
+func _get_tea_bulk_buy_fun_line(amount: int, item_key: String) -> String:
+	if item_key.begins_with("tra_da"):
+		if amount == 3:
+			return "Ba cốc trà luôn nha! Uống xong tỉnh táo chạy map cả buổi luôn đó."
+		if amount == 4:
+			return "Bốn cốc rồi nè, đúng kiểu nạp năng lượng trước giờ combat!"
+		if amount >= 5:
+			return "Mua %d cốc liền, quán chị vui như trẩy hội luôn 😄" % amount
+		return "Uống ngon và mát nha em!"
+
+	if amount == 3:
+		return "Lấy 3 gói thuốc lào luôn hả? Hút là phải ra chất đó nha!"
+	if amount == 4:
+		return "4 gói liền tay, đúng dân chơi điếu cày thứ thiệt!"
+	if amount >= 5:
+		return "Mua %d gói, chị đóng hàng kỹ cho em mang đi chiến luôn!" % amount
+	return "Mua vậy là thơm lắm rồi nha!"
+
+
+func _get_butcher_fun_chat() -> String:
+	var talks: Array[String] = [
+		"Bạn: Anh ơi thịt nay tươi không ạ?\nAnh Hàng Thịt: Tươi hơn cả tin nhắn người yêu cũ luôn em ơi 😄\nBạn: Vậy cho em miếng ngon nhất!\nAnh Hàng Thịt: Miếng ngon nhất thì anh để sẵn cho khách đẹp trai rồi!",
+		"Bạn: Anh ơi em nhìn em có hợp nghề bán thịt không?\nAnh Hàng Thịt: Hợp chứ, đứng phụ anh 2 hôm là cơ tay to hơn đi gym luôn!\nBạn: Nghe hơi căng anh nhỉ...\nAnh Hàng Thịt: Kệ, mạnh lên để vào Dị Giới đấm cho đã!",
+		"Bạn: Anh cho em xin bí kíp chọn thịt ngon với!\nAnh Hàng Thịt: Dễ lắm, thấy anh cười là thịt ngon, anh cau mày là thịt siêu ngon!\nBạn: Ủa sao ngược vậy anh?\nAnh Hàng Thịt: Vì anh tiếc hàng ngon bán cho em đó 😆"
+	]
+	return talks[randi() % talks.size()]
+
+
+func _get_veggie_fun_chat() -> String:
+	var talks: Array[String] = [
+		"Bạn: Chị ơi rau hôm nay tươi không ạ?\nChị Sạp Rau: Tươi như mới hái luôn em, về trộn là giòn rụm!\nBạn: Cho em ít rau ăn cho khỏe nha!\nChị Sạp Rau: Khỏe thì khỏe, mà nhớ mua thêm ớt cho bùng vị nhen 😄",
+		"Bạn: Chị bán ớt nào cay nhất vậy?\nChị Sạp Rau: Ớt hiểm nha em, cay tới mức boss cũng phải khóc!\nBạn: Nghe đáng sợ vậy chị...\nChị Sạp Rau: Sợ thì lấy ớt ngâm trước, tăng cấp từ từ cho quen!",
+		"Bạn: Chị có bí kíp nấu ngon không?\nChị Sạp Rau: Có chứ, rau tươi + ớt đúng liều là món nào cũng lên hương!\nBạn: Em học theo liền!\nChị Sạp Rau: Vậy mới là khách xịn của chị nè!"
+	]
+	return talks[randi() % talks.size()]
+
+
+func _get_tea_fun_chat() -> String:
+	var talks: Array[String] = [
+		"Bạn: Cô ơi trà đá nay có mát không ạ?\nCô Bán Trà: Mát từ cổ xuống bụng luôn em, uống phát tỉnh như vừa ngủ đủ 8 tiếng!",
+		"Bạn: Cô pha trà kiểu gì mà thơm vậy?\nCô Bán Trà: Bí kíp là trà ngon với đá sạch, thêm chút tình cảm của cô nữa 😄",
+		"Bạn: Trước khi vào Dị Giới em nên uống cốc nào?\nCô Bán Trà: Mệt thì làm cốc to, nhẹ nhàng thì cốc nhỏ cho đỡ lạnh bụng.",
+		"Bạn: Thuốc lào loại nào nặng đô nhất cô?\nCô Bán Trà: Tiên Lãng nha, kéo một hơi là đầu óc sáng như bật đèn!",
+		"Bạn: Em vừa chạy map về, hụt hơi quá...\nCô Bán Trà: Ngồi xuống đây, cô rót cho cốc mát lạnh rồi hẵng đi tiếp.",
+		"Bạn: Cô bán từ sáng tới tối có mệt không?\nCô Bán Trà: Mệt chứ, mà thấy khách vui là cô có động lực liền.",
+		"Bạn: Uống trà đá có giúp đánh đấm tốt hơn không cô?\nCô Bán Trà: Có chứ, tỉnh táo thì né đòn chuẩn hơn hẳn đó em.",
+		"Bạn: Cô cho em hỏi sao quán lúc nào cũng đông?\nCô Bán Trà: Vì ai uống một lần cũng quay lại, đơn giản vậy thôi!",
+		"Bạn: Em muốn mua sẵn ít thuốc lào phòng thân.\nCô Bán Trà: Mua luôn đi, để tới lúc cần là có ngay, khỏi chạy ngược chạy xuôi.",
+		"Bạn: Cô ơi cho em ly trà thật lực vào!\nCô Bán Trà: Có liền, uống xong nhớ cảm ơn cô bằng một chiến thắng nha!"
+	]
+	return talks[randi() % talks.size()]
+
+
+func _get_tea_fun_chat_with_context(current_money: int) -> String:
+	if current_money <= 20:
+		var low_money_talks: Array[String] = [
+			"Bạn: Cô ơi, em còn ít tiền quá...\nCô Bán Trà: Không sao, cứ làm cốc nhỏ cho tỉnh táo rồi kiếm thêm sau nha em.",
+			"Bạn: Em sợ mua xong hết sạch ví cô ạ.\nCô Bán Trà: Vậy ưu tiên cốc 3k trước, vừa mát vừa giữ được vốn đi đường.",
+			"Bạn: Hôm nay em hơi cháy túi rồi cô...\nCô Bán Trà: Càng lúc này càng phải tỉnh, uống nhẹ một cốc rồi tính tiếp nhen."
+		]
+		return low_money_talks[randi() % low_money_talks.size()]
+
+	if current_money >= 80 and current_money <= 120:
+		var mid_money_talks: Array[String] = [
+			"Bạn: Ví em đang vừa vừa, cô tư vấn combo nào ổn ạ?\nCô Bán Trà: Làm cốc to rồi thêm ít thuốc lào, đủ lực mà vẫn giữ vốn đẹp.",
+			"Bạn: Tầm tiền này em nên tiêu sao cho hợp lý cô?\nCô Bán Trà: Ưu tiên trà để hồi sức, thuốc thì mua vừa đủ dùng là chuẩn bài.",
+			"Bạn: Em đang ổn định rồi, muốn đánh chắc thắng hơn.\nCô Bán Trà: Vậy uống đều, giữ nhịp tỉnh táo, vào map là đỡ hụt hơi liền."
+		]
+		return mid_money_talks[randi() % mid_money_talks.size()]
+
+	if current_money >= 200:
+		var rich_talks: Array[String] = [
+			"Bạn: Cô ơi, nay em mang tiền kha khá nè!\nCô Bán Trà: Khách VIP tới rồi, gọi cốc to hay chốt luôn vài gói thuốc lào nào 😄",
+			"Bạn: Bữa nay em muốn mua đồ thoải mái luôn cô!\nCô Bán Trà: Quá đã, có tiền mà biết tiêu đúng chỗ là khôn lắm đó em.",
+			"Bạn: Cô thấy em lên tay chưa?\nCô Bán Trà: Lên cả tay lẫn ví rồi đó, giờ giữ phong độ là thắng dài dài!"
+		]
+		return rich_talks[randi() % rich_talks.size()]
+
+	return _get_tea_fun_chat()
+
+
+func _get_grocery_fun_chat() -> String:
+	var talks: Array[String] = [
+		"Bạn: Cô ơi tiệm mình có đồ chiến không?\nCô Tạp Hóa: Đủ cả giáp, mũ, dao phay, phóng lợn, điếu cày luôn con ạ.\nBạn: Cho con build cân bằng nhé!\nCô Tạp Hóa: Cứ nâng từng cấp là lực chiến lên đẹp liền.",
+		"Bạn: Con nên ưu tiên mua gì trước cô?\nCô Tạp Hóa: Thiếu thủ thì lấy giáp/mũ, thiếu dame thì đẩy dao phay với phóng lợn.\nBạn: Nghe hợp lý quá cô!\nCô Tạp Hóa: Ví dày thì nâng điếu cày nữa, combat đã tay lắm.",
+		"Bạn: Cô có thu mua đồ cũ không?\nCô Tạp Hóa: Có chứ, bán cấp cũ lấy vốn xoay build mới.\nBạn: Vậy con test nhiều hướng luôn.\nCô Tạp Hóa: Cứ mạnh dạn, cửa hàng luôn mở cho dân cày map."
+	]
+	return talks[randi() % talks.size()]
+
+
+func _open_dino_game_popup() -> void:
+	_close_butcher_menu(false)
+	if dino_game_popup == null:
+		return
+	_dino_game_open = true
+	get_tree().paused = true
+	dino_game_popup.visible = true
+	_reset_dino_round(false)
+
+
+func _close_dino_game_popup() -> void:
+	_dino_game_open = false
+	_dino_game_running = false
+	if dino_game_popup != null:
+		dino_game_popup.visible = false
+	if !_bag_open and !_butcher_menu_open:
+		get_tree().paused = false
+
+
+func _reset_dino_round(clear_reward: bool = true) -> void:
+	_dino_game_running = false
+	_dino_score = 0
+	_dino_speed = 220.0
+	_dino_velocity_y = 0.0
+	if dino_actor != null:
+		dino_actor.position.y = _dino_ground_y
+	if dino_obstacle != null:
+		dino_obstacle.position.x = _dino_obstacle_start_x
+	if dino_status_label != null:
+		dino_status_label.text = "Nhấn SPACE để bắt đầu"
+	if clear_reward and dino_reward_label != null:
+		dino_reward_label.text = ""
+
+
+func _on_dino_space_pressed() -> void:
+	if !_dino_game_open:
+		return
+	if !_dino_game_running:
+		_reset_dino_round(false)
+		_dino_game_running = true
+		if dino_status_label != null:
+			dino_status_label.text = "Điểm: 0"
+		if dino_reward_label != null:
+			dino_reward_label.text = ""
+		return
+	if dino_actor == null:
+		return
+	if dino_actor.position.y >= _dino_ground_y - 0.1:
+		_dino_velocity_y = DINO_JUMP_VELOCITY
+
+
+func _update_dino_minigame(delta: float) -> void:
+	if !_dino_game_open or !_dino_game_running:
+		return
+	if dino_actor == null or dino_obstacle == null or dino_area == null:
+		return
+
+	_dino_velocity_y += DINO_GRAVITY * delta
+	dino_actor.position.y += _dino_velocity_y * delta
+	if dino_actor.position.y >= _dino_ground_y:
+		dino_actor.position.y = _dino_ground_y
+		_dino_velocity_y = 0.0
+
+	dino_obstacle.position.x -= _dino_speed * delta
+	if dino_obstacle.position.x + dino_obstacle.size.x < 0.0:
+		dino_obstacle.position.x = dino_area.size.x + randf_range(40.0, 180.0)
+		_dino_score += 1
+		_dino_speed = minf(560.0, 220.0 + float(_dino_score) * 13.0)
+
+	if dino_status_label != null:
+		dino_status_label.text = "Điểm: %d   |   Tốc độ: %.0f" % [_dino_score, _dino_speed]
+
+	var dino_rect := Rect2(dino_actor.position, dino_actor.size)
+	var obstacle_rect := Rect2(dino_obstacle.position, dino_obstacle.size)
+	if dino_rect.intersects(obstacle_rect):
+		_finish_dino_round()
+
+
+func _finish_dino_round() -> void:
+	_dino_game_running = false
+	var money_reward: int = 8 + _dino_score * 4
+	var exp_reward: int = 5 + _dino_score * 3
+	run_manager.add_money(money_reward)
+	var leveled_up: int = progression.gain_character_exp(exp_reward)
+	if leveled_up > 0:
+		_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.7)
+	else:
+		_show_top_notice("🎁 Dino thưởng +%dk và +%d EXP" % [money_reward, exp_reward], 1.7)
+
+	if dino_status_label != null:
+		dino_status_label.text = "Thua rồi! Nhấn SPACE để chơi lại"
+	if dino_reward_label != null:
+		dino_reward_label.text = "Thưởng: +%dk · +%d EXP (điểm %d)" % [money_reward, exp_reward, _dino_score]
+	_update_hud()
+
+
+func _get_butcher_caught_scold_line() -> String:
+	var lines: Array[String] = [
+		"Đồ ranh con, dám 'luộc' thịt của anh à? Ăn một đòn cho nhớ!",
+		"Ơ hay! Tay em nhanh mà chân không nhanh bằng cây chổi của anh đâu nha!",
+		"Trộm thịt giữa chợ luôn hả? Cút ra kia trước khi anh cho thêm đòn nữa!"
+	]
+	return lines[randi() % lines.size()]
+
+
+func _get_veggie_caught_scold_line() -> String:
+	var lines: Array[String] = [
+		"Này! Dám băm trộm rau của chị hả? Để lại đó cho chị!",
+		"Tay nhanh quá ha? Nhanh nữa là ăn chổi rau nha em!",
+		"Băm ớt trộm luôn à? Cay mắt chưa, giờ cay thêm vì bị quật nè!"
+	]
+	return lines[randi() % lines.size()]
+
+
+func _show_top_notice(text: String, duration: float = 1.2) -> void:
+	if top_notice_panel == null or top_notice_label == null:
+		return
+	top_notice_label.text = text
+	_top_notice_timer = maxf(duration, 0.3)
+	top_notice_panel.visible = true
+	_layout_top_notice()
+
+
+func _layout_top_notice() -> void:
+	if top_notice_panel == null or top_notice_label == null:
+		return
+	var notice_width: float = clampf(top_notice_label.get_minimum_size().x + 34.0, 320.0, 780.0)
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var notice_y: float = 106.0
+	if _bag_open and backpack_panel != null and backpack_panel.visible:
+		notice_y = backpack_panel.position.y + backpack_panel.size.y + 12.0
+	notice_y = minf(notice_y, viewport_size.y - 46.0)
+	top_notice_panel.position = Vector2((viewport_size.x - notice_width) * 0.5, notice_y)
+	top_notice_panel.size = Vector2(notice_width, 38.0)
+	top_notice_label.position = Vector2(16.0, 8.0)
+	top_notice_label.size = Vector2(notice_width - 24.0, 24.0)
+
+
+func _update_top_notice(delta: float) -> void:
+	if top_notice_panel == null or !top_notice_panel.visible:
+		return
+	_layout_top_notice()
+	_top_notice_timer -= delta
+	if _top_notice_timer <= 0.0:
+		top_notice_panel.visible = false
+
+
+func _is_near(a: Vector2, b: Vector2, radius: float) -> bool:
+	return a.distance_to(b) <= radius
+
+
+func _show_dialogue(speaker: String, text: String) -> void:
+	dialogue_panel.visible = true
+	speaker_label.text = speaker
+	_dialogue_full_text = text
+	_dialogue_char_index = 0
+	_dialogue_char_timer = 0.0
+	_dialogue_linger_timer = 2.4
+	dialogue_label.text = ""
+	continue_label.text = "Đang nói..."
+
+
+func _hide_dialogue() -> void:
+	dialogue_panel.visible = false
+	_dialogue_full_text = ""
+	_dialogue_char_index = 0
+	_dialogue_char_timer = 0.0
+	_dialogue_linger_timer = 0.0
+
+
+func _update_dialogue(delta: float) -> void:
+	if !dialogue_panel.visible:
+		return
+
+	if _dialogue_char_index < _dialogue_full_text.length():
+		_dialogue_char_timer += delta
+		while _dialogue_char_timer >= DIALOGUE_CHAR_INTERVAL and _dialogue_char_index < _dialogue_full_text.length():
+			_dialogue_char_timer -= DIALOGUE_CHAR_INTERVAL
+			_dialogue_char_index += 1
+			dialogue_label.text = _dialogue_full_text.substr(0, _dialogue_char_index)
+
+		continue_label.text = "Đang nói..."
+		return
+
+	continue_label.text = "Nhấn E để tiếp"
+	_dialogue_linger_timer -= delta
+	if _dialogue_linger_timer <= 0.0:
+		_hide_dialogue()
+
+
+func _consume_dialogue_interaction() -> bool:
+	if !dialogue_panel.visible:
+		return false
+
+	if !Input.is_action_just_pressed("interact"):
+		return true
+
+	if _dialogue_char_index < _dialogue_full_text.length():
+		_dialogue_char_index = _dialogue_full_text.length()
+		dialogue_label.text = _dialogue_full_text
+		continue_label.text = "Nhấn E để đóng"
+		_dialogue_linger_timer = 2.4
+		return true
+
+	_hide_dialogue()
+	return true

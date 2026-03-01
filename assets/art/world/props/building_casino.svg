@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="192" viewBox="0 0 128 192">
+  <!-- foundation marble -->
+  <rect x="0" y="162" width="128" height="30" fill="#1a1020"/>
+  <!-- main body -->
+  <rect x="2" y="50" width="124" height="116" fill="#1e1028"/>
+  <!-- ornate pillar columns -->
+  <rect x="2" y="50" width="14" height="116" fill="#281438"/>
+  <rect x="112" y="50" width="14" height="116" fill="#281438"/>
+  <!-- pillar gold accents -->
+  <rect x="4" y="52" width="10" height="3" fill="#ccaa22" opacity="0.75"/>
+  <rect x="4" y="160" width="10" height="3" fill="#ccaa22" opacity="0.75"/>
+  <rect x="114" y="52" width="10" height="3" fill="#ccaa22" opacity="0.75"/>
+  <rect x="114" y="160" width="10" height="3" fill="#ccaa22" opacity="0.75"/>
+  <!-- cornice belt -->
+  <rect x="0" y="44" width="128" height="10" fill="#22103a"/>
+  <rect x="0" y="44" width="128" height="3" fill="#ccaa22" opacity="0.6"/>
+  <!-- crown parapet -->
+  <rect x="0" y="28" width="128" height="18" fill="#1c0e30"/>
+  <!-- parapet merlons -->
+  <rect x="4" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="22" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="40" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="58" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="76" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="94" y="16" width="12" height="14" fill="#1e0e32"/>
+  <rect x="112" y="16" width="12" height="14" fill="#1e0e32"/>
+  <!-- crown center jewel -->
+  <polygon points="64,0 72,12 64,10 56,12" fill="#ffcc00"/>
+  <circle cx="64" cy="6" r="4" fill="#ffdd44"/>
+  <!-- CASINO neon sign -->
+  <rect x="16" y="56" width="96" height="22" fill="#0e0820" rx="2"/>
+  <text x="64" y="73" text-anchor="middle" font-family="serif" font-size="14" font-weight="bold" fill="#ffcc00" opacity="0.95">CASINO</text>
+  <rect x="16" y="56" width="96" height="2" fill="#ffcc00" opacity="0.5"/>
+  <rect x="16" y="76" width="96" height="2" fill="#ffcc00" opacity="0.4"/>
+  <!-- big display window with chandelier -->
+  <rect x="24" y="84" width="80" height="44" fill="#0a061e" rx="1"/>
+  <!-- chandelier inside window -->
+  <line x1="64" y1="84" x2="64" y2="92" stroke="#ccaa22" stroke-width="2"/>
+  <ellipse cx="64" cy="96" rx="18" ry="4" fill="none" stroke="#ccaa22" stroke-width="1.5"/>
+  <circle cx="50" cy="96" r="3" fill="#ffee88" opacity="0.8"/>
+  <circle cx="58" cy="96" r="3" fill="#ffee88" opacity="0.8"/>
+  <circle cx="64" cy="96" r="3" fill="#ffee88" opacity="0.9"/>
+  <circle cx="70" cy="96" r="3" fill="#ffee88" opacity="0.8"/>
+  <circle cx="78" cy="96" r="3" fill="#ffee88" opacity="0.8"/>
+  <!-- window glow -->
+  <rect x="24" y="84" width="80" height="3" fill="#ffee88" opacity="0.2"/>
+  <!-- small windows top sides -->
+  <rect x="18" y="84" width="4" height="16" fill="#3a1a5a" rx="1"/>
+  <rect x="106" y="84" width="4" height="16" fill="#3a1a5a" rx="1"/>
+  <!-- "VIP" plaque -->
+  <rect x="44" y="136" width="40" height="14" fill="#22103a" rx="2"/>
+  <text x="64" y="148" text-anchor="middle" font-family="monospace" font-size="9" fill="#ffcc00" opacity="0.85">VIP</text>
+  <!-- entrance doorway -->
+  <rect x="44" y="148" width="40" height="18" fill="#0a0616" rx="2"/>
+  <rect x="46" y="150" width="2" height="16" fill="#ccaa22" opacity="0.5"/>
+  <rect x="80" y="150" width="2" height="16" fill="#ccaa22" opacity="0.5"/>
+  <!-- roped velvet barrier -->
+  <rect x="18" y="162" width="20" height="4" fill="#7a1a2a"/>
+  <circle cx="18" cy="164" r="4" fill="#aa2233"/>
+  <circle cx="38" cy="164" r="4" fill="#aa2233"/>
+  <rect x="70" y="162" width="20" height="4" fill="#7a1a2a"/>
+  <circle cx="70" cy="164" r="4" fill="#aa2233"/>
+  <circle cx="90" cy="164" r="4" fill="#aa2233"/>
+  <!-- "21" chip sign -->
+  <circle cx="108" cy="38" r="10" fill="#cc3344"/>
+  <circle cx="108" cy="38" r="8" fill="#dd4455"/>
+  <text x="108" y="42" text-anchor="middle" font-family="serif" font-size="9" font-weight="bold" fill="#fff">21</text>
+</svg>

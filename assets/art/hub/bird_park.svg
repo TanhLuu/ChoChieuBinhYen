@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="44" viewBox="0 0 64 44" shape-rendering="crispEdges">
+  <!-- Branch -->
+  <rect x="20" y="30" width="24" height="3" fill="#6b4a28"/>
+  <rect x="28" y="26" width="3" height="7" fill="#7d5830"/>
+
+  <!-- Body left bird (blue) -->
+  <ellipse cx="22" cy="20" rx="9" ry="6" fill="#4ab0f5"/>
+  <!-- Wing -->
+  <polygon points="14,20 13,14 20,17" fill="#2e90dd"/>
+  <!-- Head -->
+  <ellipse cx="28" cy="16" rx="5" ry="4" fill="#5bc4ff"/>
+  <!-- Eye -->
+  <rect x="30" y="14" width="2" height="2" fill="#0d1e2e"/>
+  <rect x="31" y="14" width="1" height="1" fill="#ffffff"/>
+  <!-- Beak -->
+  <polygon points="33,16 38,17 33,18" fill="#f5c04d"/>
+  <!-- Chest fluff -->
+  <ellipse cx="22" cy="22" rx="5" ry="3" fill="#7dd4ff"/>
+  <!-- Feet -->
+  <rect x="18" y="29" width="2" height="4" fill="#f5a623"/>
+  <rect x="24" y="29" width="2" height="4" fill="#f5a623"/>
+  <rect x="16" y="32" width="4" height="1" fill="#f5a623"/>
+  <rect x="22" y="32" width="4" height="1" fill="#f5a623"/>
+
+  <!-- Right bird (yellow - canary) -->
+  <ellipse cx="46" cy="21" rx="7" ry="5" fill="#f5e04d"/>
+  <!-- Wing right -->
+  <polygon points="52,20 54,15 50,19" fill="#ddc830"/>
+  <!-- Head -->
+  <ellipse cx="40" cy="17" rx="4" ry="4" fill="#f7e85c"/>
+  <!-- Eye -->
+  <rect x="38" y="15" width="2" height="2" fill="#1a0e00"/>
+  <rect x="38" y="15" width="1" height="1" fill="#ffffff"/>
+  <!-- Beak -->
+  <polygon points="36,17 31,18 36,19" fill="#f5a623"/>
+  <!-- Chest -->
+  <ellipse cx="46" cy="23" rx="4" ry="2" fill="#fff7a0"/>
+  <!-- Feet -->
+  <rect x="42" y="29" width="2" height="4" fill="#f5a623"/>
+  <rect x="47" y="29" width="2" height="4" fill="#f5a623"/>
+  <rect x="40" y="32" width="4" height="1" fill="#f5a623"/>
+  <rect x="45" y="32" width="4" height="1" fill="#f5a623"/>
+
+  <!-- Leaves above branch -->
+  <ellipse cx="28" cy="18" rx="4" ry="2" fill="#4a9e46" opacity="0.7"/>
+  <ellipse cx="33" cy="15" rx="3" ry="2" fill="#5ab850" opacity="0.7"/>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="56" viewBox="0 0 80 56" shape-rendering="crispEdges">
+  <!-- Ground shadow -->
+  <ellipse cx="38" cy="51" rx="26" ry="4" fill="#2a1a0a" opacity="0.3"/>
+
+  <!-- Tail wagging up -->
+  <rect x="8" y="16" width="4" height="16" rx="2" fill="#c8966a"/>
+  <rect x="8" y="12" width="6" height="6" rx="3" fill="#c8966a"/>
+
+  <!-- Body -->
+  <rect x="18" y="24" width="32" height="18" rx="8" fill="#d9a870"/>
+  <!-- Belly patch -->
+  <ellipse cx="34" cy="33" rx="11" ry="8" fill="#f5e0c0"/>
+  <!-- Fur detail -->
+  <rect x="22" y="26" width="2" height="10" rx="1" fill="#b87840" opacity="0.45"/>
+  <rect x="42" y="26" width="2" height="10" rx="1" fill="#b87840" opacity="0.45"/>
+
+  <!-- Head -->
+  <ellipse cx="52" cy="20" rx="14" ry="12" fill="#d9a870"/>
+  <!-- Head marking (saddle) -->
+  <rect x="44" y="12" width="16" height="6" rx="3" fill="#b87840" opacity="0.4"/>
+  <!-- Ears (floppy) -->
+  <ellipse cx="42" cy="14" rx="5" ry="9" fill="#c08050"/>
+  <ellipse cx="63" cy="14" rx="5" ry="9" fill="#c08050"/>
+  <!-- Inner ears -->
+  <ellipse cx="42" cy="14" rx="3" ry="6" fill="#e8a8a0" opacity="0.6"/>
+  <ellipse cx="63" cy="14" rx="3" ry="6" fill="#e8a8a0" opacity="0.6"/>
+  <!-- Eyes -->
+  <ellipse cx="47" cy="20" rx="4" ry="3" fill="#2a1a08"/>
+  <ellipse cx="58" cy="20" rx="4" ry="3" fill="#2a1a08"/>
+  <rect x="47" y="18" width="2" height="2" fill="#6a3a10"/>
+  <rect x="58" y="18" width="2" height="2" fill="#6a3a10"/>
+  <rect x="48" y="18" width="1" height="1" fill="#ffffff"/>
+  <rect x="59" y="18" width="1" height="1" fill="#ffffff"/>
+  <!-- Eyebrow dots -->
+  <rect x="46" y="16" width="3" height="1" fill="#a06030" opacity="0.7"/>
+  <rect x="57" y="16" width="3" height="1" fill="#a06030" opacity="0.7"/>
+  <!-- Nose -->
+  <ellipse cx="52" cy="26" rx="4" ry="3" fill="#2a1010"/>
+  <rect x="51" y="25" width="2" height="1" fill="#ff8080" opacity="0.5"/>
+  <!-- Mouth -->
+  <rect x="49" y="29" width="2" height="1" fill="#6a2020"/>
+  <rect x="53" y="29" width="2" height="1" fill="#6a2020"/>
+  <!-- Tongue -->
+  <ellipse cx="52" cy="31" rx="4" ry="3" fill="#f07090"/>
+  <rect x="51" y="29" width="2" height="2" fill="#f07090"/>
+
+  <!-- Front legs -->
+  <rect x="22" y="40" width="7" height="12" rx="3" fill="#c8966a"/>
+  <rect x="40" y="40" width="7" height="12" rx="3" fill="#c8966a"/>
+  <!-- Paws -->
+  <rect x="21" y="50" width="9" height="3" rx="2" fill="#b07848"/>
+  <rect x="39" y="50" width="9" height="3" rx="2" fill="#b07848"/>
+  <!-- Paw toes -->
+  <rect x="22" y="52" width="2" height="1" fill="#9a6030"/>
+  <rect x="25" y="52" width="2" height="1" fill="#9a6030"/>
+  <rect x="40" y="52" width="2" height="1" fill="#9a6030"/>
+  <rect x="43" y="52" width="2" height="1" fill="#9a6030"/>
+
+  <!-- Collar -->
+  <rect x="40" y="28" width="22" height="4" rx="2" fill="#2060c0"/>
+  <rect x="50" y="30" width="3" height="3" fill="#f5d050"/>
+</svg>

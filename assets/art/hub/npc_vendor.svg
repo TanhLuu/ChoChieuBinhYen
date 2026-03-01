@@ -1,0 +1,54 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="crispEdges">
+  <!-- Ground shadow -->
+  <ellipse cx="28" cy="77" rx="13" ry="3" fill="#000" opacity="0.18"/>
+  <!-- Non la (conical hat) -->
+  <polygon points="28,1 9,14 47,14" fill="#d4b86a"/>
+  <polygon points="28,2 11,13 45,13" fill="#c8a850"/>
+  <rect x="23" y="12" width="10" height="2" fill="#a88030"/>
+  <!-- Head -->
+  <rect x="20" y="11" width="16" height="15" rx="3" fill="#f1c080"/>
+  <!-- Hair sideburns -->
+  <rect x="18" y="12" width="4" height="8" fill="#3a2010"/>
+  <rect x="34" y="12" width="4" height="8" fill="#3a2010"/>
+  <!-- Eyebrows -->
+  <rect x="22" y="14" width="4" height="1" fill="#4a2a0a"/>
+  <rect x="30" y="14" width="4" height="1" fill="#4a2a0a"/>
+  <!-- Eyes -->
+  <rect x="22" y="15" width="4" height="3" rx="1" fill="#1a1a1a"/>
+  <rect x="30" y="15" width="4" height="3" rx="1" fill="#1a1a1a"/>
+  <rect x="23" y="15" width="1" height="1" fill="#fff"/>
+  <rect x="31" y="15" width="1" height="1" fill="#fff"/>
+  <!-- Nose -->
+  <rect x="27" y="20" width="2" height="2" fill="#c8904a"/>
+  <!-- Smile -->
+  <rect x="24" y="23" width="4" height="1" fill="#c06040"/>
+  <rect x="26" y="24" width="4" height="1" fill="#c06040"/>
+  <!-- Neck -->
+  <rect x="24" y="26" width="8" height="4" fill="#f1c080"/>
+  <!-- White shirt base -->
+  <rect x="18" y="30" width="20" height="10" fill="#f0eedf"/>
+  <!-- Blue apron -->
+  <rect x="19" y="34" width="18" height="22" fill="#2a7ea0"/>
+  <rect x="16" y="30" width="4" height="2" fill="#2a7ea0"/>
+  <rect x="36" y="30" width="4" height="2" fill="#2a7ea0"/>
+  <!-- Apron pocket -->
+  <rect x="23" y="46" width="10" height="6" rx="1" fill="#1d6080"/>
+  <!-- Left arm (apron sleeve) -->
+  <rect x="10" y="32" width="8" height="4" fill="#2a7ea0"/>
+  <rect x="10" y="36" width="8" height="12" rx="2" fill="#f1c080"/>
+  <!-- Left hand with basket -->
+  <rect x="7" y="46" width="14" height="8" rx="2" fill="#c8a050"/>
+  <rect x="8" y="47" width="12" height="6" fill="#d4b060" rx="1"/>
+  <!-- Right arm (apron sleeve) -->
+  <rect x="38" y="32" width="8" height="4" fill="#2a7ea0"/>
+  <rect x="38" y="36" width="8" height="12" rx="2" fill="#f1c080"/>
+  <!-- Pants -->
+  <rect x="20" y="56" width="8" height="16" rx="2" fill="#3a3a3a"/>
+  <rect x="28" y="56" width="8" height="16" rx="2" fill="#3a3a3a"/>
+  <rect x="27" y="58" width="1" height="12" fill="#2a2a2a"/>
+  <!-- Sandals -->
+  <rect x="18" y="70" width="11" height="4" rx="1" fill="#5a3a1a"/>
+  <rect x="27" y="70" width="11" height="4" rx="1" fill="#5a3a1a"/>
+  <rect x="21" y="70" width="2" height="2" fill="#7a5a30"/>
+  <rect x="31" y="70" width="2" height="2" fill="#7a5a30"/>
+</svg>

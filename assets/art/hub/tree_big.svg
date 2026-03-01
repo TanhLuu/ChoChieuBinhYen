@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="190" viewBox="0 0 180 190">
+
+  <defs>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7cffb0"/>
+      <stop offset="100%" stop-color="#2ea85f"/>
+    </linearGradient>
+
+    <linearGradient id="leafMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#49e07a"/>
+      <stop offset="100%" stop-color="#239652"/>
+    </linearGradient>
+
+    <linearGradient id="leafDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2fc96b"/>
+      <stop offset="100%" stop-color="#1c7d42"/>
+    </linearGradient>
+
+    <linearGradient id="trunkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a26c40"/>
+      <stop offset="100%" stop-color="#5a341a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground Shadow -->
+  <ellipse cx="90" cy="170" rx="55" ry="12" fill="#000" opacity="0.25"/>
+
+  <!-- Trunk -->
+  <rect x="80" y="110" width="20" height="55"
+        fill="url(#trunkGrad)"
+        stroke="#3d2412"
+        stroke-width="3"/>
+
+  <!-- Bottom Massive Layer (polygon xù lớn) -->
+  <polygon points="
+    15,105 35,85 55,95 70,80 90,92 110,78 130,92 150,85 165,105
+    150,135 30,135"
+    fill="url(#leafDark)"
+    stroke="#166e39"
+    stroke-width="3"/>
+
+  <!-- Middle Layer (mix block + gãy cạnh) -->
+  <polygon points="
+    35,80 55,60 75,70 90,55 110,70 130,60 145,80
+    130,105 50,105"
+    fill="url(#leafMid)"
+    stroke="#166e39"
+    stroke-width="3"/>
+
+  <!-- Top Crown (xù mạnh hơn, nhiều đỉnh) -->
+  <polygon points="
+    60,55 72,40 85,50 90,30 95,50 108,40 120,55
+    110,70 70,70"
+    fill="url(#leafLight)"
+    stroke="#166e39"
+    stroke-width="3"/>
+
+  <!-- Extra Side Fluff (khối phụ làm cây đặc sắc hơn) -->
+  <polygon points="
+    10,115 20,100 30,110 25,130"
+    fill="url(#leafMid)"
+    stroke="#166e39"
+    stroke-width="3"/>
+
+  <polygon points="
+    170,115 160,100 150,110 155,130"
+    fill="url(#leafMid)"
+    stroke="#166e39"
+    stroke-width="3"/>
+
+</svg>

@@ -1,0 +1,702 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
+[ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
+[ext_resource type="PackedScene" path="res://scenes/world/DarkWorld.tscn" id="3_d"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_card"]
+bg_color = Color(0.09, 0.11, 0.14, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.77, 0.96, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint_card"]
+bg_color = Color(0.12, 0.15, 0.19, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.71, 0.86, 1, 0.62)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_items_frame"]
+bg_color = Color(0.11, 0.14, 0.18, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.47, 0.62, 0.82, 0.7)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backpack"]
+bg_color = Color(0.04, 0.05, 0.08, 0.93)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.74, 0.95, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_char_frame"]
+bg_color = Color(0.13, 0.17, 0.23, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.66, 0.88, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+bg_color = Color(0.02, 0.03, 0.05, 0.93)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.69, 0.83, 1, 0.82)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="DeskverseMain" type="Node2D"]
+script = ExtResource("1_m")
+
+[node name="Worlds" type="Node2D" parent="."]
+
+[node name="HubWorld" parent="Worlds" instance=ExtResource("2_h")]
+
+[node name="DarkWorld" parent="Worlds" instance=ExtResource("3_d")]
+visible = false
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUDCard" type="Panel" parent="UI"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 932.0
+offset_bottom = 56.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_card")
+
+[node name="HintCard" type="Panel" parent="UI"]
+offset_left = 12.0
+offset_top = 60.0
+offset_right = 454.0
+offset_bottom = 98.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="HUDLabel" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 21.0
+offset_right = 916.0
+offset_bottom = 53.0
+text = "Deskverse"
+theme_override_colors/font_color = Color(0.99, 0.99, 1, 1)
+theme_override_colors/font_outline_color = Color(0.01, 0.02, 0.03, 0.98)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 17
+
+[node name="HintLabel" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 66.0
+offset_right = 444.0
+offset_bottom = 92.0
+text = "..."
+theme_override_colors/font_color = Color(0.93, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.96)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="TopNoticePanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 430.0
+offset_top = 106.0
+offset_right = 850.0
+offset_bottom = 144.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="TopNoticeLabel" type="Label" parent="UI/TopNoticePanel"]
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 404.0
+offset_bottom = 32.0
+horizontal_alignment = 1
+text = "..."
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.96)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="TopActionButtons" type="HBoxContainer" parent="UI"]
+offset_left = 972.0
+offset_top = 10.0
+offset_right = 1266.0
+offset_bottom = 50.0
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="SaveGameButton" type="Button" parent="UI/TopActionButtons"]
+custom_minimum_size = Vector2(132, 36)
+layout_mode = 2
+text = "💾 Save Game"
+theme_override_font_sizes/font_size = 16
+
+[node name="BackToMenuButton" type="Button" parent="UI/TopActionButtons"]
+custom_minimum_size = Vector2(152, 36)
+layout_mode = 2
+text = "↩️ Về Menu"
+theme_override_font_sizes/font_size = 16
+
+[node name="BossHudPanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 900.0
+offset_top = 62.0
+offset_right = 1260.0
+offset_bottom = 114.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="BossNameLabel" type="Label" parent="UI/BossHudPanel"]
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 346.0
+offset_bottom = 28.0
+text = "👑 Boss"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="BossHealthBar" type="ProgressBar" parent="UI/BossHudPanel"]
+offset_left = 14.0
+offset_top = 30.0
+offset_right = 346.0
+offset_bottom = 44.0
+value = 100.0
+show_percentage = false
+
+[node name="ButcherMenuPanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 430.0
+offset_top = 188.0
+offset_right = 850.0
+offset_bottom = 586.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="ButcherTitle" type="Label" parent="UI/ButcherMenuPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 396.0
+offset_bottom = 46.0
+text = "🥩 Sạp thịt"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="TalkButton" type="Button" parent="UI/ButcherMenuPanel"]
+offset_left = 34.0
+offset_top = 66.0
+offset_right = 386.0
+offset_bottom = 118.0
+text = "🗨️ Trò chuyện"
+theme_override_font_sizes/font_size = 20
+
+[node name="BuyButton" type="Button" parent="UI/ButcherMenuPanel"]
+offset_left = 34.0
+offset_top = 132.0
+offset_right = 386.0
+offset_bottom = 184.0
+text = "🛒 Mua"
+theme_override_font_sizes/font_size = 20
+
+[node name="StealButton" type="Button" parent="UI/ButcherMenuPanel"]
+offset_left = 34.0
+offset_top = 188.0
+offset_right = 386.0
+offset_bottom = 240.0
+text = "🥷 'Luộc' thịt"
+theme_override_font_sizes/font_size = 20
+
+[node name="StealSecondButton" type="Button" parent="UI/ButcherMenuPanel"]
+visible = false
+offset_left = 34.0
+offset_top = 246.0
+offset_right = 386.0
+offset_bottom = 298.0
+text = "🥷 'Băm' ớt"
+theme_override_font_sizes/font_size = 20
+
+[node name="StealThirdButton" type="Button" parent="UI/ButcherMenuPanel"]
+visible = false
+offset_left = 34.0
+offset_top = 304.0
+offset_right = 386.0
+offset_bottom = 356.0
+text = "🎮 Chơi"
+theme_override_font_sizes/font_size = 20
+
+[node name="ButcherHint" type="Label" parent="UI/ButcherMenuPanel"]
+offset_left = 22.0
+offset_top = 354.0
+offset_right = 396.0
+offset_bottom = 392.0
+horizontal_alignment = 1
+text = "Nhấn E để đóng"
+theme_override_colors/font_color = Color(0.85, 0.94, 1, 0.95)
+theme_override_font_sizes/font_size = 15
+
+[node name="BuyPanel" type="Panel" parent="UI/ButcherMenuPanel"]
+visible = false
+offset_left = 22.0
+offset_top = 62.0
+offset_right = 398.0
+offset_bottom = 296.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="BuyTitle" type="Label" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 364.0
+offset_bottom = 36.0
+text = "Mua thịt theo kg"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="TypeLabel" type="Label" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 18.0
+offset_top = 52.0
+offset_right = 130.0
+offset_bottom = 78.0
+text = "Loại thịt"
+theme_override_colors/font_color = Color(0.92, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="MeatTypeOption" type="OptionButton" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 144.0
+offset_top = 50.0
+offset_right = 350.0
+offset_bottom = 82.0
+
+[node name="KgLabel" type="Label" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 18.0
+offset_top = 96.0
+offset_right = 120.0
+offset_bottom = 122.0
+text = "Số kg"
+theme_override_colors/font_color = Color(0.92, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="KgSpin" type="SpinBox" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 144.0
+offset_top = 94.0
+offset_right = 260.0
+offset_bottom = 126.0
+value = 1.0
+min_value = 1.0
+max_value = 10.0
+step = 1.0
+rounded = true
+
+[node name="PriceLabel" type="Label" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 18.0
+offset_top = 140.0
+offset_right = 350.0
+offset_bottom = 170.0
+text = "Tổng: 0k"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.95, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="ConfirmBuyButton" type="Button" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 18.0
+offset_top = 182.0
+offset_right = 176.0
+offset_bottom = 222.0
+text = "Mua"
+theme_override_font_sizes/font_size = 18
+
+[node name="BackBuyButton" type="Button" parent="UI/ButcherMenuPanel/BuyPanel"]
+offset_left = 194.0
+offset_top = 182.0
+offset_right = 350.0
+offset_bottom = 222.0
+text = "Quay lại"
+theme_override_font_sizes/font_size = 18
+
+[node name="DarkMapSelectPanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 396.0
+offset_top = 136.0
+offset_right = 886.0
+offset_bottom = 634.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="DarkMapTitle" type="Label" parent="UI/DarkMapSelectPanel"]
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 470.0
+offset_bottom = 48.0
+text = "🌀 Chọn bản đồ Dị Giới"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.92, 0.8, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="DarkMapList" type="ItemList" parent="UI/DarkMapSelectPanel"]
+offset_left = 24.0
+offset_top = 60.0
+offset_right = 466.0
+offset_bottom = 286.0
+theme_override_font_sizes/font_size = 17
+
+[node name="DarkMapInfo" type="Label" parent="UI/DarkMapSelectPanel"]
+offset_left = 24.0
+offset_top = 302.0
+offset_right = 466.0
+offset_bottom = 414.0
+autowrap_mode = 3
+text = "..."
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="DarkMapEnterButton" type="Button" parent="UI/DarkMapSelectPanel"]
+offset_left = 24.0
+offset_top = 430.0
+offset_right = 226.0
+offset_bottom = 474.0
+text = "Vào map"
+theme_override_font_sizes/font_size = 20
+
+[node name="DarkMapBackButton" type="Button" parent="UI/DarkMapSelectPanel"]
+offset_left = 264.0
+offset_top = 430.0
+offset_right = 466.0
+offset_bottom = 474.0
+text = "Quay lại"
+theme_override_font_sizes/font_size = 20
+
+[node name="DarkMapHint" type="Label" parent="UI/DarkMapSelectPanel"]
+offset_left = 24.0
+offset_top = 474.0
+offset_right = 466.0
+offset_bottom = 492.0
+horizontal_alignment = 1
+text = "Nhấn E để đóng"
+theme_override_colors/font_color = Color(0.85, 0.94, 1, 0.95)
+theme_override_font_sizes/font_size = 15
+
+[node name="BackpackPanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 181.0
+offset_top = 112.0
+offset_right = 1099.0
+offset_bottom = 642.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_backpack")
+
+[node name="BagTitle" type="Label" parent="UI/BackpackPanel"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 886.0
+offset_bottom = 48.0
+text = "🎒 Ba lô  |  Tab để đóng"
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 24
+
+[node name="CharacterFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 20.0
+offset_top = 58.0
+offset_right = 254.0
+offset_bottom = 424.0
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_char_frame")
+
+[node name="CharacterTitle" type="Label" parent="UI/BackpackPanel/CharacterFrame"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 234.0
+offset_bottom = 38.0
+text = "🛡️ Nhân vật"
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="BagCharacterPreview" type="TextureRect" parent="UI/BackpackPanel/CharacterFrame"]
+offset_left = 66.0
+offset_top = 62.0
+offset_right = 186.0
+offset_bottom = 238.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BagStats" type="Label" parent="UI/BackpackPanel/CharacterFrame"]
+offset_left = 12.0
+offset_top = 250.0
+offset_right = 236.0
+offset_bottom = 408.0
+autowrap_mode = 3
+text = "..."
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="MeatFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 494.0
+offset_top = 58.0
+offset_right = 700.0
+offset_bottom = 390.0
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_items_frame")
+
+[node name="MeatTitle" type="Label" parent="UI/BackpackPanel/MeatFrame"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 190.0
+offset_bottom = 36.0
+text = "🥩 Thịt"
+theme_override_colors/font_color = Color(1, 0.87, 0.83, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="MeatItems" type="VBoxContainer" parent="UI/BackpackPanel/MeatFrame"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 190.0
+offset_bottom = 318.0
+theme_override_constants/separation = 4
+
+[node name="TobaccoFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 714.0
+offset_top = 58.0
+offset_right = 920.0
+offset_bottom = 390.0
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_items_frame")
+
+[node name="TobaccoTitle" type="Label" parent="UI/BackpackPanel/TobaccoFrame"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 194.0
+offset_bottom = 36.0
+text = "🍂 Thuốc lào"
+theme_override_colors/font_color = Color(0.92, 0.98, 0.84, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="TobaccoItems" type="VBoxContainer" parent="UI/BackpackPanel/TobaccoFrame"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 194.0
+offset_bottom = 318.0
+theme_override_constants/separation = 4
+
+[node name="ChiliFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 934.0
+offset_top = 58.0
+offset_right = 1120.0
+offset_bottom = 390.0
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_items_frame")
+
+[node name="ChiliTitle" type="Label" parent="UI/BackpackPanel/ChiliFrame"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 172.0
+offset_bottom = 36.0
+text = "🥬 Rau & Ớt"
+theme_override_colors/font_color = Color(1, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="ChiliItems" type="VBoxContainer" parent="UI/BackpackPanel/ChiliFrame"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 174.0
+offset_bottom = 318.0
+theme_override_constants/separation = 4
+
+[node name="EffectsFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 20.0
+offset_top = 438.0
+offset_right = 1120.0
+offset_bottom = 542.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="EffectsTitle" type="Label" parent="UI/BackpackPanel/EffectsFrame"]
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 360.0
+offset_bottom = 36.0
+text = "✨ Chỉ số hiện tại"
+theme_override_colors/font_color = Color(0.96, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="BagEffects" type="Label" parent="UI/BackpackPanel/EffectsFrame"]
+offset_left = 14.0
+offset_top = 36.0
+offset_right = 1086.0
+offset_bottom = 92.0
+text = "..."
+theme_override_colors/font_color = Color(0.9, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="EquipmentFrame" type="Panel" parent="UI/BackpackPanel"]
+offset_left = 274.0
+offset_top = 58.0
+offset_right = 480.0
+offset_bottom = 390.0
+clip_contents = true
+theme_override_styles/panel = SubResource("StyleBoxFlat_items_frame")
+
+[node name="EquipmentTitle" type="Label" parent="UI/BackpackPanel/EquipmentFrame"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 190.0
+offset_bottom = 36.0
+text = "🎒 Vật phẩm"
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="EquipmentItems" type="VBoxContainer" parent="UI/BackpackPanel/EquipmentFrame"]
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 190.0
+offset_bottom = 318.0
+theme_override_constants/separation = 4
+
+[node name="BagLegacyStats" type="Label" parent="UI/BackpackPanel"]
+visible = false
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 172.0
+autowrap_mode = 3
+text = "..."
+
+[node name="DialoguePanel" type="Panel" parent="UI"]
+visible = false
+offset_left = 58.0
+offset_top = 534.0
+offset_right = 1222.0
+offset_bottom = 706.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="SpeakerLabel" type="Label" parent="UI/DialoguePanel"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 460.0
+offset_bottom = 46.0
+text = "NPC"
+theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="DialogueLabel" type="Label" parent="UI/DialoguePanel"]
+offset_left = 20.0
+offset_top = 54.0
+offset_right = 1160.0
+offset_bottom = 148.0
+autowrap_mode = 3
+text = "..."
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="ContinueLabel" type="Label" parent="UI/DialoguePanel"]
+offset_left = 980.0
+offset_top = 146.0
+offset_right = 1168.0
+offset_bottom = 172.0
+horizontal_alignment = 2
+text = "Đang nói..."
+theme_override_colors/font_color = Color(0.86, 0.94, 1, 0.98)
+theme_override_font_sizes/font_size = 14
+
+[node name="DinoGamePopup" type="Panel" parent="UI"]
+visible = false
+offset_left = 318.0
+offset_top = 94.0
+offset_right = 962.0
+offset_bottom = 644.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="Title" type="Label" parent="UI/DinoGamePopup"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 624.0
+offset_bottom = 46.0
+text = "🦖 Dino Nhảy Vượt Chướng Ngại"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.94, 0.8, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Help" type="Label" parent="UI/DinoGamePopup"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 620.0
+offset_bottom = 82.0
+text = "SPACE để bắt đầu/nhảy · E để đóng"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.88, 0.95, 1, 0.96)
+theme_override_font_sizes/font_size = 15
+
+[node name="GameArea" type="Panel" parent="UI/DinoGamePopup"]
+offset_left = 24.0
+offset_top = 92.0
+offset_right = 620.0
+offset_bottom = 430.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hint_card")
+
+[node name="Ground" type="ColorRect" parent="UI/DinoGamePopup/GameArea"]
+offset_left = 10.0
+offset_top = 280.0
+offset_right = 586.0
+offset_bottom = 292.0
+color = Color(0.45, 0.52, 0.58, 0.9)
+
+[node name="Dino" type="ColorRect" parent="UI/DinoGamePopup/GameArea"]
+offset_left = 54.0
+offset_top = 236.0
+offset_right = 82.0
+offset_bottom = 276.0
+color = Color(0.79, 0.91, 0.82, 1)
+
+[node name="Obstacle" type="ColorRect" parent="UI/DinoGamePopup/GameArea"]
+offset_left = 524.0
+offset_top = 246.0
+offset_right = 552.0
+offset_bottom = 276.0
+color = Color(0.96, 0.74, 0.62, 1)
+
+[node name="Status" type="Label" parent="UI/DinoGamePopup"]
+offset_left = 28.0
+offset_top = 442.0
+offset_right = 620.0
+offset_bottom = 478.0
+text = "Nhấn SPACE để bắt đầu"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.93, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="Reward" type="Label" parent="UI/DinoGamePopup"]
+offset_left = 28.0
+offset_top = 484.0
+offset_right = 620.0
+offset_bottom = 528.0
+text = ""
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.9, 0.74, 1)
+theme_override_font_sizes/font_size = 17

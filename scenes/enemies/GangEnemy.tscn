@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/gang_enemy.gd" id="1_e"]
+[ext_resource type="Texture2D" path="res://assets/art/mutant_duck.svg" id="2_t"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_c3"]
+radius = 10.0
+
+[node name="GangEnemy" type="CharacterBody2D"]
+script = ExtResource("1_e")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_t")
+position = Vector2(0, -6)
+scale = Vector2(0.75, 0.75)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_c3")

@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mutant_duck.gd" id="1_4t8qw"]
+[ext_resource type="Texture2D" path="res://assets/art/mutant_duck.svg" id="2_p2gcq"]
+
+[node name="MutantDuck" type="Node2D"]
+script = ExtResource("1_4t8qw")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_p2gcq")
+position = Vector2(0, -6)
+scale = Vector2(0.78, 0.78)

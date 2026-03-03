@@ -53,8 +53,10 @@ func _physics_process(delta: float) -> void:
 func _handle_move_input(_delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = input_dir * move_speed
-	if input_dir != Vector2.ZERO:
-		facing = input_dir.normalized()
+	# Hướng nhìn luôn theo chuột, không theo phím di chuyển
+	var to_mouse := (get_global_mouse_position() - global_position)
+	if to_mouse.length_squared() > 1.0:
+		facing = to_mouse.normalized()
 	move_and_slide()
 
 

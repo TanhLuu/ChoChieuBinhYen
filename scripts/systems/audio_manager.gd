@@ -9,6 +9,8 @@ extends Node
 # --- preload âm nhạc ---
 const BGM_DARK         := preload("res://assets/audio/music/bgm_dark.wav")
 const BGM_HUB          := preload("res://assets/audio/music/bgm_hub.wav")
+const BGM_GUITAR       := preload("res://assets/audio/music/idoberg-relaxing-guitar-loop-v5-245859.mp3")
+const BGM_HUB_GUITAR   := preload("res://assets/audio/music/grand_project-kids-guitar-logo-470219.mp3")
 const BGM_HEM_NEON     := preload("res://assets/audio/music/bgm_hem_neon.wav")
 const BGM_KHO_HANG     := preload("res://assets/audio/music/bgm_kho_hang.wav")
 const BGM_DOJO_NGAM    := preload("res://assets/audio/music/bgm_dojo_ngam.wav")
@@ -49,6 +51,8 @@ const MAP_BGM: Dictionary = {
 const BGM_MAP: Dictionary = {
 	"dark":          BGM_DARK,
 	"hub":           BGM_HUB,
+	"guitar":        BGM_GUITAR,
+	"hub_guitar":    BGM_HUB_GUITAR,
 	"hem_neon":      BGM_HEM_NEON,
 	"kho_hang":      BGM_KHO_HANG,
 	"dojo_ngam":     BGM_DOJO_NGAM,
@@ -74,6 +78,11 @@ const SFX_MAP: Dictionary = {
 	"boss_skill":   SFX_BOSS_SKILL,
 }
 
+# Volume override theo từng track (dB) — dùng khi track quá to/nhỏ so với default.
+const BGM_VOLUME_OVERRIDE: Dictionary = {
+	"hub_guitar": -18.0,
+}
+
 ## Phát nhạc nền cho một map_id cụ thể (fallback về "dark" nếu không có).
 func play_map_bgm(map_id: String) -> void:
 	var key: String = MAP_BGM.get(map_id, "dark")
@@ -82,6 +91,7 @@ func play_map_bgm(map_id: String) -> void:
 @export var music_volume_db: float = 3.0
 @export var sfx_volume_db: float = 0.0
 
+var bgm_enabled: bool = true
 var _music_player: AudioStreamPlayer
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_pool_size: int = 6
@@ -105,8 +115,8 @@ func _ready() -> void:
 		_sfx_players.append(p)
 
 
-## Phát nhạc nền theo tên ("dark" | "hub").
-## Nếu đang phát cùng track thì bỏ qua.
+## Phát nhạc nền theo tên ("dark" | "hub" | "hub_guitar" ...).
+## Nếu đang phát cùng track thì bỏ qua. Tự động tắt nếu bgm_enabled = false.
 func play_bgm(track_name: String) -> void:
 	if track_name == _current_bgm and _music_player.playing:
 		return
@@ -114,12 +124,18 @@ func play_bgm(track_name: String) -> void:
 		push_warning("AudioManager: không tìm thấy BGM '%s'" % track_name)
 		return
 	_current_bgm = track_name
+	if not bgm_enabled:
+		_music_player.stop()
+		return
 	var stream: AudioStream = BGM_MAP[track_name]
 	_music_player.stream = stream
 	# Bật loop cho WAV
 	if stream is AudioStreamWAV:
 		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-	_music_player.volume_db = music_volume_db
+	# Bật loop cho MP3
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
+	_music_player.volume_db = BGM_VOLUME_OVERRIDE.get(track_name, music_volume_db)
 	_music_player.play()
 
 
@@ -135,6 +151,21 @@ func stop_bgm(fade_time: float = 0.4) -> void:
 	tween.tween_property(_music_player, "volume_db", -80.0, fade_time)
 	tween.tween_callback(_music_player.stop)
 	tween.tween_callback(func() -> void: _music_player.volume_db = music_volume_db)
+
+
+## Bật/tắt nhạc nền. Trả về trạng thái mới (true = đang bật).
+## Gọi: AudioManager.toggle_bgm()
+func toggle_bgm() -> bool:
+	bgm_enabled = not bgm_enabled
+	if bgm_enabled:
+		# Phát lại track đang nhớ
+		if _current_bgm != "":
+			var remembered := _current_bgm
+			_current_bgm = ""          # reset để play_bgm không bỏ qua
+			play_bgm(remembered)
+	else:
+		_music_player.stop()
+	return bgm_enabled
 
 
 ## Phát SFX theo tên ("attack" | "dodge" | "smoke" | "spear").

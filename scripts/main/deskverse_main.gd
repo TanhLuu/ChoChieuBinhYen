@@ -18,6 +18,7 @@ const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 @onready var top_notice_panel: Panel = $UI/TopNoticePanel
 @onready var top_notice_label: Label = $UI/TopNoticePanel/TopNoticeLabel
 @onready var top_action_buttons: HBoxContainer = $UI/TopActionButtons
+@onready var music_toggle_button: Button = $UI/TopActionButtons/MusicToggleButton
 @onready var save_game_button: Button = $UI/TopActionButtons/SaveGameButton
 @onready var back_to_menu_button: Button = $UI/TopActionButtons/BackToMenuButton
 @onready var boss_hud_panel: Panel = $UI/BossHudPanel
@@ -230,6 +231,8 @@ func _setup_hud_icon_tooltips() -> void:
 
 
 func _setup_top_action_buttons() -> void:
+	if music_toggle_button != null and !music_toggle_button.pressed.is_connected(_on_music_toggle_button_pressed):
+		music_toggle_button.pressed.connect(_on_music_toggle_button_pressed)
 	if save_game_button != null and !save_game_button.pressed.is_connected(_on_save_game_button_pressed):
 		save_game_button.pressed.connect(_on_save_game_button_pressed)
 	if back_to_menu_button != null and !back_to_menu_button.pressed.is_connected(_on_back_to_menu_button_pressed):
@@ -831,7 +834,7 @@ func _enter_hub(initial_spawn: bool) -> void:
 	dark_world.visible = false
 	hub_world.set_collision_enabled(true)
 	dark_world.set_collision_enabled(false)
-	AudioManager.play_bgm("hub")
+	AudioManager.play_bgm("hub_guitar")
 	_clear_enemies()
 	_hide_dialogue()
 
@@ -1199,6 +1202,13 @@ func _on_hud_label_mouse_exited() -> void:
 	if hud_label == null:
 		return
 	hud_label.tooltip_text = ""
+
+
+func _on_music_toggle_button_pressed() -> void:
+	var is_on := AudioManager.toggle_bgm()
+	if music_toggle_button != null:
+		music_toggle_button.text = "🎵" if is_on else "🔇"
+		music_toggle_button.tooltip_text = "Tắt nhạc nền" if is_on else "Bật nhạc nền"
 
 
 func _on_save_game_button_pressed() -> void:

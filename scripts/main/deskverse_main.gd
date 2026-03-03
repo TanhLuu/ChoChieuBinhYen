@@ -91,6 +91,10 @@ var _smoke_buff_timer: float = 0.0
 var _smoke_buff_damage_bonus: float = 0.0
 var _smoke_buff_crit_bonus: float = 0.0
 var _smoke_buff_armor_bonus: float = 0.0
+var _chili_buff_timer: float = 0.0
+var _chili_buff_damage_bonus: float = 0.0
+var _chili_buff_crit_bonus: float = 0.0
+var _chili_cd: float = 0.0
 var _dino_game_open: bool = false
 var _dino_game_running: bool = false
 var _god_mode: bool = false
@@ -113,7 +117,6 @@ const HELMET_POWER_PER_LEVEL: int = 110
 const STEAL_MEAT_SUCCESS_RATE: float = 0.30
 const STEAL_VEGGIE_SUCCESS_RATE: float = 0.20
 const STEAL_CHILI_SUCCESS_RATE: float = 0.15
-const TOBACCO_STAMINA_RECOVER: float = 24.0
 const MEAT_PRICE_PER_KG := {
 	"thit_ga": 50,
 	"thit_lon": 75,
@@ -129,6 +132,48 @@ const CHILI_PRICE_PER_UNIT := {
 	"ot_ngam": 2,
 	"ot_hiem": 3
 }
+# Tầm choáng (px) khi tung ớt vào địch
+const CHILI_STUN_RANGE := {
+	"ot_bot":  220.0,   # bột → AoE rộng
+	"ot_kho":  160.0,
+	"ot_ngam": 130.0,
+	"ot_hiem":  90.0,   # hiểm → nhỏ nhưng độc nhất
+}
+# Thời gian choáng địch (giây) theo loại ớt
+const CHILI_STUN_DURATION := {
+	"ot_bot":  1.2,
+	"ot_kho":  2.0,
+	"ot_ngam": 3.0,
+	"ot_hiem": 4.5,
+}
+# Thời gian buff tấn công cho người chơi (giây)
+const CHILI_BUFF_DURATION := {
+	"ot_bot":   6.0,
+	"ot_kho":   8.0,
+	"ot_ngam":  10.0,
+	"ot_hiem":  12.0,
+}
+# Bonus sát thương tạm thời khi dùng ớt
+const CHILI_BUFF_DAMAGE := {
+	"ot_bot":   0.6,
+	"ot_kho":   1.6,
+	"ot_ngam":  0.5,
+	"ot_hiem":  3.0,
+}
+# Bonus chí mạng tạm thời
+const CHILI_BUFF_CRIT := {
+	"ot_bot":   0.0,
+	"ot_kho":   0.0,
+	"ot_ngam":  0.05,
+	"ot_hiem":  0.04,
+}
+const CHILI_DISPLAY_NAME := {
+	"ot_bot":  "Ờt bột",
+	"ot_kho":  "Ờt khô",
+	"ot_ngam": "Ờt ngâm",
+	"ot_hiem": "Ờt hiểm",
+}
+const CHILI_USE_CD: float = 1.5   # cooldown giữa các lần tung ớt
 const TEA_PRICE_PER_CUP := {
 	"tra_da_nho": 3,
 	"tra_da_to": 5
@@ -605,6 +650,22 @@ func _register_extra_input_actions() -> void:
 			ev.ctrl_pressed = true
 			InputMap.action_add_event(action_name, ev)
 
+	# Phím nóng dùng ớt: [1] bột  [2] khô  [3] ngâm  [4] hiểm
+	var _chili_hotkeys: Array = [
+		["use_ot_bot",  KEY_1],
+		["use_ot_kho",  KEY_2],
+		["use_ot_ngam", KEY_3],
+		["use_ot_hiem", KEY_4],
+	]
+	for def in _chili_hotkeys:
+		var action_name: String = def[0]
+		var keycode: int = def[1]
+		if !InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+			var ev2 := InputEventKey.new()
+			ev2.keycode = keycode
+			InputMap.action_add_event(action_name, ev2)
+
 
 func _process(delta: float) -> void:
 	if player == null:
@@ -618,6 +679,7 @@ func _process(delta: float) -> void:
 			var cd_left: float = cau_vang.commanded_skill_cd
 			_show_top_notice("Cậu Vàng kỹ năng hồi sức: %.1fs" % cd_left)
 	_process_cheat_keys()
+	_process_chili_hotkeys()
 	if _god_mode:
 		player.hp = player.hp_max
 		player.stamina = player.stamina_max
@@ -639,6 +701,11 @@ func _process(delta: float) -> void:
 		_smoke_buff_timer = maxf(0.0, _smoke_buff_timer - delta)
 		if _smoke_buff_timer <= 0.0:
 			_clear_smoke_combo_buff()
+	_chili_cd = maxf(0.0, _chili_cd - delta)
+	if _chili_buff_timer > 0.0:
+		_chili_buff_timer = maxf(0.0, _chili_buff_timer - delta)
+		if _chili_buff_timer <= 0.0:
+			_clear_chili_buff()
 	var interact_just_pressed: bool = Input.is_action_just_pressed("interact") or _interact_key_just_pressed
 	_interact_key_just_pressed = false
 	_butcher_reopen_lock_timer = maxf(0.0, _butcher_reopen_lock_timer - delta)
@@ -677,7 +744,7 @@ func _process(delta: float) -> void:
 		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
 		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
 		hub_world.set_gate_prompt_visible(is_near_gate)
-		hint_label.text = "🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng"
+		hint_label.text = "🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
 		if hit_by_bike:
 			hint_label.text = "💥 -1❤️"
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
@@ -689,7 +756,7 @@ func _process(delta: float) -> void:
 					_show_top_notice("Không có gì để tương tác ở đây.")
 	else:
 		hub_world.set_gate_prompt_visible(false)
-		hint_label.text = "🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng"
+		hint_label.text = "🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
 		if Input.is_action_just_pressed("return_portal") and _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0):
 			_withdraw_to_hub(false, 0)
 
@@ -920,12 +987,26 @@ func _on_player_spear_thrown(origin: Vector2, direction: Vector2) -> void:
 	projectiles.add_child(spear)
 
 
+# Tính lượng thể lực hồi khi hút, tăng theo loại thuốc + cấp điếu
+func _get_tobacco_stamina_gain(tobacco_type: String, pipe_tier: int) -> float:
+	var base: float = 22.0
+	match tobacco_type:
+		"vinh_bao": base = 28.0
+		"tien_lang": base = 36.0
+	return base + float(pipe_tier) * 2.0
+
+
 func _on_player_smoke_used(position: Vector2) -> void:
 	var pipe_tier: int = progression.smoke_tier
 	var tobacco_type: String = progression.consume_best_tobacco_for_tier(pipe_tier)
 	if tobacco_type == "":
 		hint_label.text = "Hết thuốc lào! Không thể dùng điếu cày."
 		return
+
+	# Hồi thể lực theo loại thuốc và cấp điếu
+	var stamina_gain: float = _get_tobacco_stamina_gain(tobacco_type, pipe_tier)
+	if player != null:
+		player.recover_stamina(stamina_gain)
 
 	var stun_time := progression.get_smoke_stun_time() * progression.get_tobacco_power_multiplier(tobacco_type)
 	for node in get_tree().get_nodes_in_group("enemy"):
@@ -934,12 +1015,19 @@ func _on_player_smoke_used(position: Vector2) -> void:
 			if enemy.global_position.distance_to(position) <= 180.0:
 				enemy.apply_stun(stun_time)
 
-	_apply_smoke_combo_buff(tobacco_type, pipe_tier)
+	var buff_summary: String = _apply_smoke_combo_buff(tobacco_type, pipe_tier)
 
-	hint_label.text = "Dùng %s (%d còn)" % [
+	hint_label.text = "Hút %s (Điếu T%d) | còn %d điếu" % [
 		progression.get_tobacco_display_name(tobacco_type),
+		pipe_tier,
 		progression.get_total_tobacco()
 	]
+	_show_top_notice("💨 %s · T%d | +%.0f⚡ %s" % [
+		progression.get_tobacco_display_name(tobacco_type),
+		pipe_tier,
+		stamina_gain,
+		buff_summary
+	], 2.8)
 
 
 func _on_player_died() -> void:
@@ -989,8 +1077,8 @@ func _apply_player_modifiers() -> void:
 		return
 	var _cp_bonus: float = float(max(0, _get_combat_power() - BASE_COMBAT_POWER)) * 0.015
 	player.set_upgrade_modifiers(
-		progression.get_damage_bonus() + _cp_bonus + _smoke_buff_damage_bonus,
-		progression.get_crit_bonus() + _smoke_buff_crit_bonus,
+		progression.get_damage_bonus() + _cp_bonus + _smoke_buff_damage_bonus + _chili_buff_damage_bonus,
+		progression.get_crit_bonus() + _smoke_buff_crit_bonus + _chili_buff_crit_bonus,
 		progression.get_armor_damage_reduction() + _smoke_buff_armor_bonus
 	)
 
@@ -1003,24 +1091,97 @@ func _clear_smoke_combo_buff() -> void:
 	_apply_player_modifiers()
 
 
-func _apply_smoke_combo_buff(tobacco_type: String, pipe_tier: int) -> void:
+func _clear_chili_buff() -> void:
+	_chili_buff_damage_bonus = 0.0
+	_chili_buff_crit_bonus = 0.0
+	_chili_buff_timer = 0.0
+	_apply_player_modifiers()
+
+
+# ─── Xử LÝ ỜT (hotkey + dùng từ ba lô) ────────────────────────────────────────
+func _process_chili_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if Input.is_action_just_pressed("use_ot_bot"):
+		_use_chili("ot_bot")
+	elif Input.is_action_just_pressed("use_ot_kho"):
+		_use_chili("ot_kho")
+	elif Input.is_action_just_pressed("use_ot_ngam"):
+		_use_chili("ot_ngam")
+	elif Input.is_action_just_pressed("use_ot_hiem"):
+		_use_chili("ot_hiem")
+
+
+func _use_chili(chili_type: String) -> void:
+	if player == null or progression == null:
+		return
+	if _chili_cd > 0.0:
+		_show_top_notice("🌶️ Hồi chiẼu: %.1fs" % _chili_cd, 0.8)
+		return
+	if !progression.consume_chili(chili_type):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+
+	_chili_cd = CHILI_USE_CD
+
+	var stun_range: float = float(CHILI_STUN_RANGE.get(chili_type, 150.0))
+	var stun_time: float  = float(CHILI_STUN_DURATION.get(chili_type, 1.5))
+	var buff_dur: float   = float(CHILI_BUFF_DURATION.get(chili_type, 8.0))
+	var buff_dmg: float   = float(CHILI_BUFF_DAMAGE.get(chili_type, 1.0))
+	var buff_crit: float  = float(CHILI_BUFF_CRIT.get(chili_type, 0.0))
+	var display: String   = String(CHILI_DISPLAY_NAME.get(chili_type, "Ót"))
+
+	# Choáng tất cả địch trong tầm
+	var stunned_count: int = 0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is GangEnemy:
+			var enemy := node as GangEnemy
+			if enemy.global_position.distance_to(player.global_position) <= stun_range:
+				enemy.apply_stun(stun_time)
+				stunned_count += 1
+
+	# Buff tấn công tạm thời cho người chơi
+	_chili_buff_damage_bonus = buff_dmg
+	_chili_buff_crit_bonus   = buff_crit
+	_chili_buff_timer        = buff_dur
+	_apply_player_modifiers()
+
+	# Thông báo chi tiết
+	var stat_str: String = "+%.1f⚔️" % buff_dmg
+	if buff_crit > 0.0:
+		stat_str += " +%d%%💥" % int(round(buff_crit * 100.0))
+	_show_top_notice("🌶️ %s | choáng %.1fs (×%d) | %s trong %.0fs" % [
+		display, stun_time, stunned_count, stat_str, buff_dur
+	], 2.5)
+	hint_label.text = "🌶️ %s tung ra! (%d còn lại)" % [display, int(progression.chili_levels.get(chili_type, 0))]
+	_update_hud()
+	_update_bag_panel()
+
+
+# Áp dụng buff và trả về chuỗi tóm tắt chỉ số để hiển thị trên màn hình
+func _apply_smoke_combo_buff(tobacco_type: String, pipe_tier: int) -> String:
 	var duration: float = 10.0 + float(pipe_tier) * 1.2
 	var damage_bonus: float = 0.0
 	var crit_bonus: float = 0.0
 	var armor_bonus: float = 0.0
 
+	# Chỉ số buff theo từng loại thuốc (nghe_an < vinh_bao < tien_lang)
 	match tobacco_type:
 		"nghe_an":
+			# Nghệ An: tập trung tấn công + chút phòng thủ
 			damage_bonus = 1.0 + float(pipe_tier) * 0.45
-			armor_bonus = 0.015 + float(pipe_tier) * 0.005
+			armor_bonus  = 0.015 + float(pipe_tier) * 0.005
 		"vinh_bao":
+			# Vĩnh Bảo: tấn công + xác suất chí mạng
 			damage_bonus = 1.8 + float(pipe_tier) * 0.5
-			crit_bonus = 0.01 + float(pipe_tier) * 0.003
+			crit_bonus   = 0.01  + float(pipe_tier) * 0.003
 		"tien_lang":
+			# Tiên Lãng: tấn công + chí mạng + phòng thủ (toàn diện)
 			damage_bonus = 2.4 + float(pipe_tier) * 0.55
-			crit_bonus = 0.02 + float(pipe_tier) * 0.004
-			armor_bonus = 0.01 + float(pipe_tier) * 0.003
+			crit_bonus   = 0.02 + float(pipe_tier) * 0.004
+			armor_bonus  = 0.01 + float(pipe_tier) * 0.003
 
+	# Kiểm tra combo: đúng loại thuốc ưa của cấp điếu → buff cộng thêm
 	var preferred_tobacco: String = "nghe_an"
 	if pipe_tier <= 2:
 		preferred_tobacco = "nghe_an"
@@ -1029,18 +1190,32 @@ func _apply_smoke_combo_buff(tobacco_type: String, pipe_tier: int) -> void:
 	else:
 		preferred_tobacco = "tien_lang"
 
-	if tobacco_type == preferred_tobacco:
+	var is_combo: bool = (tobacco_type == preferred_tobacco)
+	if is_combo:
 		damage_bonus += 1.2
-		crit_bonus += 0.01
-		armor_bonus += 0.01
+		crit_bonus   += 0.01
+		armor_bonus  += 0.01
 		duration += 2.0
-		_show_top_notice("💨 Combo hợp điếu cày! Buff tăng mạnh hơn.", 1.6)
 
 	_smoke_buff_damage_bonus = damage_bonus
-	_smoke_buff_crit_bonus = crit_bonus
-	_smoke_buff_armor_bonus = armor_bonus
+	_smoke_buff_crit_bonus   = crit_bonus
+	_smoke_buff_armor_bonus  = armor_bonus
 	_smoke_buff_timer = duration
 	_apply_player_modifiers()
+
+	# Tạo chuỗi tóm tắt chỉ số
+	var parts: PackedStringArray = []
+	if damage_bonus > 0.0:
+		parts.append("+%.1f⚔️" % damage_bonus)
+	if crit_bonus > 0.0:
+		parts.append("+%d%%💥" % int(round(crit_bonus * 100.0)))
+	if armor_bonus > 0.0:
+		parts.append("+%d%%🛡️" % int(round(armor_bonus * 100.0)))
+	parts.append("%.0fs⏱" % duration)
+	var summary: String = " ".join(parts)
+	if is_combo:
+		summary = "✨COMBO! " + summary
+	return summary
 
 
 func _on_player_health_changed(current: float, max_value: float) -> void:
@@ -1383,6 +1558,8 @@ func _get_combat_power() -> int:
 	total += max(0, progression.helmet_level) * HELMET_POWER_PER_LEVEL
 	if _smoke_buff_timer > 0.0:
 		total += int(round(_smoke_buff_damage_bonus * 18.0 + _smoke_buff_crit_bonus * 800.0 + _smoke_buff_armor_bonus * 1100.0))
+	if _chili_buff_timer > 0.0:
+		total += int(round(_chili_buff_damage_bonus * 18.0 + _chili_buff_crit_bonus * 800.0))
 	return total
 
 
@@ -1466,20 +1643,23 @@ func _on_inventory_item_pressed(category: String, item_id: String, item_name: St
 				_last_player_hp = player.hp
 			hint_label.text = "Đã dùng %s." % item_name
 		"tobacco":
-			if player != null and player.stamina >= player.stamina_max - 0.01:
-				_show_top_notice("Thể lực đã đầy, không thể dùng thêm thuốc lào.")
-				return
 			if !progression.consume_tobacco(item_id):
 				_show_top_notice(EMPTY_ITEM_NOTICE)
 				return
+			# Hồi thể lực theo loại thuốc + cấp điếu (dùng thủ công từ ba lô)
+			var bag_pipe_tier: int = progression.smoke_tier
+			var bag_stamina_gain: float = _get_tobacco_stamina_gain(item_id, bag_pipe_tier)
 			if player != null:
-				player.recover_stamina(TOBACCO_STAMINA_RECOVER)
-			hint_label.text = "Đã dùng %s (+thể lực)." % item_name
+				player.recover_stamina(bag_stamina_gain)
+			# Áp dụng buff chiến đấu giống dùng điếu cày
+			var bag_buff: String = _apply_smoke_combo_buff(item_id, bag_pipe_tier)
+			hint_label.text = "Đã dùng %s (+%.0f⚡)." % [item_name, bag_stamina_gain]
+			_show_top_notice("💨 %s · T%d | +%.0f⚡ %s" % [
+				item_name, bag_pipe_tier, bag_stamina_gain, bag_buff
+			], 2.8)
 		"chili":
-			if !progression.consume_chili(item_id):
-				_show_top_notice(EMPTY_ITEM_NOTICE)
-				return
-			hint_label.text = "Đã dùng %s." % item_name
+			_use_chili(item_id)
+			return  # _use_chili đã gọi _update_hud/_update_bag_panel
 		"veggie":
 			if player != null and player.stamina >= player.stamina_max - 0.01:
 				_show_top_notice("Năng lượng đã đầy, không thể dùng thêm rau.")

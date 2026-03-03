@@ -69,6 +69,11 @@ func _handle_actions() -> void:
 		try_dodge()
 
 	if Input.is_action_just_pressed("smoke"):
+		const SMOKE_STAMINA_COST: float = 5.0
+		if stamina < SMOKE_STAMINA_COST:
+			return  # không đủ thể lực hút thuốc
+		stamina -= SMOKE_STAMINA_COST
+		stamina_changed.emit(stamina, stamina_max)
 		AudioManager.play_sfx("smoke")
 		smoke_used.emit(global_position)
 

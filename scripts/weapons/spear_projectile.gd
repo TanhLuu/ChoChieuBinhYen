@@ -5,7 +5,7 @@ signal hit_enemy(enemy: GangEnemy, damage: float)
 
 @export var speed: float = 620.0
 @export var max_distance: float = 780.0
-@export var damage: float = 22.0
+@export var damage: float = 8.0
 
 var direction: Vector2 = Vector2.RIGHT
 var _traveled: float = 0.0

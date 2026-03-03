@@ -11,8 +11,8 @@ signal player_died
 @export var move_speed: float = 250.0
 @export var hp_max: float = 100.0
 @export var stamina_max: float = 100.0
-@export var cleaver_damage: float = 18.0
-@export var spear_damage: float = 22.0
+@export var cleaver_damage: float = 6.0
+@export var spear_damage: float = 8.0
 @export var dodge_cost: float = 22.0
 
 const SPEAR_THROW_STAMINA_COST: float = 5.0
@@ -104,7 +104,7 @@ func _do_cleaver_attack() -> void:
 			var to_enemy_dir: Vector2 = (enemy.global_position - global_position).normalized()
 			if attack_dir.dot(to_enemy_dir) < 0.0:
 				continue
-			enemy.take_damage(999999.0)
+			enemy.take_damage(cleaver_damage + _damage_bonus)
 
 
 func throw_spear() -> void:

@@ -912,7 +912,8 @@ func _on_player_spear_thrown(origin: Vector2, direction: Vector2) -> void:
 	spear.process_mode = Node.PROCESS_MODE_PAUSABLE
 	spear.global_position = origin
 	spear.direction = direction.normalized()
-	spear.damage = player.spear_damage + progression.get_damage_bonus()
+	var _spear_cp_bonus: float = float(max(0, _get_combat_power() - BASE_COMBAT_POWER)) * 0.015
+	spear.damage = player.spear_damage + progression.get_damage_bonus() + _spear_cp_bonus
 	projectiles.add_child(spear)
 
 
@@ -983,8 +984,9 @@ func _on_progression_changed() -> void:
 func _apply_player_modifiers() -> void:
 	if player == null or progression == null:
 		return
+	var _cp_bonus: float = float(max(0, _get_combat_power() - BASE_COMBAT_POWER)) * 0.015
 	player.set_upgrade_modifiers(
-		progression.get_damage_bonus() + _smoke_buff_damage_bonus,
+		progression.get_damage_bonus() + _cp_bonus + _smoke_buff_damage_bonus,
 		progression.get_crit_bonus() + _smoke_buff_crit_bonus,
 		progression.get_armor_damage_reduction() + _smoke_buff_armor_bonus
 	)

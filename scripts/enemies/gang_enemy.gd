@@ -10,12 +10,12 @@ const ENEMY_TEX_FEMALE_CITIZEN := preload("res://assets/art/hub/npc_female_citiz
 
 signal defeated(money_drop: int)
 
-@export var hp_max: float = 40.0
-@export var move_speed: float = 120.0
-@export var contact_damage: float = 8.0
+@export var hp_max: float = 73.0
+@export var move_speed: float = 145.0
+@export var contact_damage: float = 4.7
 @export var money_drop: int = 18
 
-var hp: float = 40.0
+var hp: float = 73.0
 var target: DeskversePlayer
 var _stun_until: float = 0.0
 var _attack_cd: float = 0.0
@@ -27,8 +27,8 @@ var skill_color: Color = Color(0.95, 0.35, 0.3)
 var _skill_cd: float = 0.0
 var _frenzy_timer: float = 0.0
 var _guard_timer: float = 0.0
-var boss_damage_min: float = 5.0
-var boss_damage_max: float = 10.0
+var boss_damage_min: float = 4.0
+var boss_damage_max: float = 8.0
 var boss_keep_distance: float = 96.0
 var boss_chase_distance: float = 220.0
 var _skill_flash_tween: Tween
@@ -64,18 +64,24 @@ func _physics_process(delta: float) -> void:
 	var speed_mult: float = 1.35 if _frenzy_timer > 0.0 else 1.0
 	var distance_to_target: float = to_target.length()
 	if is_boss:
-		if distance_to_target < boss_keep_distance and distance_to_target > 1.0:
-			velocity = -to_target.normalized() * move_speed * 0.7
+		# Charge phase: cứ mỗi 1.8 giây boss sẽ lao vào tấn công
+		var charge_phase: bool = int(Time.get_ticks_msec() / 1800) % 3 == 0
+		if charge_phase and distance_to_target > 55.0:
+			# Lao thẳng vào người chơi với tốc độ cao
+			velocity = to_target.normalized() * move_speed * speed_mult * 1.8
+		elif distance_to_target < boss_keep_distance and distance_to_target > 1.0:
+			# Lùi nhẹ nếu quá sát
+			velocity = -to_target.normalized() * move_speed * 0.45
 		elif distance_to_target > boss_chase_distance:
-			velocity = to_target.normalized() * move_speed * speed_mult * 0.92
-		elif distance_to_target > 1.0:
-			var side_direction := Vector2(-to_target.y, to_target.x).normalized()
-			var side_sign: float = 1.0 if int(Time.get_ticks_msec() / 420) % 2 == 0 else -1.0
-			velocity = side_direction * move_speed * 0.34 * side_sign
+			# Đuổi theo ngay nếu player chạy xa
+			velocity = to_target.normalized() * move_speed * speed_mult
 		else:
-			velocity = Vector2.ZERO
+			# Vừa xoay bên vừa tiến vào - không đứng yên
+			var side_direction := Vector2(-to_target.y, to_target.x).normalized()
+			var side_sign: float = 1.0 if int(Time.get_ticks_msec() / 320) % 2 == 0 else -1.0
+			velocity = side_direction * move_speed * 0.65 * side_sign + to_target.normalized() * move_speed * 0.5
 	else:
-		# Dừng ở khoảng cách đánh tay để không trùm lên nhau
+		# Lính thường: tiến đến tầm đánh
 		if distance_to_target > 42.0:
 			velocity = to_target.normalized() * move_speed * speed_mult
 		else:
@@ -99,9 +105,11 @@ func _physics_process(delta: float) -> void:
 	sprite.flip_h = velocity.x < 0.0
 
 	_attack_cd = maxf(0.0, _attack_cd - delta)
-	if distance_to_target < 36.0 and _attack_cd <= 0.0:
+	var attack_range: float = 48.0 if is_boss else 36.0
+	var attack_cooldown: float = 0.45 if is_boss else 0.9
+	if distance_to_target < attack_range and _attack_cd <= 0.0:
 		_do_contact_attack()
-		_attack_cd = 0.9
+		_attack_cd = attack_cooldown
 
 	if _skill_cd <= 0.0:
 		_try_cast_skill(to_target)
@@ -169,8 +177,8 @@ func _do_contact_attack() -> void:
 		if skill_id == "poison":
 			damage *= 1.1
 	else:
-		# Lính thường đánh 0–1 sát thương
-		damage = randf_range(0.0, 1.0)
+		# Lính thường đánh theo contact_damage được scale theo tier
+		damage = randf_range(contact_damage * 0.75, contact_damage)
 		if skill_id == "poison":
 			damage *= 1.1
 	_apply_damage_to_player(damage)

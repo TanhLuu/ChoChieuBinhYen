@@ -535,9 +535,9 @@ func _generate_spawn_profiles() -> void:
 			"texture_path": texture_path,
 			"is_boss": false,
 			"depth": depth_ratio,
-			"hp_mult": 1.0 + depth_ratio * 1.05 + float(tier - 1) * 0.12,
-			"speed_mult": 1.0 + depth_ratio * 0.22 + float(tier - 1) * 0.03,
-			"damage_mult": 1.0 + depth_ratio * 0.85 + float(tier - 1) * 0.09,
+			"hp_mult": 1.0 + depth_ratio * 1.33 + float(tier - 1) * 0.27,
+			"speed_mult": 1.0 + depth_ratio * 0.45 + float(tier - 1) * 0.08,
+			"damage_mult": 1.0 + depth_ratio * 0.5 + float(tier - 1) * 0.07,
 			"money_mult": 1.0 + depth_ratio * 0.7 + float(tier - 1) * 0.1,
 			"exp_drop": 14 + int(round(depth_ratio * 12.0)) + tier * 2
 		}
@@ -564,8 +564,8 @@ func _generate_spawn_profiles() -> void:
 		var boss_texture_path: String = ""
 		if !boss_texture_pool.is_empty():
 			boss_texture_path = boss_texture_pool[boss_index % boss_texture_pool.size()]
-		var boss_damage_min: float = clampf(8.0 + float(tier - 1) * 1.2 + float(boss_index) * 2.0, 8.0, 28.0)
-		var boss_damage_max: float = clampf(14.0 + float(tier - 1) * 2.5 + float(boss_index) * 3.5, 14.0, 42.0)
+		var boss_damage_min: float = clampf(6.0 + float(tier - 1) * 1.0 + float(boss_index) * 1.3, 6.0, 18.0)
+		var boss_damage_max: float = clampf(10.0 + float(tier - 1) * 1.67 + float(boss_index) * 2.33, 10.0, 27.0)
 		var boss_profile := {
 			"position": boss_pos,
 			"name": boss_name,
@@ -576,12 +576,12 @@ func _generate_spawn_profiles() -> void:
 			"is_boss": true,
 			"boss_damage_min": boss_damage_min,
 			"boss_damage_max": maxf(boss_damage_min + 1.0, boss_damage_max),
-			"boss_keep_distance": 104.0 + float(boss_index) * 12.0,
-			"boss_chase_distance": 238.0 + float(tier) * 7.0 + float(boss_index) * 10.0,
+			"boss_keep_distance": 22.0 + float(boss_index) * 5.0,
+			"boss_chase_distance": 400.0 + float(tier) * 20.0 + float(boss_index) * 10.0,
 			"depth": 1.0,
-			"hp_mult": 3.5 + float(tier) * 0.35 + float(boss_index) * 0.2,
-			"speed_mult": 0.98 + float(tier) * 0.02,
-			"damage_mult": 2.0 + float(tier) * 0.2 + float(boss_index) * 0.1,
+			"hp_mult": 0.5 + float(tier) * 0.83 + float(boss_index) * 0.5,
+			"speed_mult": 1.05 + float(tier) * 0.05,
+			"damage_mult": 1.33 + float(tier) * 0.18 + float(boss_index) * 0.1,
 			"money_mult": 2.0 + float(tier) * 0.2,
 			"exp_drop": 34 + tier * 8 + boss_index * 6
 		}

@@ -69,6 +69,7 @@ func _handle_actions() -> void:
 		try_dodge()
 
 	if Input.is_action_just_pressed("smoke"):
+		AudioManager.play_sfx("smoke")
 		smoke_used.emit(global_position)
 
 
@@ -85,6 +86,7 @@ func _do_cleaver_attack() -> void:
 	_combo_step = min(3, _combo_step + 1)
 	_combo_reset_at = Time.get_unix_time_from_system() + 0.8
 	attack_performed.emit()
+	AudioManager.play_sfx("attack")
 	_play_cleaver_slash_effect()
 
 	var attack_dir: Vector2 = facing.normalized()
@@ -111,6 +113,7 @@ func throw_spear() -> void:
 	stamina -= SPEAR_THROW_STAMINA_COST
 	stamina_changed.emit(stamina, stamina_max)
 	_throw_cooldown = 0.55
+	AudioManager.play_sfx("spear")
 	spear_thrown.emit(global_position + facing * 20.0, facing)
 
 
@@ -118,6 +121,7 @@ func try_dodge() -> void:
 	if stamina < dodge_cost:
 		return
 
+	AudioManager.play_sfx("dodge")
 	stamina -= dodge_cost
 	var dodge_dir := facing
 	if dodge_dir == Vector2.ZERO:

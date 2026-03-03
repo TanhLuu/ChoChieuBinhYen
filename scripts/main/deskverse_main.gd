@@ -831,6 +831,7 @@ func _enter_hub(initial_spawn: bool) -> void:
 	dark_world.visible = false
 	hub_world.set_collision_enabled(true)
 	dark_world.set_collision_enabled(false)
+	AudioManager.play_bgm("hub")
 	_clear_enemies()
 	_hide_dialogue()
 
@@ -857,6 +858,7 @@ func _enter_dark_world() -> void:
 	dark_world.visible = true
 	hub_world.set_collision_enabled(false)
 	dark_world.set_collision_enabled(true)
+	AudioManager.play_map_bgm(dark_world.get_active_map_id())
 	_hide_dialogue()
 
 	player.global_position = dark_world.get_entry_point()

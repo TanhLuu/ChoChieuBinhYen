@@ -24,6 +24,7 @@ func _ready() -> void:
 func _spawn_map() -> void:
 	mvp_map = MVP_MAP_SCENE.instantiate() as MVPMap
 	world.add_child(mvp_map)
+	AudioManager.play_bgm("dark")
 
 
 func _setup_systems() -> void:

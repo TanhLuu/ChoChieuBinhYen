@@ -75,6 +75,7 @@ func _try_bark_stun_enemy() -> void:
 
 	if nearest != null:
 		nearest.apply_stun(bark_stun_duration)
+		AudioManager.play_sfx("cv_bark")
 
 
 func _try_bite_skill() -> bool:
@@ -95,6 +96,7 @@ func _try_bite_skill() -> bool:
 	global_position = global_position.lerp(dash_target, 0.7)
 	nearest.take_damage(bite_damage)
 	nearest.apply_stun(0.25)
+	AudioManager.play_sfx("cv_bite")
 	if sprite != null:
 		sprite.modulate = Color(1.2, 1.1, 0.7, 1.0)
 		var tween: Tween = create_tween()
@@ -126,6 +128,7 @@ func _try_support_howl() -> bool:
 		sprite.modulate = Color(0.9, 1.2, 0.95, 1.0)
 		var tween: Tween = create_tween()
 		tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.28)
+	AudioManager.play_sfx("cv_howl")
 	return true
 # KỸ NĂNG CHỦ ĐỘNG (phím Z)
 # ───────────────────────────────────────────────
@@ -139,6 +142,7 @@ func use_commanded_skill() -> bool:
 
 	# Tạo vòng ánh vàng lan rộng
 	_spawn_thunder_ring()
+	AudioManager.play_sfx("cv_thunder")
 
 	# Flash vàng sét trên sprite
 	if sprite != null:

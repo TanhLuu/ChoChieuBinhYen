@@ -53,6 +53,7 @@ func _try_dodge() -> void:
 	if stamina < dodge_cost:
 		return
 
+	AudioManager.play_sfx("dodge")
 	stamina -= dodge_cost
 	var dodge_dir := facing
 	if dodge_dir == Vector2.ZERO:
@@ -74,6 +75,7 @@ func _try_dodge() -> void:
 func _use_smoke() -> void:
 	var recover := stamina_max * 0.3
 	stamina = min(stamina_max, stamina + recover)
+	AudioManager.play_sfx("smoke")
 	smoke_used.emit()
 	emit_signal("stamina_changed", stamina, stamina_max)
 
@@ -88,6 +90,7 @@ func _regen_stamina(delta: float) -> void:
 func _start_attack() -> void:
 	_is_attacking = true
 	_attack_time_left = 0.14
+	AudioManager.play_sfx("attack")
 
 
 func _update_attack_state(delta: float) -> void:

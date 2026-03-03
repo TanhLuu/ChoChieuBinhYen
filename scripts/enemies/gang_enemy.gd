@@ -143,6 +143,10 @@ func take_damage(amount: float) -> void:
 		incoming *= 0.5
 	hp = maxf(0.0, hp - incoming)
 	if hp <= 0.0:
+		if is_boss:
+			AudioManager.play_sfx("boss_death")
+		else:
+			AudioManager.play_sfx("enemy_death")
 		defeated.emit(money_drop)
 		queue_free()
 
@@ -154,6 +158,10 @@ func apply_stun(seconds: float) -> void:
 func _do_contact_attack() -> void:
 	if target == null:
 		return
+	if is_boss:
+		AudioManager.play_sfx("boss_hit")
+	else:
+		AudioManager.play_sfx("enemy_hit")
 	var damage: float
 	if is_boss:
 		# Boss đánh 5–10 máu tùy loại
@@ -268,6 +276,8 @@ func _apply_profile_visuals() -> void:
 func _play_skill_flash(scale_mul: float) -> void:
 	if sprite == null:
 		return
+	if is_boss:
+		AudioManager.play_sfx("boss_skill")
 	if _vfx_particles != null:
 		_vfx_particles.emitting = false
 		_vfx_particles.emitting = true

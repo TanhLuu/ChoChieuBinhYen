@@ -564,8 +564,8 @@ func _generate_spawn_profiles() -> void:
 		var boss_texture_path: String = ""
 		if !boss_texture_pool.is_empty():
 			boss_texture_path = boss_texture_pool[boss_index % boss_texture_pool.size()]
-		var boss_damage_min: float = clampf(3.0 + float(tier - 1) * 0.45 + float(boss_index) * 0.8, 3.0, 12.0)
-		var boss_damage_max: float = clampf(5.0 + float(tier - 1) * 1.05 + float(boss_index) * 1.5, 6.0, 15.0)
+		var boss_damage_min: float = clampf(8.0 + float(tier - 1) * 1.2 + float(boss_index) * 2.0, 8.0, 28.0)
+		var boss_damage_max: float = clampf(14.0 + float(tier - 1) * 2.5 + float(boss_index) * 3.5, 14.0, 42.0)
 		var boss_profile := {
 			"position": boss_pos,
 			"name": boss_name,
@@ -579,9 +579,9 @@ func _generate_spawn_profiles() -> void:
 			"boss_keep_distance": 104.0 + float(boss_index) * 12.0,
 			"boss_chase_distance": 238.0 + float(tier) * 7.0 + float(boss_index) * 10.0,
 			"depth": 1.0,
-			"hp_mult": 1.55 + float(tier) * 0.16 + float(boss_index) * 0.08,
+			"hp_mult": 3.5 + float(tier) * 0.35 + float(boss_index) * 0.2,
 			"speed_mult": 0.98 + float(tier) * 0.02,
-			"damage_mult": 1.28 + float(tier) * 0.1 + float(boss_index) * 0.05,
+			"damage_mult": 2.0 + float(tier) * 0.2 + float(boss_index) * 0.1,
 			"money_mult": 2.0 + float(tier) * 0.2,
 			"exp_drop": 34 + tier * 8 + boss_index * 6
 		}

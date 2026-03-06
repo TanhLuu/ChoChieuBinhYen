@@ -1,80 +1,144 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
 [ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
 [ext_resource type="PackedScene" path="res://scenes/world/DarkWorld.tscn" id="3_d"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_card"]
-bg_color = Color(0.09, 0.11, 0.14, 0.86)
+bg_color = Color(0.07, 0.08, 0.22, 0.90)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.62, 0.77, 0.96, 0.72)
+border_color = Color(0.65, 0.72, 1.0, 0.85)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint_card"]
-bg_color = Color(0.12, 0.15, 0.19, 0.84)
+bg_color = Color(0.09, 0.10, 0.26, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.71, 0.86, 1, 0.62)
+border_color = Color(0.72, 0.80, 1.0, 0.72)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_items_frame"]
-bg_color = Color(0.11, 0.14, 0.18, 0.86)
+bg_color = Color(0.10, 0.11, 0.28, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.47, 0.62, 0.82, 0.7)
+border_color = Color(0.55, 0.65, 0.95, 0.78)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backpack"]
-bg_color = Color(0.04, 0.05, 0.08, 0.93)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.58, 0.74, 0.95, 0.85)
+bg_color = Color(0.06, 0.06, 0.20, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.72, 1.0, 0.90)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_char_frame"]
-bg_color = Color(0.13, 0.17, 0.23, 0.86)
+bg_color = Color(0.12, 0.13, 0.32, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.5, 0.66, 0.88, 0.72)
+border_color = Color(0.58, 0.68, 0.98, 0.80)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
-bg_color = Color(0.02, 0.03, 0.05, 0.93)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.69, 0.83, 1, 0.82)
+bg_color = Color(0.09, 0.07, 0.26, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.60, 1.0, 0.92)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_talk"]
+bg_color = Color(0.06, 0.16, 0.32, 0.88)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.65, 1.0, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_buy"]
+bg_color = Color(0.05, 0.22, 0.10, 0.88)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.85, 0.42, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_chili"]
+bg_color = Color(0.28, 0.04, 0.04, 0.88)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.25, 0.25, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_steal"]
+bg_color = Color(0.26, 0.12, 0.03, 0.88)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.62, 0.15, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_right = 8.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
 
 [node name="DeskverseMain" type="Node2D"]
 script = ExtResource("1_m")
@@ -211,55 +275,74 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
 
 [node name="ButcherTitle" type="Label" parent="UI/ButcherMenuPanel"]
 offset_left = 20.0
-offset_top = 16.0
-offset_right = 396.0
-offset_bottom = 46.0
+offset_top = 14.0
+offset_right = 400.0
+offset_bottom = 48.0
 text = "🥩 Sạp thịt"
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 0.92, 0.78, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.93, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.08, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 24
+
+[node name="MenuSeparator" type="HSeparator" parent="UI/ButcherMenuPanel"]
+offset_left = 20.0
+offset_top = 54.0
+offset_right = 400.0
+offset_bottom = 58.0
+modulate = Color(0.65, 0.8, 1.0, 0.4)
 
 [node name="TalkButton" type="Button" parent="UI/ButcherMenuPanel"]
-offset_left = 34.0
+offset_left = 30.0
 offset_top = 66.0
-offset_right = 386.0
+offset_right = 390.0
 offset_bottom = 118.0
 text = "🗨️ Trò chuyện"
+theme_override_colors/font_color = Color(0.72, 0.9, 1.0, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_talk")
 
 [node name="BuyButton" type="Button" parent="UI/ButcherMenuPanel"]
-offset_left = 34.0
+offset_left = 30.0
 offset_top = 132.0
-offset_right = 386.0
+offset_right = 390.0
 offset_bottom = 184.0
 text = "🛒 Mua"
+theme_override_colors/font_color = Color(0.6, 1.0, 0.68, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_buy")
 
 [node name="StealButton" type="Button" parent="UI/ButcherMenuPanel"]
-offset_left = 34.0
+offset_left = 30.0
 offset_top = 188.0
-offset_right = 386.0
+offset_right = 390.0
 offset_bottom = 240.0
 text = "🥷 'Luộc' thịt"
+theme_override_colors/font_color = Color(1.0, 0.76, 0.35, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_steal")
 
 [node name="StealSecondButton" type="Button" parent="UI/ButcherMenuPanel"]
 visible = false
-offset_left = 34.0
+offset_left = 30.0
 offset_top = 246.0
-offset_right = 386.0
+offset_right = 390.0
 offset_bottom = 298.0
 text = "🥷 'Băm' ớt"
+theme_override_colors/font_color = Color(1.0, 0.5, 0.5, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_chili")
 
 [node name="StealThirdButton" type="Button" parent="UI/ButcherMenuPanel"]
 visible = false
-offset_left = 34.0
+offset_left = 30.0
 offset_top = 304.0
-offset_right = 386.0
+offset_right = 390.0
 offset_bottom = 356.0
 text = "🎮 Chơi"
+theme_override_colors/font_color = Color(0.8, 0.72, 1.0, 1)
 theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_talk")
 
 [node name="ButcherHint" type="Label" parent="UI/ButcherMenuPanel"]
 offset_left = 22.0
@@ -340,7 +423,9 @@ offset_top = 182.0
 offset_right = 176.0
 offset_bottom = 222.0
 text = "Mua"
+theme_override_colors/font_color = Color(0.6, 1.0, 0.68, 1)
 theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_buy")
 
 [node name="BackBuyButton" type="Button" parent="UI/ButcherMenuPanel/BuyPanel"]
 offset_left = 194.0
@@ -348,7 +433,9 @@ offset_top = 182.0
 offset_right = 350.0
 offset_bottom = 222.0
 text = "Quay lại"
+theme_override_colors/font_color = Color(0.72, 0.9, 1.0, 0.9)
 theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_talk")
 
 [node name="DarkMapSelectPanel" type="Panel" parent="UI"]
 visible = false

@@ -1,13 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="170" height="126" viewBox="0 0 170 126" shape-rendering="crispEdges">
-  <rect x="12" y="48" width="146" height="14" fill="#db7b55"/>
-  <rect x="18" y="62" width="134" height="46" rx="6" fill="#945538"/>
-  <rect x="24" y="70" width="122" height="8" fill="#af6847"/>
-  <rect x="30" y="83" width="28" height="18" fill="#5bc86a"/>
-  <rect x="62" y="83" width="24" height="18" fill="#e15949"/>
-  <rect x="90" y="83" width="24" height="18" fill="#f2c65a"/>
-  <rect x="118" y="83" width="22" height="18" fill="#7fd7c5"/>
-  <rect x="42" y="20" width="86" height="22" rx="6" fill="#256a48"/>
-  <rect x="50" y="24" width="70" height="14" rx="5" fill="#3b9b63"/>
-  <rect x="29" y="108" width="18" height="10" fill="#4d2f1f"/>
-  <rect x="124" y="108" width="18" height="10" fill="#4d2f1f"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="126" viewBox="0 0 170 126" shape-rendering="geometricPrecision">
+  <!-- Bóng râm -->
+  <ellipse cx="85" cy="115" rx="70" ry="10" fill="#111111" opacity="0.3"/>
+
+  <!-- Bánh xe (Wheels) -->
+  <g id="wheels">
+    <!-- Left Wheel -->
+    <circle cx="45" cy="100" r="15" fill="none" stroke="#222" stroke-width="4"/>
+    <circle cx="45" cy="100" r="12" fill="none" stroke="#666" stroke-width="2"/>
+    <circle cx="45" cy="100" r="3" fill="#333"/>
+    <!-- Spokes -->
+    <line x1="45" y1="88" x2="45" y2="112" stroke="#666" stroke-width="1.5"/>
+    <line x1="33" y1="100" x2="57" y2="100" stroke="#666" stroke-width="1.5"/>
+    <line x1="36" y1="91" x2="54" y2="109" stroke="#666" stroke-width="1.5"/>
+    <line x1="36" y1="109" x2="54" y2="91" stroke="#666" stroke-width="1.5"/>
+
+    <!-- Right Wheel -->
+    <circle cx="125" cy="100" r="15" fill="none" stroke="#222" stroke-width="4"/>
+    <circle cx="125" cy="100" r="12" fill="none" stroke="#666" stroke-width="2"/>
+    <circle cx="125" cy="100" r="3" fill="#333"/>
+    <!-- Spokes -->
+    <line x1="125" y1="88" x2="125" y2="112" stroke="#666" stroke-width="1.5"/>
+    <line x1="113" y1="100" x2="137" y2="100" stroke="#666" stroke-width="1.5"/>
+    <line x1="116" y1="91" x2="134" y2="109" stroke="#666" stroke-width="1.5"/>
+    <line x1="116" y1="109" x2="134" y2="91" stroke="#666" stroke-width="1.5"/>
+  </g>
+
+  <!-- Thân xe inox (Metal Body) -->
+  <path d="M 25 50 L 145 50 L 145 95 L 25 95 Z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/>
+  <path d="M 25 55 L 145 55" stroke="#eceff1" stroke-width="2"/>
+  <!-- Ngăn tủ dưới (Cabinet doors) -->
+  <rect x="35" y="60" width="45" height="25" fill="#b0bec5" stroke="#78909c" stroke-width="1"/>
+  <rect x="90" y="60" width="45" height="25" fill="#b0bec5" stroke="#78909c" stroke-width="1"/>
+  <!-- Tay nắm (Handles) -->
+  <rect x="55" y="70" width="5" height="1" fill="#455a64"/>
+  <rect x="110" y="70" width="5" height="1" fill="#455a64"/>
+
+  <!-- Tủ kính trên (Glass Display Top) -->
+  <path d="M 25 50 L 25 20 L 145 20 L 145 50" fill="none" stroke="#90a4ae" stroke-width="2"/>
+  <path d="M 25 20 L 145 20 L 145 50 L 25 50 Z" fill="#80deea" opacity="0.3"/>
+  <!-- Viền nhôm chia kính (Aluminum frames) -->
+  <line x1="85" y1="20" x2="85" y2="50" stroke="#90a4ae" stroke-width="2"/>
+  <!-- Kệ kính giữa (Middle glass shelf) -->
+  <line x1="25" y1="35" x2="145" y2="35" stroke="#90a4ae" stroke-width="1.5"/>
+
+  <!-- Hàng hóa: Bánh mì (Baguettes) -->
+  <g id="bread">
+    <ellipse cx="40" cy="42" rx="10" ry="3.5" fill="#ffcc80" stroke="#ffb74d" stroke-width="1" transform="rotate(-15 40 42)"/>
+    <ellipse cx="55" cy="42" rx="10" ry="3.5" fill="#ffcc80" stroke="#ffb74d" stroke-width="1" transform="rotate(-15 55 42)"/>
+    <ellipse cx="45" cy="46" rx="10" ry="3.5" fill="#ffcc80" stroke="#ffb74d" stroke-width="1" transform="rotate(-15 45 46)"/>
+    
+    <ellipse cx="105" cy="42" rx="10" ry="3.5" fill="#ffcc80" stroke="#ffb74d" stroke-width="1" transform="rotate(-15 105 42)"/>
+    <ellipse cx="120" cy="42" rx="10" ry="3.5" fill="#ffcc80" stroke="#ffb74d" stroke-width="1" transform="rotate(-15 120 42)"/>
+  </g>
+
+  <!-- Hàng hóa: Thịt nguội, chả (Cold cuts, meat) hanging -->
+  <g id="meat">
+    <rect x="40" y="22" width="6" height="10" rx="3" fill="#e57373"/>
+    <rect x="55" y="22" width="6" height="8" rx="3" fill="#ef5350"/>
+    <rect x="110" y="22" width="8" height="5" rx="2" fill="#d32f2f"/>
+    <rect x="125" y="22" width="6" height="10" rx="3" fill="#e57373"/>
+  </g>
+
+  <!-- Tủ nhỏ cất tiền (Small wooden cash drawer attached) -->
+  <rect x="145" y="55" width="10" height="15" fill="#a1887f" stroke="#5d4037" stroke-width="1"/>
+
+  <!-- Mái che bạt / Dù (Umbrella or Awning) -->
+  <!-- Cây dù (Umbrella pole) -->
+  <line x1="140" y1="50" x2="140" y2="5" stroke="#78909c" stroke-width="3"/>
+  <!-- Tán dù sọc (Striped canopy) -->
+  <path d="M 60 15 Q 140 -5 180 15 Q 160 20 140 18 Q 100 20 60 15 Z" fill="#e53935"/>
+  <path d="M 80 15 Q 140 0 160 15 Q 140 18 120 17 Z" fill="#1e88e5"/>
+
+  <!-- Logo/Chữ trên xe (Signage) -->
+  <rect x="60" y="65" width="50" height="15" fill="#ffe082" stroke="#ffb300" stroke-width="1"/>
+  <path d="M 65 72 L 75 72 M 80 72 L 90 72 M 95 72 L 105 72" stroke="#d32f2f" stroke-width="2" stroke-linecap="round"/>
+
 </svg>

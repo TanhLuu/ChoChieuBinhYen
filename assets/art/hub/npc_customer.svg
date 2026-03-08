@@ -1,59 +1,31 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="crispEdges">
-  <!-- Ground shadow -->
-  <ellipse cx="28" cy="77" rx="12" ry="3" fill="#000" opacity="0.15"/>
-  <!-- Backpack behind character -->
-  <rect x="8" y="30" width="11" height="20" rx="2" fill="#c04a20"/>
-  <rect x="9" y="32" width="9" height="14" rx="1" fill="#d05a28"/>
-  <rect x="10" y="34" width="7" height="3" fill="#b84020"/>
-  <rect x="10" y="40" width="7" height="3" fill="#b84020"/>
-  <!-- Baseball cap -->
-  <rect x="19" y="7" width="18" height="9" rx="3" fill="#1a1a1a"/>
-  <rect x="14" y="13" width="28" height="3" rx="1" fill="#111"/>
-  <rect x="26" y="9" width="4" height="3" rx="1" fill="#e05050"/>
-  <!-- Head -->
-  <rect x="20" y="11" width="16" height="16" rx="3" fill="#f2c89b"/>
-  <rect x="18" y="15" width="3" height="5" rx="1" fill="#f2c89b"/>
-  <rect x="35" y="15" width="3" height="5" rx="1" fill="#f2c89b"/>
-  <!-- Eyebrows -->
-  <rect x="22" y="14" width="4" height="1" fill="#2a1a0a"/>
-  <rect x="30" y="14" width="4" height="1" fill="#2a1a0a"/>
-  <!-- Eyes -->
-  <rect x="22" y="15" width="4" height="4" rx="1" fill="#111"/>
-  <rect x="30" y="15" width="4" height="4" rx="1" fill="#111"/>
-  <rect x="23" y="16" width="1" height="1" fill="#fff"/>
-  <rect x="31" y="16" width="1" height="1" fill="#fff"/>
-  <!-- Nose -->
-  <rect x="27" y="20" width="2" height="2" fill="#d89060"/>
-  <!-- Happy mouth -->
-  <rect x="24" y="23" width="2" height="2" fill="#c06040"/>
-  <rect x="26" y="25" width="4" height="2" fill="#c06040"/>
-  <rect x="30" y="23" width="2" height="2" fill="#c06040"/>
-  <!-- Neck -->
-  <rect x="24" y="27" width="8" height="3" fill="#f2c89b"/>
-  <!-- T-shirt -->
-  <rect x="17" y="30" width="22" height="16" rx="2" fill="#8a4ea7"/>
-  <rect x="17" y="30" width="6" height="5" rx="1" fill="#7a3e97"/>
-  <rect x="33" y="30" width="6" height="5" rx="1" fill="#7a3e97"/>
-  <!-- Shirt graphic -->
-  <rect x="23" y="36" width="10" height="7" rx="1" fill="#aa6ec7"/>
-  <rect x="25" y="37" width="6" height="2" fill="#cc9ee0"/>
-  <rect x="24" y="40" width="8" height="2" fill="#cc9ee0"/>
-  <!-- Arms -->
-  <rect x="11" y="35" width="6" height="13" rx="2" fill="#f2c89b"/>
-  <rect x="39" y="35" width="6" height="13" rx="2" fill="#f2c89b"/>
-  <!-- Left hand holding phone -->
-  <rect x="9" y="46" width="10" height="6" rx="1" fill="#222"/>
-  <rect x="10" y="47" width="8" height="4" fill="#444" rx="1"/>
-  <!-- Jeans -->
-  <rect x="19" y="46" width="9" height="22" rx="2" fill="#2f4a8a"/>
-  <rect x="28" y="46" width="9" height="22" rx="2" fill="#2f4a8a"/>
-  <rect x="26" y="48" width="2" height="18" fill="#263a70"/>
-  <rect x="30" y="48" width="5" height="5" rx="1" fill="#263a70"/>
-  <!-- Sneakers -->
-  <rect x="17" y="66" width="11" height="6" rx="2" fill="#eeeeee"/>
-  <rect x="28" y="66" width="11" height="6" rx="2" fill="#eeeeee"/>
-  <rect x="17" y="66" width="11" height="2" fill="#dddddd"/>
-  <rect x="28" y="66" width="11" height="2" fill="#dddddd"/>
-  <rect x="19" y="69" width="7" height="1" fill="#cccccc"/>
-  <rect x="30" y="69" width="7" height="1" fill="#cccccc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="geometricPrecision">
+  <ellipse cx="28" cy="77" rx="14" ry="4" fill="#000" opacity="0.2"/>
+  <!-- Thanh niên mặc áo thun, quần đùi (T-shirt & Shorts) -->
+  <rect x="22" y="27" width="12" height="18" fill="#e0e0e0" rx="2" />
+  <rect x="18" y="27" width="6" height="10" fill="#e0e0e0" rx="2" />
+  <rect x="32" y="27" width="6" height="10" fill="#e0e0e0" rx="2" />
+  
+  <!-- Quần đùi -->
+  <rect x="22" y="45" width="12" height="12" fill="#5c6bc0" />
+  <!-- Chân -->
+  <rect x="23" y="57" width="4" height="15" fill="#f2c89b" />
+  <rect x="29" y="57" width="4" height="15" fill="#f2c89b" />
+  <!-- Dép tông (Tổ ong) -->
+  <rect x="21" y="72" width="6" height="3" fill="#ffca28" />
+  <path d="M 24 72 L 24 69 L 26 72" fill="none" stroke="#e53935" stroke-width="1.5" />
+  <rect x="29" y="72" width="6" height="3" fill="#ffca28" />
+  <path d="M 32 72 L 32 69 L 34 72" fill="none" stroke="#e53935" stroke-width="1.5" />
+  
+  <!-- Tay -->
+  <rect x="18" y="37" width="3" height="14" fill="#f2c89b" rx="1" />
+  <rect x="35" y="37" width="3" height="14" fill="#f2c89b" rx="1" />
+  
+  <!-- Đầu -->
+  <rect x="20" y="11" width="16" height="16" fill="#f2c89b" rx="4" />
+  <rect x="20" y="8" width="16" height="4" fill="#111" rx="1" />
+  <rect x="18" y="12" width="2" height="4" fill="#111" />
+  
+  <!-- Mắt xăm xoi -->
+  <rect x="23" y="18" width="3" height="2" fill="#111" />
+  <rect x="30" y="18" width="3" height="2" fill="#111" />
 </svg>

@@ -1,71 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="190" viewBox="0 0 180 190">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="180" height="190" viewBox="0 0 180 190">
+  <!-- Shadow on the ground -->
+  <ellipse cx="90" cy="175" rx="55" ry="12" fill="#2d3b31" opacity="0.4"/>
 
-  <defs>
-    <linearGradient id="leafLight" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7cffb0"/>
-      <stop offset="100%" stop-color="#2ea85f"/>
-    </linearGradient>
+  <!-- Roots and Trunk -->
+  <!-- Left Root -->
+  <path d="M 65 175 Q 80 175 82 140 L 98 140 Q 100 175 115 175" fill="#4f3826"/>
+  <!-- Main Trunk Body -->
+  <path d="M 82 140 L 98 140 L 95 80 L 85 80 Z" fill="#5e4430"/>
+  
+  <!-- Trunk Bark details -->
+  <path d="M 86 160 Q 86 120 86 90" stroke="#422f20" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M 93 150 Q 92 120 94 100" stroke="#422f20" stroke-width="2" fill="none" stroke-linecap="round"/>
 
-    <linearGradient id="leafMid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#49e07a"/>
-      <stop offset="100%" stop-color="#239652"/>
-    </linearGradient>
+  <!-- BACK LAYER (Deep shadows to give the tree volume) -->
+  <g fill="#1f452b">
+    <circle cx="55" cy="115" r="30"/>
+    <circle cx="90" cy="125" r="35"/>
+    <circle cx="125" cy="115" r="30"/>
+    <circle cx="45" cy="85" r="35"/>
+    <circle cx="135" cy="85" r="35"/>
+    <circle cx="90" cy="65" r="45"/>
+  </g>
 
-    <linearGradient id="leafDark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2fc96b"/>
-      <stop offset="100%" stop-color="#1c7d42"/>
-    </linearGradient>
+  <!-- MID LAYER (Main green mass) -->
+  <g fill="#307542">
+    <circle cx="55" cy="110" r="28"/>
+    <circle cx="90" cy="115" r="32"/>
+    <circle cx="125" cy="110" r="28"/>
+    <circle cx="45" cy="80" r="33"/>
+    <circle cx="135" cy="80" r="33"/>
+    <circle cx="90" cy="65" r="42"/>
+    <circle cx="70" cy="45" r="30"/>
+    <circle cx="110" cy="45" r="30"/>
+  </g>
 
-    <linearGradient id="trunkGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#a26c40"/>
-      <stop offset="100%" stop-color="#5a341a"/>
-    </linearGradient>
-  </defs>
+  <!-- HIGHLIGHT LAYER (Sunlight hitting the leaves) -->
+  <g fill="#4cb865">
+    <circle cx="50" cy="100" r="22"/>
+    <circle cx="85" cy="105" r="25"/>
+    <circle cx="120" cy="100" r="22"/>
+    <circle cx="40" cy="70" r="25"/>
+    <circle cx="125" cy="70" r="25"/>
+    <circle cx="85" cy="55" r="35"/>
+    <circle cx="65" cy="35" r="22"/>
+    <circle cx="105" cy="35" r="22"/>
+  </g>
 
-  <!-- Ground Shadow -->
-  <ellipse cx="90" cy="170" rx="55" ry="12" fill="#000" opacity="0.25"/>
-
-  <!-- Trunk -->
-  <rect x="80" y="110" width="20" height="55"
-        fill="url(#trunkGrad)"
-        stroke="#3d2412"
-        stroke-width="3"/>
-
-  <!-- Bottom Massive Layer (polygon xù lớn) -->
-  <polygon points="
-    15,105 35,85 55,95 70,80 90,92 110,78 130,92 150,85 165,105
-    150,135 30,135"
-    fill="url(#leafDark)"
-    stroke="#166e39"
-    stroke-width="3"/>
-
-  <!-- Middle Layer (mix block + gãy cạnh) -->
-  <polygon points="
-    35,80 55,60 75,70 90,55 110,70 130,60 145,80
-    130,105 50,105"
-    fill="url(#leafMid)"
-    stroke="#166e39"
-    stroke-width="3"/>
-
-  <!-- Top Crown (xù mạnh hơn, nhiều đỉnh) -->
-  <polygon points="
-    60,55 72,40 85,50 90,30 95,50 108,40 120,55
-    110,70 70,70"
-    fill="url(#leafLight)"
-    stroke="#166e39"
-    stroke-width="3"/>
-
-  <!-- Extra Side Fluff (khối phụ làm cây đặc sắc hơn) -->
-  <polygon points="
-    10,115 20,100 30,110 25,130"
-    fill="url(#leafMid)"
-    stroke="#166e39"
-    stroke-width="3"/>
-
-  <polygon points="
-    170,115 160,100 150,110 155,130"
-    fill="url(#leafMid)"
-    stroke="#166e39"
-    stroke-width="3"/>
-
+  <!-- SUNLIGHT ACCENTS (Stylized edge lighting) -->
+  <g fill="#7ce08f">
+    <ellipse cx="45" cy="65" rx="10" ry="5" transform="rotate(-15 45 65)"/>
+    <ellipse cx="80" cy="50" rx="15" ry="7" transform="rotate(-15 80 50)"/>
+    <ellipse cx="120" cy="65" rx="10" ry="5" transform="rotate(-15 120 65)"/>
+    <ellipse cx="60" cy="30" rx="8" ry="4" transform="rotate(-15 60 30)"/>
+    <ellipse cx="100" cy="30" rx="8" ry="4" transform="rotate(-15 100 30)"/>
+    <ellipse cx="45" cy="95" rx="8" ry="4" transform="rotate(-15 45 95)"/>
+    <ellipse cx="80" cy="100" rx="10" ry="5" transform="rotate(-15 80 100)"/>
+    <ellipse cx="115" cy="95" rx="8" ry="4" transform="rotate(-15 115 95)"/>
+  </g>
 </svg>

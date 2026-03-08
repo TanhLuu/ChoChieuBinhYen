@@ -1,12 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="190" height="140" viewBox="0 0 190 140" shape-rendering="crispEdges">
-  <rect x="10" y="36" width="170" height="16" fill="#5d7bc9"/>
-  <rect x="16" y="52" width="158" height="74" rx="8" fill="#3f4b91"/>
-  <rect x="24" y="64" width="38" height="54" rx="6" fill="#2e3670"/>
-  <rect x="128" y="64" width="38" height="54" rx="6" fill="#2e3670"/>
-  <rect x="66" y="64" width="58" height="54" rx="7" fill="#374186"/>
-  <rect x="72" y="74" width="46" height="10" rx="4" fill="#dbe4ff"/>
-  <rect x="72" y="89" width="46" height="10" rx="4" fill="#ffd76b"/>
-  <rect x="72" y="104" width="46" height="10" rx="4" fill="#8ce8d8"/>
-  <rect x="58" y="10" width="74" height="22" rx="9" fill="#f4ebcf"/>
-  <rect x="64" y="14" width="62" height="14" rx="6" fill="#33407f"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="140" viewBox="0 0 190 140" shape-rendering="geometricPrecision">
+  <!-- Bóng râm sạp -->
+  <ellipse cx="95" cy="130" rx="80" ry="8" fill="#111111" opacity="0.3"/>
+
+  <!-- Khung sạp bằng gỗ (Wooden Frame) -->
+  <!-- Chân sạp sau -->
+  <rect x="25" y="40" width="6" height="90" fill="#5d4037"/>
+  <rect x="155" y="40" width="6" height="90" fill="#5d4037"/>
+
+  <!-- Tấm bạt che nắng (Tarp awning) -->
+  <!-- Khung treo bạt -->
+  <line x1="15" y1="40" x2="175" y2="40" stroke="#795548" stroke-width="4"/>
+  <!-- Mái bạt sọc đỏ/xanh/trắng đặc trưng sạp chợ VN -->
+  <path d="M 15 10 L 175 10 L 185 45 L 5 45 Z" fill="#e0e0e0"/>
+  <!-- Sọc bạt -->
+  <path d="M 25 10 L 35 10 L 35 45 L 20 45 Z" fill="#d32f2f"/>
+  <path d="M 55 10 L 65 10 L 70 45 L 55 45 Z" fill="#1976d2"/>
+  <path d="M 85 10 L 95 10 L 105 45 L 90 45 Z" fill="#d32f2f"/>
+  <path d="M 115 10 L 125 10 L 140 45 L 125 45 Z" fill="#1976d2"/>
+  <path d="M 145 10 L 155 10 L 175 45 L 160 45 Z" fill="#d32f2f"/>
+  <!-- Diềm bạt rủ xuống -->
+  <path d="M 5 45 Q 15 50 25 45 Q 35 50 45 45 Q 55 50 65 45 Q 75 50 85 45 Q 95 50 105 45 Q 115 50 125 45 Q 135 50 145 45 Q 155 50 165 45 Q 175 50 185 45" fill="none" stroke="#e0e0e0" stroke-width="4"/>
+
+  <!-- Chân sạp trước (thấp hơn) -->
+  <rect x="25" y="90" width="6" height="40" fill="#6d4c41"/>
+  <rect x="155" y="90" width="6" height="40" fill="#6d4c41"/>
+
+  <!-- Mặt bàn sạp dốc (Slanted display table) -->
+  <path d="M 25 70 L 161 70 L 161 95 L 25 95 Z" fill="#8d6e63"/>
+  <!-- Khung viền mặt sạp -->
+  <path d="M 23 90 L 163 90 L 163 98 L 23 98 Z" fill="#5d4037"/>
+
+  <!-- Hàng hóa bán: Rau củ quả (Vegetables & Fruits) -->
+  <!-- Rổ / Thúng (Baskets) đựng đồ -->
+  <ellipse cx="45" cy="85" rx="15" ry="6" fill="#fbc02d" stroke="#f57f17" stroke-width="2"/>
+  <ellipse cx="85" cy="80" rx="18" ry="7" fill="#fbc02d" stroke="#f57f17" stroke-width="2"/>
+  <ellipse cx="125" cy="85" rx="15" ry="6" fill="#fbc02d" stroke="#f57f17" stroke-width="2"/>
+
+  <!-- Cà chua / Trái cây đỏ -->
+  <circle cx="40" cy="82" r="4" fill="#f44336"/>
+  <circle cx="48" cy="84" r="4" fill="#e53935"/>
+  <circle cx="43" cy="78" r="4" fill="#d32f2f"/>
+  <circle cx="50" cy="80" r="4" fill="#f44336"/>
+
+  <!-- Xoài / Cam -->
+  <circle cx="120" cy="82" r="4.5" fill="#ffb300"/>
+  <circle cx="128" cy="84" r="4.5" fill="#ffa000"/>
+  <circle cx="124" cy="78" r="4.5" fill="#ffca28"/>
+  <circle cx="130" cy="80" r="4.5" fill="#ffb300"/>
+
+  <!-- Bắp cải / Rau xanh to -->
+  <circle cx="78" cy="76" r="6" fill="#8bc34a"/>
+  <circle cx="85" cy="78" r="6" fill="#689f38"/>
+  <circle cx="92" cy="75" r="6" fill="#7cb342"/>
+  <circle cx="82" cy="72" r="6" fill="#558b2f"/>
+
+  <!-- Dây treo hành tỏi, bịch ni lông (Hanging garlics/bags typical in VN stalls) -->
+  <line x1="155" y1="45" x2="155" y2="70" stroke="#bdbdbd" stroke-width="1" stroke-dasharray="2,2"/>
+  <!-- Chùm tỏi -->
+  <circle cx="155" cy="55" r="3" fill="#fff9c4"/>
+  <circle cx="155" cy="62" r="3" fill="#fff9c4"/>
+  <circle cx="155" cy="68" r="3" fill="#fff9c4"/>
+
+  <!-- Bịch ni lông đỏ treo (Red plastic bags) -->
+  <path d="M 30 45 L 28 65 L 35 65 Z" fill="#ef5350" opacity="0.8"/>
+  <path d="M 33 45 L 34 60 L 40 60 Z" fill="#29b6f6" opacity="0.8"/>
+
+  <!-- Ghế nhựa đỏ (Iconic red plastic stool) -->
+  <path d="M 160 120 L 175 120 L 178 130 L 157 130 Z" fill="#e53935"/>
+  <!-- Chân ghế -->
+  <rect x="158" y="130" width="2" height="6" fill="#d32f2f"/>
+  <rect x="175" y="130" width="2" height="6" fill="#d32f2f"/>
+  <rect x="162" y="125" width="10" height="2" fill="#b71c1c"/>
+
 </svg>

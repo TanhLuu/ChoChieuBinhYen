@@ -889,6 +889,18 @@ func _dict_to_vector(data: Variant, fallback: Vector2) -> Vector2:
 	return fallback
 
 
+func _update_camera_limits(world_size: Vector2) -> void:
+	if player == null:
+		return
+	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	if cam == null:
+		return
+	cam.limit_left = 0
+	cam.limit_top = 0
+	cam.limit_right = int(world_size.x)
+	cam.limit_bottom = int(world_size.y)
+
+
 func _enter_hub(initial_spawn: bool) -> void:
 	if _bag_open:
 		_bag_open = false
@@ -911,6 +923,7 @@ func _enter_hub(initial_spawn: bool) -> void:
 		player.global_position = hub_world.get_gate_point() + Vector2(-130, 0)
 
 	cau_vang.global_position = player.global_position + Vector2(70, 24)
+	_update_camera_limits(hub_world.world_size)
 	_show_top_notice("🌇 Thế giới: Chợ Chiều", 1.4)
 	if !_is_restoring_save:
 		_save_game(false)
@@ -933,6 +946,7 @@ func _enter_dark_world() -> void:
 
 	player.global_position = dark_world.get_entry_point()
 	cau_vang.global_position = player.global_position + Vector2(80, 20)
+	_update_camera_limits(dark_world.world_size)
 	_spawn_darkworld_enemies()
 	_update_hud()
 	_show_top_notice("🌌 Dị Giới: %s" % dark_world.get_active_map_name(), 1.4)

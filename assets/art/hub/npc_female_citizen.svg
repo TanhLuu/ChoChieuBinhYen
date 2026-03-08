@@ -1,55 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="90" viewBox="0 0 56 90" shape-rendering="crispEdges">
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="geometricPrecision">
+  <ellipse cx="28" cy="77" rx="12" ry="4" fill="#000" opacity="0.2"/>
+  <!-- Áo dài cách tân -->
+  <path d="M 24 26 L 32 26 L 36 60 L 20 60 Z" fill="#ab47bc" />
+  <!-- Quần ống rộng -->
+  <rect x="22" y="60" width="5" height="12" fill="#fff" />
+  <rect x="29" y="60" width="5" height="12" fill="#fff" />
 
-  <!-- Hair back -->
-  <rect x="18" y="4" width="20" height="12" fill="#4b3127"/>
-  <rect x="16" y="8" width="6" height="18" fill="#4b3127"/>
-  <rect x="34" y="8" width="6" height="18" fill="#4b3127"/>
-
-  <!-- Hair clip -->
-  <rect x="18" y="10" width="4" height="4" fill="#ff6fa5"/>
-  <rect x="19" y="11" width="2" height="2" fill="#ffd1e6"/>
-
-  <!-- Head -->
-  <rect x="20" y="10" width="16" height="16" fill="#f1c3a6"/>
-
-  <!-- Big chibi eyes -->
-  <rect x="23" y="14" width="4" height="4" fill="#1a1a1a"/>
-  <rect x="29" y="14" width="4" height="4" fill="#1a1a1a"/>
-
-  <!-- Eye shine -->
-  <rect x="24" y="14" width="1" height="1" fill="#ffffff"/>
-  <rect x="30" y="14" width="1" height="1" fill="#ffffff"/>
-
-  <!-- Nose -->
-  <rect x="27" y="18" width="2" height="2" fill="#d79d86"/>
-
-  <!-- Mouth -->
-  <rect x="25" y="21" width="6" height="2" fill="#b75c74"/>
-
-  <!-- Blush -->
-  <rect x="21" y="18" width="2" height="2" fill="#f59ab2"/>
-  <rect x="33" y="18" width="2" height="2" fill="#f59ab2"/>
-
-  <!-- Neck -->
-  <rect x="24" y="26" width="8" height="2" fill="#f1c3a6"/>
-
-  <!-- Top -->
-  <rect x="17" y="28" width="22" height="8" fill="#e2839d"/>
-
-  <!-- Dress -->
-  <rect x="15" y="36" width="26" height="20" fill="#ff8fb1"/>
-  <rect x="13" y="42" width="30" height="14" fill="#ff8fb1"/>
-
-  <!-- Arms -->
-  <rect x="10" y="36" width="3" height="18" fill="#f1c3a6"/>
-  <rect x="43" y="36" width="3" height="18" fill="#f1c3a6"/>
-
-  <!-- Legs -->
-  <rect x="20" y="56" width="6" height="18" fill="#f1c3a6"/>
-  <rect x="30" y="56" width="6" height="18" fill="#f1c3a6"/>
-
-  <!-- Shoes -->
-  <rect x="20" y="74" width="6" height="4" fill="#7a3e4f"/>
-  <rect x="30" y="74" width="6" height="4" fill="#7a3e4f"/>
-
+  <!-- Chân mang giày -->
+  <rect x="23" y="72" width="3" height="5" fill="#f44336" />
+  <rect x="30" y="72" width="3" height="5" fill="#f44336" />
+  
+  <!-- Đầu -->
+  <rect x="20" y="12" width="16" height="14" fill="#ffe0b2" rx="4" />
+  <!-- Tóc dài búi thả -->
+  <rect x="18" y="10" width="20" height="25" fill="#2e1b15" rx="4"/>
+  <rect x="20" y="14" width="16" height="12" fill="#ffe0b2" />
+  
+  <!-- Mắt xếch -->
+  <rect x="23" y="18" width="2" height="2" fill="#111" />
+  <rect x="31" y="18" width="2" height="2" fill="#111" />
+  <rect x="25" y="23" width="6" height="2" fill="#e57373" />
+  <circle cx="28" cy="24" r="1.5" fill="#d32f2f" />
+  
+  <!-- Vai/tay -->
+  <rect x="19" y="26" width="4" height="15" fill="#ab47bc" rx="2" />
+  <rect x="33" y="26" width="4" height="15" fill="#ab47bc" rx="2" />
+  <rect x="19.5" y="41" width="3" height="9" fill="#ffe0b2" rx="1" />
+  <rect x="33.5" y="41" width="3" height="9" fill="#ffe0b2" rx="1" />
+  
+  <!-- Túi mây tre đan xách tay -->
+  <circle cx="36" cy="50" r="5" fill="#ffca28" stroke="#ff8f00" stroke-width="1.5" />
 </svg>

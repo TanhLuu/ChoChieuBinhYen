@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Deskverse: Cho Chieu Noi Loan"
+config/name="Cho Chieu Binh Yen"
 run/main_scene="res://scenes/main/StartMenu.tscn"
 config/features=PackedStringArray("4.6")
 config/icon="res://icon.svg"
@@ -27,7 +27,7 @@ window/stretch/mode="canvas_items"
 
 [dotnet]
 
-project/assembly_name="Deskverse- Cho Chieu Noi Loan"
+project/assembly_name="Cho Chieu Binh Yen"
 
 [input]
 

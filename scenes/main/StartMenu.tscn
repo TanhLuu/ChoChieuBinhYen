@@ -33,6 +33,10 @@ corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_start"]
 bg_color = Color(0.8, 0.28, 0.0, 1.0)
@@ -65,7 +69,7 @@ shadow_size = 16
 shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_start_pressed"]
-bg_color = Color(0.55, 0.18, 0.0, 1.0)
+bg_color = Color(0.55, 0.18, 0.0, 0.85)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -75,6 +79,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_new"]
 bg_color = Color(0.05, 0.25, 0.5, 1.0)
@@ -107,7 +115,7 @@ shadow_size = 16
 shadow_offset = Vector2(0, 3)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_new_pressed"]
-bg_color = Color(0.03, 0.15, 0.35, 1.0)
+bg_color = Color(0.03, 0.15, 0.35, 0.85)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -117,6 +125,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit"]
 bg_color = Color(0.08, 0.05, 0.12, 0.9)
@@ -129,6 +141,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit_hover"]
 bg_color = Color(0.16, 0.1, 0.22, 0.95)
@@ -141,6 +157,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit_pressed"]
 bg_color = Color(0.05, 0.03, 0.08, 0.95)
@@ -153,6 +173,10 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_small"]
 bg_color = Color(0.06, 0.04, 0.1, 0.88)
@@ -165,6 +189,10 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_small_hover"]
 bg_color = Color(0.1, 0.1, 0.22, 0.95)
@@ -177,6 +205,10 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_panel"]
 bg_color = Color(0.03, 0.02, 0.06, 0.96)
@@ -204,6 +236,10 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 0
 corner_radius_bottom_left = 0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
 bg_color = Color(0.4, 0.1, 0.12, 0.9)
@@ -216,6 +252,10 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+shadow_offset = Vector2(0, 4)
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn_hover"]
 bg_color = Color(0.65, 0.12, 0.14, 0.95)
@@ -228,6 +268,10 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 6)
+
 
 [node name="StartMenu" type="Control"]
 layout_mode = 3

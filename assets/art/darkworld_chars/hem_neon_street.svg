@@ -1,29 +1,43 @@
-﻿<svg width="48" height="64" viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+<svg width="48" height="64" viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
   <ellipse cx="24" cy="61" rx="10" ry="3" fill="#000" opacity="0.3"/>
+  <!-- Mohawk hair -->
   <rect x="20" y="0" width="8" height="10" rx="1" fill="#2de1ff"/>
   <rect x="21" y="0" width="6" height="3" fill="#00b0cc"/>
   <rect x="16" y="4" width="5" height="7" rx="1" fill="#1d1030"/>
   <rect x="27" y="4" width="5" height="7" rx="1" fill="#1d1030"/>
+  <!-- Head -->
   <circle cx="24" cy="13" r="8" fill="#ffd2b0"/>
+  <!-- Eyebrows raised -->
   <rect x="18" y="8" width="4" height="1" fill="#1a1a1a"/>
   <rect x="26" y="8" width="4" height="1" fill="#1a1a1a"/>
+  <!-- Eyes -->
   <rect x="18" y="9" width="4" height="4" rx="1" fill="#111"/>
   <rect x="26" y="9" width="4" height="4" rx="1" fill="#111"/>
   <rect x="19" y="9" width="1" height="1" fill="#fff"/>
   <rect x="27" y="9" width="1" height="1" fill="#fff"/>
+  <!-- Nose ring -->
   <rect x="23" y="16" width="2" height="1" fill="#aaa"/>
+  <!-- Grin -->
   <rect x="20" y="18" width="8" height="2" fill="#8a3030"/>
+  <rect x="21" y="17" width="6" height="1" fill="#cc6060" opacity="0.5"/>
+  <!-- Neck -->
   <rect x="21" y="21" width="6" height="3" fill="#ffd2b0"/>
+  <!-- Neon jacket body -->
   <rect x="11" y="22" width="26" height="20" rx="3" fill="#6d2cff"/>
+  <!-- Neon arms (different colours) -->
   <rect x="4" y="22" width="8" height="5" rx="1" fill="#2de1ff"/>
   <rect x="4" y="27" width="8" height="14" rx="2" fill="#1ab8d8"/>
   <rect x="36" y="22" width="8" height="5" rx="1" fill="#ff3c88"/>
   <rect x="36" y="27" width="8" height="14" rx="2" fill="#d82b6a"/>
+  <!-- Jacket zipper -->
   <rect x="23" y="22" width="2" height="20" fill="#4a1aaa"/>
+  <!-- Pants (dark) -->
   <rect x="13" y="42" width="9" height="17" rx="2" fill="#232533"/>
   <rect x="26" y="42" width="9" height="17" rx="2" fill="#232533"/>
+  <!-- Neon stripe on pants -->
   <rect x="21" y="44" width="2" height="13" fill="#6d2cff" opacity="0.5"/>
-  <rect x="25" y="44" width="2" height="13" fill="#6d2cff" opacity="0.5"/>
+  <rect x="24" y="44" width="2" height="13" fill="#6d2cff" opacity="0.5"/>
+  <!-- Platform shoes -->
   <rect x="12" y="57" width="11" height="5" rx="2" fill="#111"/>
   <rect x="25" y="57" width="11" height="5" rx="2" fill="#111"/>
   <rect x="12" y="59" width="11" height="3" fill="#2de1ff" opacity="0.3"/>

@@ -1,32 +1,45 @@
-﻿<svg width="48" height="64" viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+<svg width="48" height="64" viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
   <ellipse cx="24" cy="61" rx="10" ry="3" fill="#000" opacity="0.3"/>
+  <!-- Security helmet -->
   <rect x="14" y="1" width="20" height="12" rx="4" fill="#3a4a5a"/>
   <rect x="12" y="8" width="24" height="4" rx="1" fill="#2a3a4a"/>
   <rect x="18" y="3" width="12" height="3" fill="#4a5a6a"/>
+  <!-- Head -->
   <circle cx="24" cy="14" r="8" fill="#f2c4a0"/>
+  <!-- Stern eyes -->
   <rect x="18" y="11" width="5" height="3" rx="1" fill="#1a1a1a"/>
   <rect x="25" y="11" width="5" height="3" rx="1" fill="#1a1a1a"/>
   <rect x="19" y="11" width="1" height="1" fill="#fff"/>
   <rect x="26" y="11" width="1" height="1" fill="#fff"/>
+  <!-- Eyebrows (stern) -->
   <rect x="18" y="10" width="5" height="1" fill="#3a2a1a"/>
   <rect x="25" y="10" width="5" height="1" fill="#3a2a1a"/>
+  <!-- Nose + flat mouth -->
   <rect x="23" y="15" width="2" height="2" fill="#c89060"/>
   <rect x="21" y="18" width="6" height="1" fill="#8a5a3a"/>
+  <!-- Neck -->
   <rect x="21" y="22" width="6" height="3" fill="#f2c4a0"/>
+  <!-- Security vest/body armor -->
   <rect x="10" y="22" width="28" height="20" rx="3" fill="#4e6e87"/>
   <rect x="10" y="22" width="28" height="5" fill="#3a5566"/>
+  <!-- Vest panels -->
   <rect x="12" y="27" width="10" height="12" rx="1" fill="#3a5870"/>
   <rect x="26" y="27" width="10" height="12" rx="1" fill="#3a5870"/>
+  <!-- Badge -->
   <rect x="14" y="29" width="6" height="4" rx="1" fill="#f5c850"/>
   <rect x="15" y="30" width="4" height="2" fill="#ffe070"/>
+  <!-- Arms (armored) -->
   <rect x="3" y="22" width="8" height="5" rx="1" fill="#3a5566"/>
   <rect x="3" y="27" width="8" height="14" rx="2" fill="#a2b8c9"/>
   <rect x="37" y="22" width="8" height="5" rx="1" fill="#3a5566"/>
   <rect x="37" y="27" width="8" height="14" rx="2" fill="#a2b8c9"/>
+  <!-- Baton (right hand) -->
   <rect x="42" y="36" width="3" height="16" rx="1" fill="#2a2a2a"/>
   <rect x="40" y="34" width="7" height="4" rx="1" fill="#3a3a3a"/>
+  <!-- Dark pants -->
   <rect x="13" y="42" width="9" height="17" rx="2" fill="#2a2c35"/>
   <rect x="26" y="42" width="9" height="17" rx="2" fill="#2a2c35"/>
+  <!-- Boots -->
   <rect x="12" y="57" width="11" height="5" rx="1" fill="#1a1c22"/>
   <rect x="25" y="57" width="11" height="5" rx="1" fill="#1a1c22"/>
   <rect x="13" y="57" width="6" height="2" fill="#2a2e36"/>

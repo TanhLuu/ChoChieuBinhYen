@@ -289,6 +289,58 @@ const _PROP_TEXTURES := {
 	"cho_dem_mafia":    "res://assets/art/world/props/building_market.svg",
 	"thanh_dia_yakuza": "res://assets/art/world/props/building_shrine.svg"
 }
+
+# Ảnh riêng cho từng ô vùng (4 vùng / map) – dùng tài nguyên có sẵn trong project
+const _ZONE_PROP_TEXTURES := {
+	"hem_neon": [
+		"res://assets/art/world/props/building_neon_club.svg",
+		"res://assets/art/world/props/building_slum.svg",
+		"res://assets/art/world/props/building_neon_club.svg",
+		"res://assets/art/world/props/building_slum.svg"
+	],
+	"kho_hang": [
+		"res://assets/art/world/props/building_warehouse.svg",
+		"res://assets/art/world/props/building_warehouse.svg",
+		"res://assets/art/world/props/building_warehouse.svg",
+		"res://assets/art/world/props/building_warehouse.svg"
+	],
+	"dojo_ngam": [
+		"res://assets/art/world/props/building_dojo.svg",
+		"res://assets/art/world/props/building_dojo.svg",
+		"res://assets/art/world/props/building_dojo.svg",
+		"res://assets/art/world/props/building_dojo.svg"
+	],
+	"song_bai": [
+		"res://assets/art/world/props/building_casino.svg",
+		"res://assets/art/world/props/building_casino.svg",
+		"res://assets/art/world/props/building_casino.svg",
+		"res://assets/art/world/props/building_casino.svg"
+	],
+	"ben_cang_den": [
+		"res://assets/art/world/props/building_dock_house.svg",
+		"res://assets/art/world/props/building_dock_house.svg",
+		"res://assets/art/world/props/building_dock_house.svg",
+		"res://assets/art/world/props/building_dock_house.svg"
+	],
+	"pho_bao_ke": [
+		"res://assets/art/world/props/building_slum.svg",
+		"res://assets/art/world/props/building_market.svg",
+		"res://assets/art/world/props/building_slum.svg",
+		"res://assets/art/world/props/building_market.svg"
+	],
+	"cho_dem_mafia": [
+		"res://assets/art/world/props/building_market.svg",
+		"res://assets/art/world/props/building_market.svg",
+		"res://assets/art/world/props/building_market.svg",
+		"res://assets/art/world/props/building_market.svg"
+	],
+	"thanh_dia_yakuza": [
+		"res://assets/art/world/props/building_shrine.svg",
+		"res://assets/art/world/props/building_shrine.svg",
+		"res://assets/art/world/props/building_shrine.svg",
+		"res://assets/art/world/props/building_shrine.svg"
+	]
+}
 var _map_order: Array[String] = [
 	"hem_neon",
 	"kho_hang",
@@ -1300,11 +1352,16 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(58, 72), "Ban do: %s" % map_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(0.96, 0.82, 1.0))
 
 	var zone_rects: Array[Rect2] = get_active_zone_rects()
+	var zone_textures_raw: Array = _ZONE_PROP_TEXTURES.get(_active_map_id, []) as Array
 	for zone_index in zone_rects.size():
 		var zone_title: String = "Zone %d" % (zone_index + 1)
 		if zone_index < zone_titles.size():
 			zone_title = String(zone_titles[zone_index])
-		_draw_zone(zone_rects[zone_index], zone_title)
+		var zone_tex: Texture2D = null
+		if zone_index < zone_textures_raw.size():
+			var tex_path: String = zone_textures_raw[zone_index] as String
+			zone_tex = _get_prop_tex(tex_path)
+		_draw_zone(zone_rects[zone_index], zone_title, zone_tex)
 
 	draw_rect(Rect2(return_gate_point - Vector2(40, 75), Vector2(80, 150)), Color(0.25, 0.7, 1.0), false, 4.0)
 	draw_string(ThemeDB.fallback_font, return_gate_point + Vector2(-90, 95), "Rut lui ve Hub [R]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.85, 0.95, 1.0))
@@ -1353,10 +1410,13 @@ func _draw_prop_sprites() -> void:
 			draw_texture_rect(tex, slot_rect as Rect2, false, Color(1, 1, 1, 0.88))
 
 
-func _draw_zone(rect: Rect2, title: String) -> void:
+func _draw_zone(rect: Rect2, title: String, zone_tex: Texture2D = null) -> void:
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
 	var fill_color: Color = palette.get("fill", Color(0.22, 0.12, 0.28))
 	var border_color: Color = palette.get("border", Color(0.7, 0.3, 0.9))
 	draw_rect(rect, fill_color, true)
+	if zone_tex != null:
+		var tex_rect := Rect2(rect.position.x + 10, rect.position.y + 36, rect.size.x - 20, rect.size.y - 46)
+		draw_texture_rect(zone_tex, tex_rect, false, Color(1.0, 1.0, 1.0, 0.45))
 	draw_rect(rect, border_color, false, 2.0)
 	draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.8, 1.0))

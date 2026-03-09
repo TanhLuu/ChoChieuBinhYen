@@ -37,6 +37,9 @@ func _ready() -> void:
 		info_close_button.pressed.connect(_on_info_close_pressed)
 	if info_panel != null:
 		info_panel.visible = false
+	if start_button != null:
+		var has_save: bool = FileAccess.file_exists(SAVE_FILE_PATH)
+		start_button.visible = has_save
 	_setup_menu_bgm()
 
 

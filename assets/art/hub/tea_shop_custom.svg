@@ -19,7 +19,7 @@
   
   <!-- Sign -->
   <rect x="80" y="65" width="100" height="25" fill="#f44336" stroke="#b71c1c" stroke-width="2" rx="3"/>
-  <text x="130" y="82" font-family="sans-serif" font-weight="bold" font-size="14" fill="#ffffff" text-anchor="middle">TRÀ ĐÁ - KẸO NHÂN</text>
+  <text x="130" y="82" font-family="sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-anchor="middle">TRÀ ĐÁ - KẸO LẠC</text>
 
   <!-- Some Posters -->
   <rect x="60" y="90" width="15" height="20" fill="#ffeb3b"/>
@@ -75,4 +75,5 @@
   <line x1="200" y1="20" x2="230" y2="60" stroke="#5c6bc0" stroke-width="2"/>
   <!-- Awning Scallops / Tarp Edge -->
   <path d="M 30,60 L 230,60 L 230,65 L 30,65 Z" fill="#283593"/>
-</svg>
+</svg>
+

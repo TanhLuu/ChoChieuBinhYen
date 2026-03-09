@@ -17,6 +17,11 @@ signal player_died
 
 const SPEAR_THROW_STAMINA_COST: float = 5.0
 
+const _TEX_IDLE:  Texture2D = preload("res://assets/art/player_anh.svg")
+const _TEX_WALK1: Texture2D = preload("res://assets/art/player_anh_walk1.svg")
+const _TEX_WALK2: Texture2D = preload("res://assets/art/player_anh_walk2.svg")
+const _WALK_INTERVAL: float = 0.13  # seconds per walk frame (~7-8 FPS)
+
 var hp: float = 100.0
 var stamina: float = 100.0
 var facing: Vector2 = Vector2.RIGHT
@@ -29,6 +34,8 @@ var _crit_bonus: float = 0.0
 var _incoming_damage_reduction: float = 0.0
 var _hit_feedback_tween: Tween
 var _slash_seed: int = 0
+var _walk_frame: int = 0
+var _walk_timer: float = 0.0
 
 const PASSIVE_STAMINA_REGEN_PER_SEC: float = 100.0 / 300.0
 
@@ -50,13 +57,21 @@ func _physics_process(delta: float) -> void:
 	_update_visual()
 
 
-func _handle_move_input(_delta: float) -> void:
+func _handle_move_input(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = input_dir * move_speed
 	# Hướng nhìn luôn theo chuột, không theo phím di chuyển
 	var to_mouse := (get_global_mouse_position() - global_position)
 	if to_mouse.length_squared() > 1.0:
 		facing = to_mouse.normalized()
+	if velocity.length_squared() > 1.0:
+		_walk_timer -= delta
+		if _walk_timer <= 0.0:
+			_walk_frame = 1 - _walk_frame
+			_walk_timer = _WALK_INTERVAL
+	else:
+		_walk_frame = 0
+		_walk_timer = 0.0
 	move_and_slide()
 
 
@@ -134,6 +149,14 @@ func try_dodge() -> void:
 	if dodge_dir == Vector2.ZERO:
 		dodge_dir = Vector2.RIGHT
 
+	# Tạm tắt collision của quái/boss/NPC để nhân vật xuyên qua khi dodge
+	var phase_nodes: Array[Node] = []
+	for grp in ["enemy", "npc"]:
+		for node in get_tree().get_nodes_in_group(grp):
+			if node is CollisionObject2D:
+				(node as CollisionObject2D).set_collision_layer_value(1, false)
+				phase_nodes.append(node)
+
 	var remaining: float = 95.0
 	while remaining > 0.0:
 		var step: float = minf(14.0, remaining)
@@ -142,6 +165,11 @@ func try_dodge() -> void:
 			break
 		global_position += motion
 		remaining -= step
+
+	# Khôi phục collision
+	for node in phase_nodes:
+		if is_instance_valid(node):
+			(node as CollisionObject2D).set_collision_layer_value(1, true)
 
 	stamina_changed.emit(stamina, stamina_max)
 
@@ -200,6 +228,10 @@ func _regen_stamina(delta: float) -> void:
 func _update_visual() -> void:
 	sprite.rotation = facing.angle() * 0.05
 	sprite.flip_h = facing.x < 0.0
+	if velocity.length_squared() > 1.0:
+		sprite.texture = _TEX_WALK1 if _walk_frame == 0 else _TEX_WALK2
+	else:
+		sprite.texture = _TEX_IDLE
 
 
 func set_upgrade_modifiers(damage_bonus: float, crit_bonus: float, damage_reduction: float) -> void:

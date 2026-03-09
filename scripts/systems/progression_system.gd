@@ -42,6 +42,8 @@ var veggie_stock := {
 	"rau_xanh": 1
 }
 
+var maps_cleared: Array[String] = []
+
 
 func get_save_data() -> Dictionary:
 	return {
@@ -57,7 +59,8 @@ func get_save_data() -> Dictionary:
 		"weapon_mastery_points": weapon_mastery_points,
 		"tobacco_stock": tobacco_stock.duplicate(true),
 		"meat_stock": meat_stock.duplicate(true),
-		"veggie_stock": veggie_stock.duplicate(true)
+		"veggie_stock": veggie_stock.duplicate(true),
+		"maps_cleared": maps_cleared.duplicate()
 	}
 
 
@@ -87,6 +90,11 @@ func apply_save_data(data: Dictionary) -> void:
 	var loaded_veggie: Dictionary = data.get("veggie_stock", {}) as Dictionary
 	for key in veggie_stock.keys():
 		veggie_stock[key] = maxi(0, int(loaded_veggie.get(key, veggie_stock[key])))
+
+	maps_cleared.clear()
+	for m in (data.get("maps_cleared", []) as Array):
+		if m is String and !(m as String).is_empty():
+			maps_cleared.append(m as String)
 
 	if character_level >= MAX_CHARACTER_LEVEL:
 		character_exp = 0

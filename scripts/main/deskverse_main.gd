@@ -76,6 +76,10 @@ var _dialogue_linger_timer: float = 0.0
 var _bag_open: bool = false
 var _top_notice_timer: float = 0.0
 var _last_player_hp: float = 0.0
+var _enemies_alive: int = 0
+var _victory_overlay: Panel = null
+var _hub_death_overlay: Panel = null
+var _darkworld_defeat_overlay: Panel = null
 var _is_processing_meat_heal: bool = false
 var _butcher_menu_open: bool = false
 var _butcher_close_grace_timer: float = 0.0
@@ -341,8 +345,15 @@ func _refresh_dark_map_selector() -> void:
 		var tier: int = int(entry.get("tier", 1))
 		var npc_count: int = int(entry.get("npc_count", 0))
 		var boss_count: int = int(entry.get("boss_count", 0))
-		dark_map_list.add_item("Lv.%d · %s  (%d NPC / %d Boss)" % [tier, title, npc_count, boss_count])
 		_dark_map_ids.append(map_id)
+		var idx: int = _dark_map_ids.size() - 1
+		var unlocked: bool = _is_map_unlocked(map_id, idx)
+		var cleared: bool = progression != null and progression.maps_cleared.has(map_id)
+		var lock_prefix: String = "" if unlocked else "🔒 "
+		var clear_mark: String = " ✅" if cleared else ""
+		dark_map_list.add_item("%sLv.%d · %s  (%d NPC / %d Boss)%s" % [lock_prefix, tier, title, npc_count, boss_count, clear_mark])
+		if !unlocked:
+			dark_map_list.set_item_custom_fg_color(idx, Color(0.55, 0.55, 0.55, 0.75))
 
 	if _dark_map_ids.size() > 0:
 		var active_id: String = dark_world.get_active_map_id()
@@ -362,12 +373,24 @@ func _update_dark_map_info(index: int) -> void:
 		dark_map_info_label.text = ""
 		return
 	var map_id: String = _dark_map_ids[index]
+	var unlocked: bool = _is_map_unlocked(map_id, index)
+	var cleared: bool = progression != null and progression.maps_cleared.has(map_id)
 	var entries: Array[Dictionary] = dark_world.get_map_entries()
 	for entry in entries:
 		if String(entry.get("id", "")) == map_id:
 			var title: String = String(entry.get("title", ""))
 			var theme: String = String(entry.get("theme", ""))
-			dark_map_info_label.text = "%s\n%s" % [title, theme]
+			var status_text: String = ""
+			if !unlocked and index > 0:
+				var prev_title: String = ""
+				for e in entries:
+					if String(e.get("id", "")) == _dark_map_ids[index - 1]:
+						prev_title = String(e.get("title", "Lv trước"))
+						break
+				status_text = "\n🔒 Hoàn thành [%s] để mở khoá." % prev_title
+			elif cleared:
+				status_text = "\n✅ Đã hoàn thành"
+			dark_map_info_label.text = "%s\n%s%s" % [title, theme, status_text]
 			return
 	dark_map_info_label.text = ""
 
@@ -746,7 +769,7 @@ func _process(delta: float) -> void:
 		hub_world.set_gate_prompt_visible(is_near_gate)
 		hint_label.text = "🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
 		if hit_by_bike:
-			hint_label.text = "💥 -1❤️"
+			hint_label.text = "💥 -10❤️"
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
 			if is_near_gate:
 				_open_dark_map_selector()
@@ -757,7 +780,8 @@ func _process(delta: float) -> void:
 	else:
 		hub_world.set_gate_prompt_visible(false)
 		hint_label.text = "🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
-		if Input.is_action_just_pressed("return_portal") and _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0):
+		var _victory_showing: bool = _victory_overlay != null and _victory_overlay.visible
+		if Input.is_action_just_pressed("return_portal") and (_victory_showing or _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0)):
 			_withdraw_to_hub(false, 0)
 
 
@@ -957,6 +981,7 @@ func _enter_dark_world() -> void:
 func _spawn_darkworld_enemies() -> void:
 	_clear_enemies()
 	var spawn_profiles: Array[Dictionary] = dark_world.get_spawn_profiles()
+	_enemies_alive = spawn_profiles.size()
 	for profile in spawn_profiles:
 		var is_boss: bool = bool(profile.get("is_boss", false))
 		var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
@@ -981,11 +1006,16 @@ func _spawn_darkworld_enemies() -> void:
 			elif is_boss:
 				_show_top_notice("👑 Hạ boss %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.7)
 			_update_hud()
+			_enemies_alive -= 1
+			if _enemies_alive <= 0:
+				_show_victory_banner()
 		)
 		entities.add_child(enemy)
 
 
 func _clear_enemies() -> void:
+	_enemies_alive = 0
+	_hide_victory_banner()
 	for child in entities.get_children():
 		if child is GangEnemy:
 			child.queue_free()
@@ -1045,9 +1075,16 @@ func _on_player_smoke_used(position: Vector2) -> void:
 
 
 func _on_player_died() -> void:
+	if run_manager.current_world == "hub":
+		_is_restoring_save = true  # chặn mọi auto-save kích hoạt sau đây
+		if FileAccess.file_exists(SAVE_FILE_PATH):
+			DirAccess.remove_absolute(SAVE_FILE_PATH)
+		_show_hub_death_and_restart()
+		return
 	var lost := 0
 	if run_manager.current_world == "darkworld":
 		lost = run_manager.on_player_death()
+		_show_darkworld_defeat_notice(lost)
 	_withdraw_to_hub(true, lost)
 
 
@@ -1765,6 +1802,15 @@ func _start_selected_dark_map() -> void:
 	var selected_index: int = 0 if selected_items.is_empty() else int(selected_items[0])
 	selected_index = clampi(selected_index, 0, _dark_map_ids.size() - 1)
 	var map_id: String = _dark_map_ids[selected_index]
+	if !_is_map_unlocked(map_id, selected_index):
+		var prev_name: String = ""
+		if selected_index > 0:
+			for entry in dark_world.get_map_entries():
+				if String(entry.get("id", "")) == _dark_map_ids[selected_index - 1]:
+					prev_name = String(entry.get("title", "Lv trước"))
+					break
+		_show_top_notice("🔒 Cần hoàn thành [%s] trước để mở khoá bản đồ này!" % prev_name, 2.5)
+		return
 	if !dark_world.set_active_map(map_id):
 		_show_top_notice("Không thể mở bản đồ này.")
 		return
@@ -2464,6 +2510,284 @@ func _update_top_notice(delta: float) -> void:
 
 func _is_near(a: Vector2, b: Vector2, radius: float) -> bool:
 	return a.distance_to(b) <= radius
+
+
+func _show_victory_banner() -> void:
+	var map_id: String = ""
+	var map_name: String = "Dị Giới"
+	if dark_world != null:
+		map_id = dark_world.get_active_map_id()
+		map_name = dark_world.get_active_map_name()
+	var newly_unlocked: String = ""
+	if !map_id.is_empty() and progression != null and !progression.maps_cleared.has(map_id):
+		progression.maps_cleared.append(map_id)
+		var entries: Array[Dictionary] = dark_world.get_map_entries() if dark_world != null else []
+		for i in entries.size():
+			if String(entries[i].get("id", "")) == map_id and i + 1 < entries.size():
+				var next_tier: int = int(entries[i + 1].get("tier", i + 2))
+				var next_title: String = String(entries[i + 1].get("title", ""))
+				newly_unlocked = "Lv.%d · %s" % [next_tier, next_title]
+				break
+		_save_game(false)
+	_build_victory_overlay_if_needed()
+	if _victory_overlay == null:
+		return
+	var title_label := _victory_overlay.get_node_or_null("TitleLabel") as Label
+	var sub_label := _victory_overlay.get_node_or_null("SubLabel") as Label
+	if title_label != null:
+		title_label.text = "🏆 CHIẾN THẮNG!"
+	if sub_label != null:
+		var sub_text: String = "Đã dọn sạch: %s\nNhấn [R] để quay về Chợ Chiều" % map_name
+		if !newly_unlocked.is_empty():
+			sub_text += "\n🔓 Mở khoá: %s" % newly_unlocked
+		sub_label.text = sub_text
+	_victory_overlay.visible = true
+	var vp := get_viewport_rect().size
+	_victory_overlay.position = Vector2((vp.x - _victory_overlay.size.x) * 0.5, (vp.y - _victory_overlay.size.y) * 0.5)
+	var notice_text: String = "🏆 Dọn sạch %s! Nhấn [R] để rút về Chợ Chiều." % map_name
+	if !newly_unlocked.is_empty():
+		notice_text += "  🔓 Mở khoá: %s" % newly_unlocked
+	_show_top_notice(notice_text, 6.0)
+
+
+func _hide_victory_banner() -> void:
+	if _victory_overlay != null:
+		_victory_overlay.visible = false
+
+
+func _is_map_unlocked(map_id: String, index: int) -> bool:
+	if index <= 0:
+		return true
+	if progression == null or index >= _dark_map_ids.size():
+		return index == 0
+	var prev_id: String = _dark_map_ids[index - 1]
+	return prev_id != "" and progression.maps_cleared.has(prev_id)
+
+
+func _show_darkworld_defeat_notice(lost_money: int) -> void:
+	if hud_card == null:
+		return
+	var canvas_layer: Node = hud_card.get_parent()
+	if canvas_layer == null:
+		return
+
+	if _darkworld_defeat_overlay != null:
+		_darkworld_defeat_overlay.queue_free()
+		_darkworld_defeat_overlay = null
+
+	var panel := Panel.new()
+	panel.name = "DarkworldDefeatOverlay"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.size = Vector2(520, 200)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.03, 0.03, 0.93)
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
+	style.border_color = Color(0.9, 0.25, 0.25, 0.85)
+	style.corner_radius_top_left = 16
+	style.corner_radius_top_right = 16
+	style.corner_radius_bottom_right = 16
+	style.corner_radius_bottom_left = 16
+	style.shadow_color = Color(0.7, 0.1, 0.1, 0.45)
+	style.shadow_size = 24
+	panel.add_theme_stylebox_override("panel", style)
+
+	var title := Label.new()
+	title.text = "☠️ YẾU QUÁ LUYỆN THÊM ĐII!!!"
+	title.add_theme_font_size_override("font_size", 36)
+	title.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3, 1.0))
+	title.add_theme_color_override("font_shadow_color", Color(0.4, 0.0, 0.0, 0.85))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 26)
+	title.size = Vector2(520, 48)
+	panel.add_child(title)
+
+	var sep := ColorRect.new()
+	sep.color = Color(0.9, 0.25, 0.25, 0.28)
+	sep.position = Vector2(36, 84)
+	sep.size = Vector2(448, 2)
+	panel.add_child(sep)
+
+	var sub := Label.new()
+	var loss_text: String = "Mất %dk tiền" % lost_money if lost_money > 0 else "Không mất tiền"
+	sub.text = "%s — Đã rút lui về Chợ Chiều." % loss_text
+	sub.add_theme_font_size_override("font_size", 19)
+	sub.add_theme_color_override("font_color", Color(0.95, 0.75, 0.75, 1.0))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.position = Vector2(16, 100)
+	sub.size = Vector2(488, 72)
+	panel.add_child(sub)
+
+	var vp: Vector2 = get_viewport_rect().size
+	canvas_layer.add_child(panel)
+	panel.position = Vector2((vp.x - panel.size.x) * 0.5, (vp.y - panel.size.y) * 0.5)
+	_darkworld_defeat_overlay = panel
+
+	var t := create_tween()
+	t.tween_interval(2.5)
+	t.tween_callback(func() -> void:
+		if _darkworld_defeat_overlay != null:
+			_darkworld_defeat_overlay.queue_free()
+			_darkworld_defeat_overlay = null
+	)
+
+
+func _show_hub_death_and_restart() -> void:
+	get_tree().paused = true
+	if hud_card == null:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
+		return
+	var canvas_layer: Node = hud_card.get_parent()
+	if canvas_layer == null:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
+		return
+
+	if _hub_death_overlay != null:
+		_hub_death_overlay.queue_free()
+		_hub_death_overlay = null
+
+	var panel := Panel.new()
+	panel.name = "HubDeathOverlay"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	var vp: Vector2 = get_viewport_rect().size
+	panel.size = Vector2(600, 260)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.02, 0.02, 0.96)
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
+	style.border_color = Color(0.95, 0.2, 0.2, 0.9)
+	style.corner_radius_top_left = 18
+	style.corner_radius_top_right = 18
+	style.corner_radius_bottom_right = 18
+	style.corner_radius_bottom_left = 18
+	style.shadow_color = Color(0.8, 0.1, 0.1, 0.5)
+	style.shadow_size = 32
+	panel.add_theme_stylebox_override("panel", style)
+
+	var title := Label.new()
+	title.text = "☠️ BẠN ĐÃ CHẾT"
+	title.add_theme_font_size_override("font_size", 42)
+	title.add_theme_color_override("font_color", Color(1.0, 0.22, 0.22, 1.0))
+	title.add_theme_color_override("font_shadow_color", Color(0.5, 0.0, 0.0, 0.9))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 30)
+	title.size = Vector2(600, 56)
+	panel.add_child(title)
+
+	var sep := ColorRect.new()
+	sep.color = Color(0.95, 0.2, 0.2, 0.3)
+	sep.position = Vector2(40, 98)
+	sep.size = Vector2(520, 2)
+	panel.add_child(sep)
+
+	var sub := Label.new()
+	sub.name = "SubLabel"
+	sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 3 giây..."
+	sub.add_theme_font_size_override("font_size", 20)
+	sub.add_theme_color_override("font_color", Color(0.95, 0.78, 0.78, 1.0))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.position = Vector2(20, 114)
+	sub.size = Vector2(560, 60)
+	panel.add_child(sub)
+
+	canvas_layer.add_child(panel)
+	panel.position = Vector2((vp.x - panel.size.x) * 0.5, (vp.y - panel.size.y) * 0.5)
+	_hub_death_overlay = panel
+
+	var t := create_tween()
+	t.tween_interval(1.0)
+	t.tween_callback(func() -> void:
+		sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 2 giây..."
+	)
+	t.tween_interval(1.0)
+	t.tween_callback(func() -> void:
+		sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 1 giây..."
+	)
+	t.tween_interval(1.0)
+	t.tween_callback(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
+	)
+
+
+func _build_victory_overlay_if_needed() -> void:
+	if _victory_overlay != null:
+		return
+	if hud_card == null:
+		return
+	var canvas_layer: Node = hud_card.get_parent()
+	if canvas_layer == null:
+		return
+
+	var panel := Panel.new()
+	panel.name = "VictoryOverlay"
+	panel.visible = false
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.size = Vector2(520, 240)
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.07, 0.03, 0.94)
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
+	style.border_color = Color(0.95, 0.82, 0.2, 0.9)
+	style.corner_radius_top_left = 18
+	style.corner_radius_top_right = 18
+	style.corner_radius_bottom_right = 18
+	style.corner_radius_bottom_left = 18
+	style.shadow_color = Color(0.7, 0.6, 0.1, 0.55)
+	style.shadow_size = 28
+	panel.add_theme_stylebox_override("panel", style)
+
+	var title := Label.new()
+	title.name = "TitleLabel"
+	title.text = "🏆 CHIẾN THẮNG!"
+	title.add_theme_font_size_override("font_size", 38)
+	title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.18, 1.0))
+	title.add_theme_color_override("font_shadow_color", Color(0.6, 0.45, 0.0, 0.85))
+	title.add_theme_constant_override("shadow_offset_x", 0)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.position = Vector2(0, 28)
+	title.size = Vector2(520, 52)
+	panel.add_child(title)
+
+	var separator := ColorRect.new()
+	separator.color = Color(0.95, 0.82, 0.2, 0.35)
+	separator.position = Vector2(40, 90)
+	separator.size = Vector2(440, 2)
+	panel.add_child(separator)
+
+	var sub := Label.new()
+	sub.name = "SubLabel"
+	sub.text = "Đã dọn sạch map!\nNhấn [R] để quay về Chợ Chiều"
+	sub.add_theme_font_size_override("font_size", 18)
+	sub.add_theme_color_override("font_color", Color(0.95, 0.98, 0.88, 1.0))
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.position = Vector2(0, 104)
+	sub.size = Vector2(520, 96)
+	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(sub)
+
+	canvas_layer.add_child(panel)
+	_victory_overlay = panel
 
 
 func _show_dialogue(speaker: String, text: String) -> void:

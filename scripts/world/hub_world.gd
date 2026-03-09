@@ -754,7 +754,7 @@ func apply_vehicle_damage_to_player(player: DeskversePlayer) -> bool:
 		var bike_hitbox := Rect2(sprite.global_position - tex_size * 0.5, tex_size)
 		var player_hitbox := Rect2(player.global_position - Vector2(16, 16), Vector2(32, 32))
 		if bike_hitbox.intersects(player_hitbox):
-			player.take_damage(1.0)
+			player.take_damage(10.0)
 			_vehicle_damage_cooldown = 0.45
 			return true
 

@@ -2,9 +2,9 @@
 
 > Game hành động top-down 2D  xây dựng bằng **Godot 4.6** và **GDScript**
 
-Deskverse là tựa game hành động nhịp nhanh theo phong cách roguelite nhẹ, đặt người chơi vào vai một tay giang hồ vô danh ở Chợ Chiều  một khu chợ tự phát không tên trên bản đồ, nơi luật pháp không vào được và khe nứt sang **Dị giới** mọc lên như nấm sau mưa.
+Deskverse là tựa game hành động nhịp nhanh mang màu sắc roguelite nhẹ, lấy bối cảnh **Chợ Chiều**  một khu chợ nhỏ từng yên ổn, nơi người dân chỉ mong bán hết gánh hàng trước khi trời tối. Nhưng sự bình yên đó bị xé nát khi các băng đảng kéo tới quấy rối, đập phá, cướp bóc và biến khu chợ thành chiến trường của tiền bẩn, bạo lực và nỗi sợ.
 
-Người chơi chuẩn bị ở Hub (Chợ chiều), rồi bước vào các vùng Dị giới để chiến đấu, farm tài nguyên, nâng đồ và chinh phục từng boss khu vực. Đồng hành xuyên suốt là **Cậu Vàng**  một con chó lông vàng hấp thụ năng lượng Dị giới, có bộ skill hỗ trợ chiến đấu riêng.
+Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo **điếu cày**, **phóng lợn** và sát cánh cùng **Cậu Vàng**. Sau khi chứng kiến khu chợ bị chà đạp, Anh không chọn bỏ chạy. Anh đứng lên đánh trả, bảo vệ những con người đã sống nhờ khu chợ này, truy đuổi các thế lực đứng sau mọi cuộc tàn phá và từng bước đòi lại công bằng từ cả bọn côn đồ ngoài đời lẫn những thực thể tràn ra từ **Dị giới**.
 
  **Xem cốt truyện đầy đủ:** [STORY.md](STORY.md)
 

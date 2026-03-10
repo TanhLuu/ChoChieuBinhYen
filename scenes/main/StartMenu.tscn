@@ -329,7 +329,7 @@ theme_override_colors/font_shadow_color = Color(0.6, 0.3, 0.0, 0.5)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 18
-text = "Phiên Chợ Cuối Ngày"
+text = "Bảo Vệ Khu Chợ, Đòi Lại Công Bằng"
 horizontal_alignment = 1
 
 [node name="TagLine" type="Label" parent="Panel/VBox" unique_id=1923360215]
@@ -337,7 +337,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 0.6, 0.15, 0.7)
 theme_override_font_sizes/font_size = 13
-text = ""
+text = "Anh, điếu cày, phóng lợn và Cậu Vàng trước cơn bão Dị giới"
 horizontal_alignment = 1
 
 [node name="Divider" type="Panel" parent="Panel/VBox" unique_id=72707276]

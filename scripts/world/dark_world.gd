@@ -678,35 +678,121 @@ func _add_wall(rect: Rect2) -> void:
 
 ## Vẽ tường hẻm với ô cửa sổ và vết graffiti
 func _draw_alley_wall(rect: Rect2, wall_color: Color, accent: Color) -> void:
+	# Đổ bóng của tòa nhà ra nền
+	draw_rect(Rect2(rect.position + Vector2(10, 10), rect.size), Color(0, 0, 0, 0.55), true)
+	# Thân tường gradient
 	draw_rect(rect, wall_color, true)
-	# đường chân tường
-	draw_rect(Rect2(rect.position.x, rect.end.y - 8, rect.size.x, 8), wall_color.darkened(0.25), true)
-	# cửa sổ
-	var cols: int = maxi(2, int(rect.size.x / 80))
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, rect.size.y * 0.4), wall_color.darkened(0.15), true)
+	
+	# Viền dưới và trên
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 14), wall_color.darkened(0.3), true)
+	draw_rect(Rect2(rect.position.x, rect.end.y - 12, rect.size.x, 12), wall_color.darkened(0.4), true)
+	
+	# Kẻ các rãnh gạch/tôn xước
+	var lines_cnt: int = int(rect.size.x / 50.0)
+	for i in range(1, lines_cnt):
+		var lx: float = rect.position.x + i * 50.0
+		draw_line(Vector2(lx, rect.position.y), Vector2(lx, rect.end.y), wall_color.darkened(0.2), 2.0)
+
+	# Đường ống nước gỉ sét
+	var pipe_x: float = rect.position.x + rect.size.x * 0.15
+	draw_rect(Rect2(pipe_x, rect.position.y, 8, rect.size.y), Color(0.25, 0.28, 0.3), true)
+	# Các đai nẹp đường ống gắn vào tường
+	var pipe_segs: int = int(rect.size.y / 60)
+	for i in range(1, pipe_segs):
+		draw_rect(Rect2(pipe_x - 3, rect.position.y + i * 60, 14, 5), Color(0.12, 0.12, 0.12), true)
+		
+	# Cáp điện treo loằng ngoằng
+	draw_line(Vector2(rect.position.x, rect.position.y + rect.size.y * 0.10), Vector2(rect.end.x, rect.position.y + rect.size.y * 0.16), Color(0.08, 0.08, 0.08), 3.0)
+	draw_line(Vector2(rect.position.x, rect.position.y + rect.size.y * 0.13), Vector2(rect.end.x, rect.position.y + rect.size.y * 0.11), Color(0.08, 0.08, 0.08), 2.0)
+	
+	# Cục nóng điều hoà (AC units) giả lập cyberpunk
+	var ac_x: float = rect.position.x + rect.size.x * 0.70
+	var ac_y: float = rect.position.y + rect.size.y * 0.40
+	# Đổ bóng cục AC
+	draw_rect(Rect2(ac_x + 6, ac_y + 6, 44, 34), Color(0, 0, 0, 0.6), true)
+	draw_rect(Rect2(ac_x, ac_y, 44, 34), Color(0.7, 0.75, 0.8), true)
+	draw_rect(Rect2(ac_x, ac_y, 44, 34), Color(0.15, 0.15, 0.15), false, 2.0)
+	draw_circle(Vector2(ac_x + 15, ac_y + 17), 11.0, Color(0.2, 0.2, 0.2)) # quạt
+	draw_line(Vector2(ac_x + 30, ac_y + 8), Vector2(ac_x + 40, ac_y + 8), Color(0.2, 0.2, 0.2), 2.0)
+	draw_line(Vector2(ac_x + 30, ac_y + 15), Vector2(ac_x + 40, ac_y + 15), Color(0.2, 0.2, 0.2), 2.0)
+	draw_line(Vector2(ac_x + 30, ac_y + 22), Vector2(ac_x + 40, ac_y + 22), Color(0.2, 0.2, 0.2), 2.0)
+	draw_circle(Vector2(ac_x + 35, ac_y + 30), 2.0, Color(0.9, 0.2, 0.2)) # đèn báo nhỏ
+	
+	# Cửa sổ ngẫu nhiên (sáng lên)
+	var cols: int = maxi(2, int(rect.size.x / 90))
 	for c in cols:
-		var wx: float = rect.position.x + 20 + float(c) * ((rect.size.x - 40) / float(cols))
-		var wy: float = rect.position.y + rect.size.y * 0.28
-		draw_rect(Rect2(wx, wy, 18, 14), Color(0.95, 0.88, 0.52, 0.75), true)
-		draw_rect(Rect2(wx, wy, 18, 14), accent, false, 1.5)
-	# graffiti tag (mảng màu)
-	var gx: float = rect.position.x + rect.size.x * 0.6
-	var gy: float = rect.position.y + rect.size.y * 0.62
-	draw_rect(Rect2(gx, gy, 28, 8), accent.lightened(0.3), true)
-	draw_rect(Rect2(gx + 4, gy + 10, 20, 5), accent, true)
+		var wx: float = rect.position.x + 40.0 + float(c) * ((rect.size.x - 50.0) / float(cols))
+		var wy: float = rect.position.y + rect.size.y * 0.22
+		# Khung cửa
+		draw_rect(Rect2(wx - 4, wy - 4, 32, 40), wall_color.darkened(0.4), true)
+		# Halo sáng mờ phát ra
+		draw_rect(Rect2(wx - 10, wy - 10, 44, 52), Color(0.1, 0.9, 0.8, 0.08), true)
+		# Kính
+		draw_rect(Rect2(wx, wy, 10, 14), Color(0.85, 0.98, 0.92, 0.9), true)
+		draw_rect(Rect2(wx + 14, wy, 10, 14), Color(0.85, 0.98, 0.92, 0.9), true)
+		draw_rect(Rect2(wx, wy + 18, 10, 14), accent.lightened(0.4), true)
+		draw_rect(Rect2(wx + 14, wy + 18, 10, 14), Color(0.4, 0.95, 0.8, 0.9), true)
+		# Phản chiếu chéo trên kính
+		draw_line(Vector2(wx + 2, wy + 2), Vector2(wx + 8, wy + 8), Color(1,1,1,0.5), 2.0)
+		draw_line(Vector2(wx + 2, wy + 20), Vector2(wx + 8, wy + 26), Color(1,1,1,0.5), 2.0)
+		# Viền ngoài cửa 
+		draw_rect(Rect2(wx - 4, wy - 4, 32, 40), Color(0.1, 0.1, 0.1), false, 2.0)
+
+	# Graffiti rực rỡ (mô phỏng chữ xịt sơn neon phát sáng)
+	var gx: float = rect.position.x + rect.size.x * 0.45
+	var gy: float = rect.position.y + rect.size.y * 0.75
+	# Vòng sáng hào quang
+	draw_circle(Vector2(gx + 15, gy + 5), 28.0, Color(accent.r, accent.g, accent.b, 0.15))
+	# Nét graffiti
+	draw_line(Vector2(gx, gy), Vector2(gx + 25, gy - 12), accent, 4.5)
+	draw_line(Vector2(gx + 5, gy - 10), Vector2(gx + 20, gy + 15), accent.lightened(0.3), 3.5)
+	draw_line(Vector2(gx + 12, gy + 2), Vector2(gx + 40, gy + 6), accent.lightened(0.5), 2.5)
+	draw_line(Vector2(gx + 22, gy - 6), Vector2(gx + 32, gy - 16), accent, 3.5)
+	draw_circle(Vector2(gx + 45, gy - 2), 4.0, accent.lightened(0.2))
 
 ## Vẽ cổng neon vòm trên cao
 func _draw_neon_arch(center_x: float, y_top: float, width: float, text: String, col: Color) -> void:
 	var half := width * 0.5
-	# cột trái
-	draw_rect(Rect2(center_x - half, y_top, 10, 80), col.darkened(0.3), true)
-	# cột phải
-	draw_rect(Rect2(center_x + half - 10, y_top, 10, 80), col.darkened(0.3), true)
-	# xà ngang
-	draw_rect(Rect2(center_x - half, y_top, width, 12), col, true)
-	# ánh sáng neon
-	draw_rect(Rect2(center_x - half + 2, y_top + 2, width - 4, 8), col.lightened(0.45), true)
-	draw_string(ThemeDB.fallback_font, Vector2(center_x - half + 14, y_top + 28), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col.lightened(0.3))
+	# Bóng đổ vòm
+	draw_rect(Rect2(center_x - half + 8, y_top + 8, width, 16), Color(0, 0, 0, 0.5), true)
+	
+	# Cột trái (dày và chi tiết hơn)
+	draw_rect(Rect2(center_x - half - 10, y_top, 20, 100), Color(0.15, 0.15, 0.18), true)
+	draw_rect(Rect2(center_x - half - 8, y_top, 16, 100), col.darkened(0.5), true)
+	draw_rect(Rect2(center_x - half - 15, y_top + 80, 30, 20), Color(0.12, 0.12, 0.15), true)
+	
+	# Cột phải
+	draw_rect(Rect2(center_x + half - 10, y_top, 20, 100), Color(0.15, 0.15, 0.18), true)
+	draw_rect(Rect2(center_x + half - 8, y_top, 16, 100), col.darkened(0.5), true)
+	draw_rect(Rect2(center_x + half - 15, y_top + 80, 30, 20), Color(0.12, 0.12, 0.15), true)
+	
+	# Xà ngang khung sắt
+	draw_rect(Rect2(center_x - half, y_top - 6, width, 24), Color(0.1, 0.1, 0.1), true)
+	draw_rect(Rect2(center_x - half, y_top, width, 12), col.darkened(0.3), true)
+	
+	# Ống neon phát sáng rực rỡ
+	# Halo glow
+	draw_rect(Rect2(center_x - half - 10, y_top - 10, width + 20, 44), Color(col.r, col.g, col.b, 0.15), true)
+	draw_rect(Rect2(center_x - half - 4, y_top - 2, width + 8, 16), Color(col.r, col.g, col.b, 0.3), true)
+	# Neon core lõi trắng sáng
+	draw_rect(Rect2(center_x - half, y_top + 2, width, 6), col.lightened(0.6), true)
+	draw_rect(Rect2(center_x - half + 2, y_top + 3, width - 4, 4), Color(1, 1, 1, 0.8), true)
+	
+	# Bảng Tên Neon
+	# Nền bảng mờ
+	var text_w := 140.0
+	var text_h := 36.0
+	var bg_rect := Rect2(center_x - text_w*0.5, y_top + 22, text_w, text_h)
+	draw_rect(bg_rect, Color(0.05, 0.05, 0.05, 0.8), true)
+	draw_rect(bg_rect, col, false, 2.0)
+	
+	# Halo chữ
+	draw_string(ThemeDB.fallback_font, Vector2(center_x - text_w*0.5 + 24, y_top + 48), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(col.r, col.g, col.b, 0.4))
+	# Chữ chính
+	draw_string(ThemeDB.fallback_font, Vector2(center_x - text_w*0.5 + 24, y_top + 48), text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col.lightened(0.5))
 
 ## Vẽ hàng rào điện/kẽm gai
 func _draw_electric_fence(from_x: float, to_x: float, y: float, col: Color) -> void:
@@ -732,16 +818,38 @@ func _draw_market_row(start_x: float, y: float, count: int, body_col: Color, can
 
 ## Vẽ đèn lồng đỏ dây treo
 func _draw_lantern_string(from_x: float, to_x: float, y: float, col: Color) -> void:
-	# dây
-	draw_line(Vector2(from_x, y), Vector2(to_x, y), Color(0.22, 0.18, 0.14), 1.5)
-	var spacing := 120.0
-	var x := from_x + 60
+	# dây điện chùng võng xuống (tạo đường cong giả bằng line segments)
+	var segments := 10
+	var last_pt := Vector2(from_x, y)
+	var step_w := (to_x - from_x) / segments
+	for i in range(1, segments + 1):
+		var nx := from_x + i * step_w
+		# đường võng parabola
+		var t := float(i) / segments
+		var ny := y + sin(t * PI) * 18.0
+		var npt := Vector2(nx, ny)
+		draw_line(last_pt, npt, Color(0.1, 0.1, 0.1), 2.0)
+		last_pt = npt
+
+	var spacing := 90.0
+	var x := from_x + 45.0
 	while x < to_x - 40:
-		# đèn lồng oval
-		draw_circle(Vector2(x, y + 14), 9.0, col)
-		draw_circle(Vector2(x, y + 14), 13.0, Color(col.r, col.g, col.b, 0.28))
-		# cuống đèn
-		draw_rect(Rect2(x - 1, y, 3, 5), Color(0.22, 0.18, 0.14), true)
+		# Tính toạ độ y trên dây độ chùng
+		var t := (x - from_x) / (to_x - from_x)
+		var ly := y + sin(t * PI) * 18.0
+		
+		# Hào quang đèn lồng
+		draw_circle(Vector2(x, ly + 14), 22.0, Color(col.r, col.g, col.b, 0.12))
+		draw_circle(Vector2(x, ly + 14), 14.0, Color(col.r, col.g, col.b, 0.25))
+		
+		# Lõi đèn lồng oval (chấm sáng giữa)
+		draw_circle(Vector2(x, ly + 14), 8.0, col)
+		draw_circle(Vector2(x, ly + 14), 4.0, col.lightened(0.5))
+		
+		# Cuống và tua rua
+		draw_rect(Rect2(x - 2, ly, 4, 6), Color(0.15, 0.12, 0.1), true)
+		draw_line(Vector2(x, ly + 22), Vector2(x, ly + 28), col.darkened(0.3), 1.5)
+		
 		x += spacing
 
 ## Vẽ tàu hàng đơn giản ở vùng nước
@@ -761,13 +869,38 @@ func _draw_cargo_ship(rect: Rect2, hull_col: Color) -> void:
 
 ## Vẽ đường phố với lòng đường, vỉa hè và đèn đường 2 bên
 func _draw_street_with_sidewalk(y_road: float, road_h: float, road_col: Color, lane_col: Color, lamp_col: Color) -> void:
-	# vỉa hè trên
-	draw_rect(Rect2(0, y_road - 24, world_size.x, 24), road_col.darkened(0.12), true)
-	# lòng đường
+	var sw_h: float = 30.0
+	# --- Vỉa hè trên ---
+	var top_sw_rect := Rect2(0, y_road - sw_h, world_size.x, sw_h)
+	draw_rect(top_sw_rect, road_col.darkened(0.15), true)
+	draw_rect(Rect2(0, y_road - 4, world_size.x, 4), Color(0.2, 0.2, 0.22), true) # Viền bê tông/curb
+	# Grid chỉ gạch trên vỉa hè
+	for x in range(0, int(world_size.x), 24):
+		draw_line(Vector2(x, y_road - sw_h), Vector2(x, y_road), road_col.darkened(0.3), 1.5)
+	draw_line(Vector2(0, y_road - sw_h * 0.5), Vector2(world_size.x, y_road - sw_h * 0.5), road_col.darkened(0.3), 1.5)
+
+	# --- Lòng đường ---
 	_draw_road(Rect2(0, y_road, world_size.x, road_h), road_col, lane_col)
-	# vỉa hè dưới
-	draw_rect(Rect2(0, y_road + road_h, world_size.x, 24), road_col.darkened(0.12), true)
-	# đèn đường mỗi 340px
+	
+	# --- Vỉa hè dưới ---
+	var bottom_sw_rect := Rect2(0, y_road + road_h, world_size.x, sw_h)
+	draw_rect(bottom_sw_rect, road_col.darkened(0.15), true)
+	draw_rect(Rect2(0, y_road + road_h, world_size.x, 4), Color(0.2, 0.2, 0.22), true) # Viền bê tông/curb 2
+	for x in range(0, int(world_size.x), 24):
+		draw_line(Vector2(x, y_road + road_h), Vector2(x, y_road + road_h + sw_h), road_col.darkened(0.3), 1.5)
+	draw_line(Vector2(0, y_road + road_h + sw_h * 0.5), Vector2(world_size.x, y_road + road_h + sw_h * 0.5), road_col.darkened(0.3), 1.5)
+
+	# Nắp cống ngẫu nhiên gần lề (Sewer grates)
+	var sw_holes := [200, 560, 920, 1400, 1900, 2300]
+	for tx in sw_holes:
+		# Vẽ dưới
+		draw_circle(Vector2(tx, y_road + road_h + 16), 10.0, Color(0.15, 0.15, 0.15))
+		draw_circle(Vector2(tx, y_road + road_h + 16), 10.0, road_col.darkened(0.4), false, 2.0)
+		draw_line(Vector2(tx - 6, y_road + road_h + 12), Vector2(tx + 6, y_road + road_h + 12), road_col.darkened(0.4), 1.5)
+		draw_line(Vector2(tx - 8, y_road + road_h + 16), Vector2(tx + 8, y_road + road_h + 16), road_col.darkened(0.4), 1.5)
+		draw_line(Vector2(tx - 6, y_road + road_h + 20), Vector2(tx + 6, y_road + road_h + 20), road_col.darkened(0.4), 1.5)
+
+	# --- Đèn đường mỗi 340px ---
 	var lx := 180.0
 	while lx < world_size.x - 100:
 		_draw_lamp(Vector2(lx, y_road), lamp_col)
@@ -781,13 +914,27 @@ func _draw_shrine_column(x: float, y_top: float, height: float, col: Color) -> v
 
 ## Vẽ spotlight (cone ánh sáng chiếu từ trần xuống)
 func _draw_spotlight(pos: Vector2, col: Color) -> void:
-	var pts := PackedVector2Array([
-		pos,
-		pos + Vector2(-44, 120),
-		pos + Vector2(44, 120)
+	# Lõi sáng trắng nhỏ
+	var core_pts := PackedVector2Array([
+		pos, pos + Vector2(-15, 90), pos + Vector2(15, 90)
 	])
-	draw_colored_polygon(pts, Color(col.r, col.g, col.b, 0.14))
-	draw_circle(pos, 5.0, col.lightened(0.3))
+	draw_colored_polygon(core_pts, Color(1, 1, 1, 0.4))
+	
+	# Vòng lan toả trung bình
+	var med_pts := PackedVector2Array([
+		pos, pos + Vector2(-35, 140), pos + Vector2(35, 140)
+	])
+	draw_colored_polygon(med_pts, Color(col.r, col.g, col.b, 0.2))
+
+	# Vòng lan xa mờ nhất
+	var out_pts := PackedVector2Array([
+		pos, pos + Vector2(-65, 180), pos + Vector2(65, 180)
+	])
+	draw_colored_polygon(out_pts, Color(col.r, col.g, col.b, 0.08))
+	
+	# Bóng đèn
+	draw_circle(pos, 5.0, col.lightened(0.6))
+	draw_arc(pos, 8.0, 0, PI, 10, Color(0.1, 0.1, 0.1), 3.0)
 
 ## Vẽ khu container với viền sắt và số thùng
 func _draw_container_block(rect: Rect2, col: Color) -> void:
@@ -1189,28 +1336,109 @@ func _draw_map_environment(palette: Dictionary) -> void:
 
 
 func _draw_road(rect: Rect2, road_color: Color, lane_color: Color) -> void:
+	# Lòng đường chính (màu nhựa đường hơi ánh)
 	draw_rect(rect, road_color, true)
-	for x in range(int(rect.position.x) + 16, int(rect.end.x) - 24, 64):
-		draw_rect(Rect2(x, rect.position.y + rect.size.y * 0.45, 36, 6), lane_color, true)
+	# Gradient lan mờ từ lề vỉa hè ra giữa đường
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 8), road_color.darkened(0.2), true)
+	draw_rect(Rect2(rect.position.x, rect.end.y - 8, rect.size.x, 8), road_color.darkened(0.2), true)
+	
+	# Hạt nhiễu giả lập nhựa đường (Texture dots mặt đường)
+	for i in range(120):
+		var dx: float = rect.position.x + randf() * rect.size.x
+		var dy: float = rect.position.y + randf() * rect.size.y
+		draw_rect(Rect2(dx, dy, randf() * 3, randf() * 2), Color(0.1, 0.1, 0.1, 0.3), true)
+		
+	# Vệt bánh xe trượt xước (Tire tracks mờ)
+	var track_y1: float = rect.position.y + rect.size.y * 0.25
+	var track_y2: float = rect.position.y + rect.size.y * 0.75
+	draw_line(Vector2(rect.position.x, track_y1), Vector2(rect.end.x, track_y1), Color(0.05, 0.05, 0.05, 0.35), 8.0)
+	draw_line(Vector2(rect.position.x, track_y2), Vector2(rect.end.x, track_y2), Color(0.05, 0.05, 0.05, 0.35), 8.0)
+
+	# Vệt phản chiếu ánh neon ẩm ướt trên mặt đường (Wet puddles glow)
+	for i in range(15):
+		var px: float = rect.position.x + randf() * rect.size.x
+		var py: float = rect.position.y + randf() * rect.size.y
+		var pradius: float = randf_range(15.0, 45.0)
+		draw_circle(Vector2(px, py), pradius, Color(lane_color.r, lane_color.g, lane_color.b, 0.06))
+		
+	# Vạch kẻ đứt giữa đường
+	var center_y: float = rect.position.y + rect.size.y * 0.5 - 3
+	for x in range(int(rect.position.x) + 16, int(rect.end.x) - 24, 80):
+		# Vẽ vạch sáng
+		draw_rect(Rect2(x, center_y, 45, 6), lane_color, true)
+		# Halo phát quang cho vạch
+		draw_rect(Rect2(x - 2, center_y - 2, 49, 10), Color(lane_color.r, lane_color.g, lane_color.b, 0.2), true)
 
 
 func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
+	# Bóng đổ
+	draw_rect(Rect2(rect.position + Vector2(5, 5), rect.size), Color(0, 0, 0, 0.42), true)
+	# Thân tòa nhà
 	draw_rect(rect, body_color, true)
-	draw_rect(Rect2(rect.position.x, rect.position.y - 10.0, rect.size.x, 14.0), roof_color, true)
+	# Gradient tối phần trên
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x, rect.size.y * 0.28)), body_color.darkened(0.18), true)
+	# Đường chân tường
+	draw_rect(Rect2(rect.position.x, rect.end.y - 6, rect.size.x, 6), body_color.darkened(0.3), true)
+	# Mái nhà
+	draw_rect(Rect2(rect.position.x - 5, rect.position.y - 14, rect.size.x + 10, 18), roof_color, true)
+	draw_line(Vector2(rect.position.x - 5, rect.position.y - 14),
+			Vector2(rect.end.x + 5, rect.position.y - 14), roof_color.lightened(0.35), 2.0)
+	draw_line(Vector2(rect.position.x - 5, rect.position.y + 4),
+			Vector2(rect.end.x + 5, rect.position.y + 4), body_color.darkened(0.25), 1.5)
+	# Cửa sổ sáng hơn với viền
 	var rows: int = max(2, int(rect.size.y / 62.0))
 	var cols: int = max(3, int(rect.size.x / 70.0))
 	for row in rows:
 		for col in cols:
 			var wx: float = rect.position.x + 14.0 + float(col) * ((rect.size.x - 30.0) / float(cols))
-			var wy: float = rect.position.y + 18.0 + float(row) * ((rect.size.y - 34.0) / float(rows))
-			draw_rect(Rect2(wx, wy, 14, 12), Color(0.9, 0.9, 0.75, 0.8), true)
+			var wy: float = rect.position.y + 20.0 + float(row) * ((rect.size.y - 36.0) / float(rows))
+			# Hào quang cửa sổ
+			draw_rect(Rect2(wx - 3, wy - 3, 20, 18), Color(1.0, 0.9, 0.62, 0.14), true)
+			# Kính cửa sổ
+			draw_rect(Rect2(wx, wy, 14, 12), Color(0.92, 0.9, 0.68, 0.88), true)
+			# Viền khung cửa
+			draw_rect(Rect2(wx, wy, 14, 12), body_color.lightened(0.28), false, 1.0)
+	# Viền ngoài tòa nhà
+	draw_rect(rect, body_color.lightened(0.18), false, 1.0)
 
 
 func _draw_vehicle(rect: Rect2, body_color: Color) -> void:
-	draw_rect(rect, body_color, true)
-	draw_rect(Rect2(rect.position.x + 12.0, rect.position.y + 8.0, rect.size.x - 24.0, rect.size.y * 0.4), body_color.lightened(0.2), true)
-	draw_circle(Vector2(rect.position.x + 18.0, rect.end.y), 6.0, Color(0.08, 0.09, 0.1))
-	draw_circle(Vector2(rect.end.x - 18.0, rect.end.y), 6.0, Color(0.08, 0.09, 0.1))
+	# Bóng đổ xe dưới mặt đường
+	draw_rect(Rect2(rect.position.x - 5, rect.end.y - 4, rect.size.x + 10, 12), Color(0, 0, 0, 0.45), true)
+	
+	# Phần thân dưới (Gầm xe)
+	draw_rect(rect, body_color.darkened(0.15), true)
+	# Phần thiết kế nhô ra ở giữa
+	draw_rect(Rect2(rect.position.x, rect.position.y + rect.size.y * 0.4, rect.size.x, rect.size.y * 0.4), body_color, true)
+	
+	# Mui xe (vuốt tròn giả lập)
+	var roof_rect := Rect2(rect.position.x + rect.size.x * 0.15, rect.position.y - rect.size.y * 0.25, rect.size.x * 0.55, rect.size.y * 0.35)
+	draw_rect(roof_rect, body_color.darkened(0.2), true)
+	
+	# Kính xe tối đen, có xước/sáng mờ
+	var glass_rect := Rect2(roof_rect.position.x + 4, roof_rect.position.y + 4, roof_rect.size.x - 8, roof_rect.size.y - 4)
+	draw_rect(glass_rect, Color(0.1, 0.1, 0.1), true)
+	draw_line(Vector2(glass_rect.position.x + 2, glass_rect.end.y - 2), Vector2(glass_rect.end.x - 2, glass_rect.position.y + 2), Color(1, 1, 1, 0.3), 1.5)
+	
+	# Dải đèn xe phía sau hoặc trước
+	var bright := body_color.lightened(0.6)
+	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 4, 6, 8), bright, true)
+	draw_rect(Rect2(rect.end.x - 8, rect.position.y + 4, 6, 8), bright, true)
+	# Hào quang đèn xe
+	draw_rect(Rect2(rect.position.x - 6, rect.position.y, 22, 16), Color(bright.r, bright.g, bright.b, 0.2), true)
+	draw_rect(Rect2(rect.end.x - 16, rect.position.y, 22, 16), Color(bright.r, bright.g, bright.b, 0.2), true)
+	
+	# Vết bẩn/Gỉ sét thân xe
+	draw_rect(Rect2(rect.position.x + 10, rect.position.y + rect.size.y * 0.6, rect.size.x * 0.4, 6), Color(0.2, 0.18, 0.15, 0.6), true)
+	
+	# Bánh xe xẹp/chi tiết lốp
+	var r_wheel := 10.0
+	# Bánh trước
+	draw_circle(Vector2(rect.position.x + 22.0, rect.end.y), r_wheel, Color(0.08, 0.08, 0.09))
+	draw_circle(Vector2(rect.position.x + 22.0, rect.end.y), r_wheel - 4, Color(0.25, 0.25, 0.28))
+	# Bánh sau
+	draw_circle(Vector2(rect.end.x - 22.0, rect.end.y), r_wheel, Color(0.08, 0.08, 0.09))
+	draw_circle(Vector2(rect.end.x - 22.0, rect.end.y), r_wheel - 4, Color(0.25, 0.25, 0.28))
 
 
 func _draw_market_stall(rect: Rect2, body_color: Color, canopy_color: Color) -> void:
@@ -1227,8 +1455,17 @@ func _draw_lamp(position: Vector2, light_color: Color) -> void:
 
 
 func _draw_npc_silhouette(position: Vector2, color: Color) -> void:
-	draw_circle(position + Vector2(0, -14), 6.0, color)
-	draw_rect(Rect2(position.x - 5.0, position.y - 10.0, 10, 16), color.darkened(0.1), true)
+	# Bóng đổ nhân vật (không có hộp nền)
+	draw_circle(position + Vector2(1, -12), 7.5, Color(0, 0, 0, 0.40))
+	draw_rect(Rect2(position.x - 4.0, position.y - 8.0, 9, 20), Color(0, 0, 0, 0.35), true)
+	# Đầu
+	draw_circle(position + Vector2(0, -15), 7.0, color)
+	draw_circle(position + Vector2(0, -15), 7.0, color.lightened(0.3), false, 1.5)
+	# Thân
+	draw_rect(Rect2(position.x - 5.0, position.y - 9.0, 10, 18), color.darkened(0.12), true)
+	# Tay trái / phải
+	draw_rect(Rect2(position.x - 9.0, position.y - 7.0, 5, 11), color.darkened(0.24), true)
+	draw_rect(Rect2(position.x + 4.0, position.y - 7.0, 5, 11), color.darkened(0.24), true)
 
 
 func _get_map_background_texture(map_id: String) -> Texture2D:
@@ -1262,9 +1499,25 @@ func _draw_map_grid() -> void:
 
 
 func _draw_neon_sign(rect: Rect2, text: String, frame_color: Color) -> void:
-	draw_rect(rect, Color(0.1, 0.08, 0.14), true)
-	draw_rect(rect, frame_color, false, 2.0)
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(10, rect.size.y * 0.7), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, frame_color.lightened(0.2))
+	# Khung gắn tường/bóng đổ
+	draw_rect(Rect2(rect.position + Vector2(6, 6), rect.size), Color(0, 0, 0, 0.4), true)
+	# Cáp treo/giá đỡ chữ V ngắn ở trên
+	draw_line(Vector2(rect.position.x + 10, rect.position.y), Vector2(rect.position.x + 4, rect.position.y - 12), Color(0.1, 0.1, 0.1), 2.0)
+	draw_line(Vector2(rect.end.x - 10, rect.position.y), Vector2(rect.end.x - 4, rect.position.y - 12), Color(0.1, 0.1, 0.1), 2.0)
+
+	# Bảng nền nhựa đen mờ
+	draw_rect(rect, Color(0.06, 0.05, 0.08), true)
+	
+	# Hào quang viền sáng lan toả
+	draw_rect(Rect2(rect.position.x - 4, rect.position.y - 4, rect.size.x + 8, rect.size.y + 8), Color(frame_color.r, frame_color.g, frame_color.b, 0.2), true)
+	# Viền ống tuýp neon ngoài
+	draw_rect(rect, frame_color.darkened(0.2), false, 4.0)
+	draw_rect(rect, frame_color.lightened(0.1), false, 1.5)
+	
+	# Halo chữ xịt
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(16, rect.size.y * 0.72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(frame_color.r, frame_color.g, frame_color.b, 0.3))
+	# Chữ neon phát sáng chính
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(16, rect.size.y * 0.72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, frame_color.lightened(0.5))
 
 
 func _draw_container_stack(rect: Rect2, color: Color) -> void:
@@ -1407,16 +1660,36 @@ func _draw_prop_sprites() -> void:
 
 	for slot_rect in positions_sizes:
 		if slot_rect is Rect2:
-			draw_texture_rect(tex, slot_rect as Rect2, false, Color(1, 1, 1, 0.88))
+			var r: Rect2 = slot_rect as Rect2
+			# Bóng đổ sau ảnh (không nền đặc)
+			draw_rect(Rect2(r.position + Vector2(6, 6), r.size), Color(0, 0, 0, 0.55), true)
+			# Ảnh nhà rõ nét, không nền
+			draw_texture_rect(tex, r, false, Color(1.0, 1.0, 1.0, 0.97))
 
 
 func _draw_zone(rect: Rect2, title: String, zone_tex: Texture2D = null) -> void:
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
 	var fill_color: Color = palette.get("fill", Color(0.22, 0.12, 0.28))
 	var border_color: Color = palette.get("border", Color(0.7, 0.3, 0.9))
-	draw_rect(rect, fill_color, true)
+
+	# Nền zone rất mờ — xóa nền đặc, để lộ chi tiết môi trường phía sau
+	draw_rect(rect, Color(fill_color.r, fill_color.g, fill_color.b, 0.10), true)
+
 	if zone_tex != null:
-		var tex_rect := Rect2(rect.position.x + 10, rect.position.y + 36, rect.size.x - 20, rect.size.y - 46)
-		draw_texture_rect(zone_tex, tex_rect, false, Color(1.0, 1.0, 1.0, 0.45))
-	draw_rect(rect, border_color, false, 2.0)
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.8, 1.0))
+		var tex_rect := Rect2(rect.position.x + 4, rect.position.y + 30, rect.size.x - 8, rect.size.y - 34)
+		# Bóng đổ sau ảnh
+		draw_rect(Rect2(tex_rect.position + Vector2(5, 5), tex_rect.size), Color(0, 0, 0, 0.52), true)
+		# Ảnh nhà/khu không nền — rõ và sắc nét
+		draw_texture_rect(zone_tex, tex_rect, false, Color(1.0, 1.0, 1.0, 0.93))
+
+	# Viền phát sáng ngoài (hào quang)
+	draw_rect(Rect2(rect.position - Vector2(2, 2), rect.size + Vector2(4, 4)),
+			Color(border_color.r, border_color.g, border_color.b, 0.30), false, 5.0)
+	# Viền sắc nét chính
+	draw_rect(rect, border_color, false, 2.5)
+
+	# Thanh tiêu đề với nền pill trong suốt
+	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, 27),
+			Color(0, 0, 0, 0.60), true)
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(10, 23), title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.98, 0.88, 1.0))

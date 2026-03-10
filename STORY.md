@@ -7,23 +7,23 @@
 
 ## Phần I — Bối cảnh: Chợ Chiều và thế giới song song
 
-**Chợ Chiều** không phải là cái tên chính thức. Không ai biết tên thật của khu chợ tự phát này nằm ở đâu trên bản đồ thành phố — nó len lỏi vào một con hẻm bị xé ra giữa ba khu dân cư tranh chấp, mọc lên từ rác và tiền chui từ thời ông ngoại của những người già nhất ở đây còn chưa biết đi. Người ta gọi nó là Chợ Chiều vì nó chỉ thực sự sống vào lúc mặt trời chực khuất — khi số con buôn ban ngày dọn hàng về và thứ khác, thứ không có trên hóa đơn, bắt đầu ra mặt.
+**Chợ Chiều** không phải là cái tên chính thức. Đó là cái tên người ta gọi một khu chợ tự phát nép giữa những con hẻm cũ của thành phố, nơi chiều xuống là đèn bật lên, tiếng rao hòa với tiếng xe, và người nghèo còn tin rằng chỉ cần chăm chỉ thì vẫn sống qua ngày được. Nó nhỏ, chật, cũ kỹ, nhưng là nơi bám víu của bao người: bà bán rau, ông sửa khóa, cô hàng nước, đứa trẻ chạy bàn và những gia đình sống nhờ từng buổi chợ.
 
-Ở đây không có cảnh sát. Không phải vì không ai gọi — mà vì họ đã thử, và đã học được rằng không nên. Luật của Chợ Chiều là luật cán cân: ai mạnh hơn giữ quyền, ai giữ quyền lâu hơn trở thành luật.
+Rồi bọn băng đảng kéo tới. Ban đầu là tiền bảo kê. Sau đó là quấy rối, cướp hàng, đập sạp, dằn mặt những ai dám chống lại. Chúng biến sự sợ hãi thành luật mới của Chợ Chiều. Mỗi ngày trôi qua, khu chợ bình yên năm nào bị cào nát thêm một chút, cho đến khi không ai còn chắc ngày mai sạp của mình có còn nguyên vẹn để mở cửa hay không.
 
-Dưới đáy của thứ trật tự mong manh này, có một người đàn ông tên **Anh** — không họ, không quá khứ được nhắc đến. Chỉ là Anh. Cậu ta xách dao phay đi chợ mỗi ngày không phải vì thích, mà vì mấy chục năm trước ai đó đã dạy rằng không biết cầm dao, ở đây mày không tồn tại được lâu.
+Giữa đống hỗn loạn đó có **Anh** — một thanh niên của khu chợ, ít nói, lì lợm và quen chịu đựng hơn là than phiền. Anh không phải anh hùng, cũng chẳng phải người được chọn. Nhưng khi nhìn những người quen thuộc bị đánh, hàng quán bị phá và công sức của cả khu chợ bị giẫm xuống bùn, cơn giận trong anh không còn chỗ để nuốt xuống nữa.
 
 ---
 
 ## Phần II — Sự kiện khai sinh: Khe nứt đầu tiên
 
-Đêm đó bắt đầu bình thường như mọi đêm — Anh đang thu hàng ở góc chợ thì thấy ánh sáng. Không phải đèn neon rò rỉ. Không phải lửa. Đó là một **khe nứt** — một vết rách trong không khí, mỏng như vết dao xẻ, phát ra ánh sáng màu tím đen với những tia xanh lạnh len lỏi theo các cạnh.
+Đêm đó, mọi thứ vượt khỏi giới hạn. Một toán người lạ tràn vào Chợ Chiều như đi càn qua đất hoang: lật bàn, đạp đổ sạp, cướp tiền, đập những ai dám giữ hàng. Anh chỉ kịp chộp lấy **điếu cày**, vơ cây **phóng lợn** tự chế dựng sau vách và lao vào. Giữa tiếng la hét, tiếng kính vỡ và mùi khói khét, không khí ngay giữa chợ bỗng nứt toác ra như bị ai đó dùng lưỡi dao vô hình rạch ngang bầu trời.
 
-Không ai giải thích được khe nứt từ đâu ra. Vài người già ở chợ thì thì thầm về chuyện "Dị giới" — một thuật ngữ trong tín ngưỡng dân gian địa phương, chỉ những vùng thực tại bị gấp lại, nơi luật vật lý và luật nhân quả không còn giống nhau nữa. Nhưng giới giang hồ địa phương có một cái tên thực tế hơn: **cổng tiền**.
+Thứ mở ra trước mắt họ là một **khe nứt Dị giới** — một vết rách tím đen đang thở, phát sáng lạnh lẽo và nuốt lấy tiếng động xung quanh. Từ đó tràn ra không chỉ tiền bạc, vật phẩm và những món đồ kỳ dị, mà còn cả lũ quái vật méo mó như được sinh ra từ chính lòng tham, bạo lực và thù hằn của thành phố này.
 
-Vì từ những khe nứt đó, vật phẩm rơi ra. Tiền thật, gear thật, nhưng cũng kèm theo **quái vật** — những thực thể mang hình người hoặc gần người, điên loạn, hung hãn, và đặc biệt là rất xứng đáng để bị hạ.
+Đám băng đảng tưởng đó là mỏ vàng mới. Chúng bắt đầu lợi dụng khe nứt, kéo người vào cướp bóc, lập địa bàn, chặn đường buôn bán và dùng Dị giới như một thứ vũ khí để nghiền nát phần còn lại của khu chợ. Từ lúc đó, Chợ Chiều không còn chỉ chống lại người xấu ngoài đời nữa — nó còn phải chống lại cả những cơn ác mộng bước ra từ phía bên kia vết nứt.
 
-Ban đầu chỉ một nhóm nhỏ dám vào. Phần lớn không quay lại.
+Anh đứng giữa đống hoang tàn, bên cạnh là **Cậu Vàng**  con chó vàng đã theo anh từ những ngày chợ còn yên ả. Nhìn quanh những gương mặt quen thuộc, những sạp hàng vỡ nát và ánh mắt tuyệt vọng của người dân, anh hiểu một điều rất rõ: nếu không có ai đứng lên, Chợ Chiều sẽ chết hẳn. Và nếu phải bước vào Dị giới, lôi từng kẻ cầm đầu ra ngoài và đòi lại công bằng bằng chính đôi tay mình, anh sẽ làm.
 
 ---
 

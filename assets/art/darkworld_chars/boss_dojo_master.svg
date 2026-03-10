@@ -1,8 +1,27 @@
-<svg width="56" height="72" viewBox="0 0 56 72" xmlns="http://www.w3.org/2000/svg">
-  <rect width="56" height="72" fill="#1b141a"/>
-  <circle cx="28" cy="14" r="9" fill="#f0c39f"/>
-  <rect x="15" y="24" width="26" height="24" rx="5" fill="#6a3348"/>
-  <rect x="41" y="23" width="3" height="27" fill="#d8dee8"/>
-  <rect x="18" y="48" width="8" height="18" rx="2" fill="#2a2229"/>
-  <rect x="30" y="48" width="8" height="18" rx="2" fill="#2a2229"/>
+﻿<svg width="56" height="72" viewBox="0 0 56 72" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="28" cy="68" rx="16" ry="4" fill="rgba(0,0,0,0.3)"/>
+  <rect x="18" y="46" width="8" height="16" fill="#e5e7e9"/>
+  <rect x="30" y="46" width="8" height="16" fill="#e5e7e9"/>
+  <path d="M18 64 L24 64 L24 68 L18 68 Z" fill="#f5cba7"/>
+  <path d="M32 64 L38 64 L38 68 L32 68 Z" fill="#f5cba7"/>
+  <line x1="18" y1="67" x2="24" y2="67" stroke="#6e2c00" stroke-width="1"/>
+  <line x1="32" y1="67" x2="38" y2="67" stroke="#6e2c00" stroke-width="1"/>
+  <line x1="21" y1="64" x2="21" y2="67" stroke="#6e2c00" stroke-width="1"/>
+  <line x1="35" y1="64" x2="35" y2="67" stroke="#6e2c00" stroke-width="1"/>
+  <path d="M16 26 L40 26 L42 46 L14 46 Z" fill="#d5dbdb"/>
+  <path d="M24 26 L28 36 L32 26 Z" fill="#f5cba7"/>
+  <rect x="16" y="42" width="24" height="4" fill="#111"/>
+  <path d="M26 42 L24 50 L28 50 Z" fill="#111"/>
+  <path d="M16 26 L8 40 L14 42 L20 30 Z" fill="#e5e7e9"/>
+  <path d="M40 26 L48 40 L42 42 L36 30 Z" fill="#e5e7e9"/>
+  <circle cx="11" cy="42" r="4" fill="#f5cba7"/>
+  <circle cx="45" cy="42" r="4" fill="#f5cba7"/>
+  <circle cx="28" cy="18" r="9" fill="#f5cba7"/>
+  <path d="M21 15 Q24 13 25 15 Z" fill="#fff" stroke="#fff" stroke-width="2"/>
+  <path d="M35 15 Q32 13 31 15 Z" fill="#fff" stroke="#fff" stroke-width="2"/>
+  <line x1="22" y1="17" x2="26" y2="17" stroke="#111" stroke-width="1"/>
+  <line x1="30" y1="17" x2="34" y2="17" stroke="#111" stroke-width="1"/>
+  <path d="M27 18 L27 21 L29 21 Z" fill="#d39e82"/>
+  <path d="M22 22 Q28 26 34 22 Q30 34 26 34 Q24 28 22 22 Z" fill="#fff"/>
+  <path d="M25 8 L31 8 L29 4 L27 4 Z" fill="#fff"/>
 </svg>

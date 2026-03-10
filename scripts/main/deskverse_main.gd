@@ -738,8 +738,7 @@ func _process(delta: float) -> void:
 	_update_top_notice(delta)
 
 	if _bag_open:
-		hint_label.text = "🎒 Đang mở ba lô - nhấn TAB để đóng"
-		_fit_top_cards()
+		_set_hint_text("🎒 Đang mở ba lô - nhấn TAB để đóng")
 		return
 
 	if _butcher_menu_open:
@@ -749,14 +748,13 @@ func _process(delta: float) -> void:
 			_butcher_reopen_lock_timer = 0.18
 			return
 		if _market_menu_mode == "butcher":
-			hint_label.text = "🥩 Sạp thịt - chọn thao tác"
+			_set_hint_text("🥩 Sạp thịt - chọn thao tác")
 		elif _market_menu_mode == "veggie":
-			hint_label.text = "🥬 Sạp rau - chọn thao tác"
+			_set_hint_text("🥬 Sạp rau - chọn thao tác")
 		elif _market_menu_mode == "grocery":
-			hint_label.text = "🛍️ Tiệm tạp hóa - mua / nâng / bán / chơi"
+			_set_hint_text("🛍️ Tiệm tạp hóa - mua / nâng / bán / chơi")
 		else:
-			hint_label.text = "🧊 Quán trà đá - chọn thao tác"
-		_fit_top_cards()
+			_set_hint_text("🧊 Quán trà đá - chọn thao tác")
 		return
 
 	if _consume_dialogue_interaction():
@@ -767,9 +765,9 @@ func _process(delta: float) -> void:
 		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
 		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
 		hub_world.set_gate_prompt_visible(is_near_gate)
-		hint_label.text = "🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
+		_set_hint_text("🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
 		if hit_by_bike:
-			hint_label.text = "💥 -10❤️"
+			_set_hint_text("💥 -10❤️")
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
 			if is_near_gate:
 				_open_dark_map_selector()
@@ -779,7 +777,7 @@ func _process(delta: float) -> void:
 					_show_top_notice("Không có gì để tương tác ở đây.")
 	else:
 		hub_world.set_gate_prompt_visible(false)
-		hint_label.text = "🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm"
+		_set_hint_text("🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
 		var _victory_showing: bool = _victory_overlay != null and _victory_overlay.visible
 		if Input.is_action_just_pressed("return_portal") and (_victory_showing or _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0)):
 			_withdraw_to_hub(false, 0)
@@ -789,6 +787,26 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
 		_save_game(false)
+
+
+func _measure_label_text_width(label: Label, text: String) -> float:
+	if label == null:
+		return 0.0
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	var outline_size: int = label.get_theme_constant("outline_size")
+	if font == null:
+		return label.get_minimum_size().x
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + float(outline_size * 2)
+
+
+func _set_hint_text(text: String) -> void:
+	if hint_label == null:
+		return
+	if hint_label.text == text:
+		return
+	hint_label.text = text
+	_fit_top_cards()
 
 
 func _spawn_player_and_companion() -> void:
@@ -1465,17 +1483,26 @@ func _fit_top_cards() -> void:
 	if hud_card == null or hint_card == null or hud_label == null or hint_label == null:
 		return
 
-	var hud_width: float = clampf(hud_label.get_minimum_size().x + 28.0, 260.0, 1240.0)
+	var viewport_width: float = get_viewport_rect().size.x
+	var hud_max_width: float = maxf(260.0, viewport_width - 24.0)
+	if top_action_buttons != null and top_action_buttons.visible:
+		hud_max_width = maxf(260.0, top_action_buttons.position.x - 24.0)
+
+	var hud_width: float = clampf(_measure_label_text_width(hud_label, hud_label.text) + 28.0, 260.0, hud_max_width)
 	hud_card.position = Vector2(12, 10)
 	hud_card.size = Vector2(hud_width, 46)
 	hud_label.position = Vector2(16, 21)
 	hud_label.size = Vector2(hud_width - 20.0, 32)
 
-	var hint_width: float = clampf(hint_label.get_minimum_size().x + 20.0, 96.0, 620.0)
+	var hint_max_width: float = maxf(96.0, viewport_width - 24.0)
+	if boss_hud_panel != null and boss_hud_panel.visible:
+		hint_max_width = maxf(96.0, boss_hud_panel.position.x - 24.0)
+
+	var hint_width: float = clampf(_measure_label_text_width(hint_label, hint_label.text) + 28.0, 96.0, hint_max_width)
 	hint_card.position = Vector2(12, 60)
 	hint_card.size = Vector2(hint_width, 38)
 	hint_label.position = Vector2(16, 66)
-	hint_label.size = Vector2(hint_width - 20.0, 26)
+	hint_label.size = Vector2(hint_width - 24.0, 26)
 
 	if boss_hud_panel != null and boss_hud_panel.visible:
 		boss_hud_panel.position = Vector2(maxf(16.0, get_viewport_rect().size.x - boss_hud_panel.size.x - 14.0), 60.0)

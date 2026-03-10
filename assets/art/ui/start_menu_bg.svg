@@ -1,141 +1,226 @@
 ﻿<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <!-- Sky gradient - peaceful sunset -->
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4a5d85"/>
-      <stop offset="40%" stop-color="#8a6f88"/>
-      <stop offset="70%" stop-color="#d9867c"/>
-      <stop offset="90%" stop-color="#f2b579"/>
-      <stop offset="100%" stop-color="#fcf5c5"/>
+    <!-- Soft sunset sky -->
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF7E5F" />
+      <stop offset="50%" stop-color="#FEB47B" />
+      <stop offset="100%" stop-color="#FFE8C3" />
     </linearGradient>
-    
-    <!-- Sun/Light glow -->
-    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="20%" stop-color="#fff5cc" stop-opacity="0.8"/>
-      <stop offset="60%" stop-color="#ffb74d" stop-opacity="0.3"/>
-      <stop offset="100%" stop-color="#ffb74d" stop-opacity="0"/>
-    </radialGradient>
 
-    <!-- Ground gradient -->
-    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3d2c23"/>
-      <stop offset="10%" stop-color="#2a1f18"/>
-      <stop offset="100%" stop-color="#140f0c"/>
-    </linearGradient>
+    <!-- Filters -->
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="15" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <filter id="strongGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="30" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <!-- Tree styles -->
+    <g id="bigTree">
+      <path d="M0,0 Q-15,-60 10,-120 Q30,-60 15,0 Z" fill="#3D2920" />
+      <ellipse cx="20" cy="-140" rx="100" ry="80" fill="#2E4D2B" />
+      <ellipse cx="-40" cy="-110" rx="80" ry="70" fill="#223C21" />
+      <ellipse cx="60" cy="-100" rx="90" ry="70" fill="#223C21" />
+      <ellipse cx="10" cy="-170" rx="70" ry="60" fill="#42633E" />
+      <ellipse cx="-30" cy="-140" rx="60" ry="50" fill="#5A7D55" />
+      <ellipse cx="50" cy="-130" rx="50" ry="40" fill="#5A7D55" />
+    </g>
+
+    <!-- Detailed Motorbike -->
+    <g id="motorbike">
+      <circle cx="-35" cy="20" r="18" fill="#1C1C1C" />
+      <circle cx="-35" cy="20" r="10" fill="#555555" />
+      <circle cx="35" cy="20" r="18" fill="#1C1C1C" />
+      <circle cx="35" cy="20" r="10" fill="#555555" />
+
+      <path d="M-45,5 L-25,-10 L15,-10 L45,0 L50,15 L15,15 L-30,15 Z" fill="#2E4053" />
+      <path d="M-10,-10 C-10,-15 5,-15 5,-10 L0,5 Z" fill="#17202A" />
+
+      <!-- Detailed Rider -->
+      <path d="M-10,-5 Q-20,-20 -5,-35 Q5,-40 10,-30 L10,-5 Z" fill="#1A5276" />
+      <circle cx="0" cy="-45" r="10" fill="#FAD7A1" /> <!-- Head/Helmet -->
+      <path d="M-8,-45 Q0,-55 8,-45" fill="none" stroke="#2C3E50" stroke-width="4" stroke-linecap="round"/> <!-- Helmet -->
+      <path d="M10,-30 Q20,-15 25,-5" fill="none" stroke="#1A5276" stroke-width="6" stroke-linecap="round"/> <!-- Arm -->
+      <!-- Legs -->
+      <path d="M-5,-5 Q5,15 15,20" fill="none" stroke="#17202A" stroke-width="8" stroke-linecap="round"/>
+      
+      <!-- Headlight -->
+      <polygon points="50,5 90,-5 90,20" fill="#FFFBE0" filter="url(#softGlow)" opacity="0.6" />
+      <ellipse cx="50" cy="5" rx="4" ry="4" fill="#FFFFFF" />
+      <!-- Tail light -->
+      <ellipse cx="-45" cy="5" rx="3" ry="5" fill="#E74C3C" filter="url(#softGlow)" />
+    </g>
   </defs>
 
-  <!-- Sky Background -->
-  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#skyGrad)" />
+  
+  <circle cx="960" cy="350" r="150" fill="#FFF1D0" filter="url(#strongGlow)" opacity="0.9"/>
+  <circle cx="960" cy="350" r="300" fill="#FFC98A" opacity="0.4" filter="url(#strongGlow)"/>
 
-  <!-- Sun Setting -->
-  <circle cx="960" cy="500" r="300" fill="url(#sunGlow)"/>
-  <circle cx="960" cy="500" r="80" fill="#fff9e6"/>
+  <!-- City Skyline -->
+  <path d="M0,700 L80,500 L180,500 L180,700 Z" fill="#D38C74" opacity="0.4" />
+  <path d="M140,700 L140,400 L280,400 L280,450 L380,450 L380,700 Z" fill="#B9725C" opacity="0.5" />
+  <path d="M300,700 L300,550 L450,550 L450,700 Z" fill="#A05A45" opacity="0.6" />
+  
+  <path d="M1400,700 L1400,450 L1550,450 L1550,550 L1700,550 L1700,700 Z" fill="#B9725C" opacity="0.5" />
+  <path d="M1650,700 L1650,500 L1800,500 L1800,700 Z" fill="#A05A45" opacity="0.6" />
+  <path d="M1750,700 L1750,400 L1950,400 L1950,700 Z" fill="#D38C74" opacity="0.4" />
 
-  <!-- Distant Mountains/Hills -->
-  <path d="M 0 650 Q 200 580 400 620 T 800 650 T 1300 590 T 1920 660 L 1920 1080 L 0 1080 Z" fill="#6f525e" opacity="0.6"/>
-  <path d="M 0 680 Q 300 620 500 650 T 1000 680 T 1500 630 T 1920 690 L 1920 1080 L 0 1080 Z" fill="#523942" opacity="0.8"/>
+  <!-- Street Trees layered correctly behind the street -->
+  <use href="#bigTree" x="80" y="720" transform="scale(1.2)" />
+  <use href="#bigTree" x="300" y="700" transform="scale(1)" />
+  <use href="#bigTree" x="480" y="710" transform="scale(0.8)" />
+  <use href="#bigTree" x="1400" y="700" transform="scale(0.9)" />
+  <use href="#bigTree" x="1550" y="720" transform="scale(1.1)" />
+  <use href="#bigTree" x="1800" y="710" transform="scale(1.3)" />
 
-  <!-- Background Town / Nhà Ống (Tube Houses) -->
-  <!-- Left block -->
-  <rect x="100" y="550" width="80" height="250" fill="#2d2222"/>
-  <rect x="180" y="480" width="100" height="320" fill="#3a2727"/>
-  <rect x="280" y="520" width="90" height="280" fill="#2a1e1e"/>
-  <!-- Middle block -->
-  <rect x="700" y="600" width="120" height="200" fill="#362323"/>
-  <rect x="820" y="450" width="100" height="350" fill="#2d1c1c"/>
-  <rect x="920" y="520" width="110" height="280" fill="#3a2525"/>
-  <!-- Right block -->
-  <rect x="1400" y="510" width="110" height="290" fill="#291a1a"/>
-  <rect x="1510" y="460" width="90" height="340" fill="#382121"/>
-  <rect x="1600" y="570" width="130" height="230" fill="#2e1b1b"/>
+  <!-- The Road (Drawn higher to grounded properly) -->
+  <path d="M0,700 L1920,700 L1920,830 L0,830 Z" fill="#5F4F48" />
+  <path d="M0,830 L1920,830 L1920,1080 L0,1080 Z" fill="#4B3C35" /> <!-- Sidewalk -->
 
-  <!-- Windows (Yellow dots) -->
-  <g fill="#ffcc80" opacity="0.7">
-    <rect x="120" y="600" width="15" height="20"/> <rect x="150" y="600" width="15" height="20"/>
-    <rect x="200" y="520" width="20" height="30"/> <rect x="240" y="520" width="20" height="30"/>
-    <rect x="200" y="580" width="20" height="30"/>
-    <rect x="300" y="560" width="15" height="25"/> <rect x="330" y="560" width="15" height="25"/>
-    <rect x="840" y="480" width="25" height="35"/> <rect x="880" y="480" width="25" height="35"/>
-    <rect x="840" y="550" width="25" height="35"/> <rect x="880" y="550" width="25" height="35"/>
-    <rect x="1430" y="550" width="20" height="30"/>
-    <rect x="1530" y="500" width="20" height="30"/> <rect x="1560" y="500" width="20" height="30"/>
-    <rect x="1630" y="620" width="25" height="20"/> <rect x="1680" y="620" width="25" height="20"/>
-  </g>
+  <!-- Road dashed line -->
+  <path d="M0,765 L1920,765" stroke="#F1C40F" stroke-width="4" stroke-dasharray="30 20" opacity="0.5"/>
 
-  <!-- Electrical Poles & Wires -->
-  <g stroke="#1a110f" stroke-width="4" fill="none">
-    <path d="M 0 450 Q 400 600 850 480"/>
-    <path d="M 0 470 Q 400 620 850 500"/>
-    <path d="M 0 490 Q 400 640 850 520"/>
+  <!-- Motorbikes on the road (Grounded) -->
+  <use href="#motorbike" x="600" y="750" transform="scale(0.85)" />
+  <use href="#motorbike" x="1000" y="780" transform="scale(1)" />
+  <use href="#motorbike" x="1350" y="730" transform="scale(0.75)" />
+
+  <!-- Sidewalk Edge -->
+  <path d="M0,830 L1920,830" stroke="#908078" stroke-width="12" />
+
+  <!-- ==========================================
+       TRÀ ĐÁ VỈA HÈ (Left side - Iced Tea Stall) 
+       ========================================== -->
+  <g transform="translate(180, 930)">
+    <ellipse cx="100" cy="50" rx="220" ry="40" fill="#201815" opacity="0.5" filter="url(#softGlow)" />
     
-    <path d="M 850 480 Q 1400 620 1920 400"/>
-    <path d="M 850 500 Q 1400 640 1920 420"/>
-    <path d="M 850 520 Q 1400 660 1920 440"/>
+    <!-- Bà cụ (Detailed) -->
+    <path d="M -5,30 C -25,-10 10,-40 40,-10 L 45,40 Z" fill="#6C3483" /> <!-- Áo tía/tím -->
+    <circle cx="20" cy="-45" r="14" fill="#FAD7A1" /> <!-- Mặt -->
+    <polygon points="20,-65 -20,-35 60,-30" fill="#F5CBA7" stroke="#D35400" stroke-width="2" /> <!-- Nón lá -->
+    <path d="M -5,30 L 10,60 L 40,60 L 45,30 Z" fill="#1C2833" /> <!-- Quần đen -->
+    
+    <rect x="-10" y="55" width="40" height="15" fill="#2980B9" rx="3" /> <!-- Ghế xanh -->
+
+    <!-- Bàn trà đá -->
+    <rect x="70" y="10" width="130" height="18" fill="#E74C3C" rx="4" />
+    <rect x="80" y="28" width="10" height="40" fill="#C0392B" />
+    <rect x="180" y="28" width="10" height="40" fill="#C0392B" />
+
+    <!-- Đồ trên bàn -->
+    <path d="M180,-30 L170,-10 L190,-10 Z" fill="#BDC3C7" /> <!-- Phích nước nhôm -->
+    <rect x="170" y="-10" width="20" height="20" fill="#BDC3C7" />
+    <rect x="185" y="-20" width="10" height="25" fill="#E74C3C" rx="2"/> <!-- Tay cầm phích -->
+    
+    <!-- Ly thủy tinh -->
+    <rect x="100" y="-10" width="14" height="20" fill="#AED6F1" opacity="0.6" rx="2" />
+    <rect x="102" y="0" width="10" height="10" fill="#F1C40F" opacity="0.8" />
+    <rect x="120" y="-10" width="14" height="20" fill="#AED6F1" opacity="0.6" rx="2" />
+    <rect x="122" y="0" width="10" height="10" fill="#F1C40F" opacity="0.8" />
+    <rect x="140" y="-10" width="14" height="20" fill="#AED6F1" opacity="0.6" rx="2" />
+    <rect x="142" y="0" width="10" height="10" fill="#F1C40F" opacity="0.8" />
+
+    <!-- Điếu cày -->
+    <path d="M60,60 L30,-50" stroke="#D35400" stroke-width="12" stroke-linecap="round" />
+    <circle cx="45" cy="5" r="8" fill="#873600" /> <!-- Nõ điếu -->
+
+    <!-- Khách hàng -->
+    <g transform="translate(250, 0)">
+      <path d="M 20,-10 C 50,-40 60,10 20,20 L 5,50 L 30,50 L 45,20 Z" fill="#2874A6" /> <!-- Áo xanh -->
+      <circle cx="35" cy="-45" r="15" fill="#FAD7A1" /> <!-- Đầu -->
+      <path d="M20,-55 Q40,-65 50,-45" fill="none" stroke="#212F3D" stroke-width="5" /> <!-- Tóc -->
+      
+      <rect x="0" y="45" width="40" height="15" fill="#E74C3C" rx="3" /> <!-- Ghế đỏ -->
+    </g>
   </g>
-  <rect x="840" y="400" width="20" height="400" fill="#140d0a"/>
-  <!-- Transformers / insulators -->
-  <rect x="830" y="470" width="40" height="15" fill="#2d2222"/>
-  <rect x="830" y="410" width="40" height="30" fill="#221815"/>
 
-  <!-- Ground -->
-  <rect x="0" y="780" width="1920" height="300" fill="url(#ground)"/>
-  
-  <!-- Street Details (Midground) -->
-  <!-- Silhouettes of Trees -->
-  <path d="M -50 820 Q 50 650 150 780 Z" fill="#140f0c"/>
-  <circle cx="100" cy="700" r="80" fill="#140f0c"/>
-  <circle cx="180" cy="730" r="70" fill="#140f0c"/>
-  <circle cx="40" cy="680" r="90" fill="#140f0c"/>
-  
-  <path d="M 1750 850 Q 1850 620 1950 850 Z" fill="#140f0c"/>
-  <circle cx="1780" cy="680" r="100" fill="#140f0c"/>
-  <circle cx="1880" cy="650" r="120" fill="#140f0c"/>
-  
-  <!-- Market Stalls (Foreground Silhouettes) -->
-  <!-- Stall 1 -->
-  <rect x="350" y="750" width="150" height="50" fill="#2a1f1a"/>
-  <rect x="340" y="700" width="170" height="15" fill="#e53935" opacity="0.7"/> <!-- Red awning part -->
-  <rect x="370" y="700" width="110" height="15" fill="#1e88e5" opacity="0.6"/> <!-- Blue awning part -->
-  <path d="M 350 700 L 380 620 L 480 620 L 500 700 Z" fill="#1a120e"/>
-  
-  <!-- Stall 2 -->
-  <rect x="1200" y="770" width="200" height="60" fill="#231713"/>
-  <path d="M 1180 710 L 1230 630 L 1380 630 L 1410 710 Z" fill="#1c120e"/>
-  <rect x="1170" y="710" width="250" height="20" fill="#ffb300" opacity="0.5"/>
-  <rect x="1190" y="770" width="10" height="70" fill="#1a110e"/>
-  <rect x="1380" y="770" width="10" height="70" fill="#1a110e"/>
+  <!-- ==========================================
+       TIỆM RAU (Center - Vegetable Stand)
+       ========================================== -->
+  <g transform="translate(750, 960)">
+    <ellipse cx="140" cy="50" rx="230" ry="40" fill="#201815" opacity="0.5" filter="url(#softGlow)" />
+    
+    <!-- Thảm bạt -->
+    <polygon points="0,20 120,40 280,20 200,-10" fill="#2E86C1" opacity="0.9" />
+    <polygon points="30,30 140,50 300,30 220,0" fill="#21618C" opacity="0.9" />
 
-  <!-- Character Silhouettes (Atmospheric) -->
-  <!-- Bicycle moving left to right -->
-  <circle cx="700" cy="810" r="30" fill="none" stroke="#0a0705" stroke-width="6"/>
-  <circle cx="820" cy="810" r="30" fill="none" stroke="#0a0705" stroke-width="6"/>
-  <line x1="700" y1="810" x2="760" y2="760" stroke="#0a0705" stroke-width="8"/>
-  <line x1="820" y1="810" x2="750" y2="810" stroke="#0a0705" stroke-width="8"/>
-  <line x1="760" y1="760" x2="820" y2="810" stroke="#0a0705" stroke-width="8"/>
-  <!-- Rider -->
-  <path d="M 720 740 L 760 760 L 750 810" fill="none" stroke="#0a0705" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="725" cy="710" r="16" fill="#0a0705"/>
-  <path d="M 700 720 L 730 700 L 750 715 Z" fill="#0a0705"/> <!-- Conical hat -->
+    <!-- Rổ rá rơm -->
+    <ellipse cx="60" cy="15" rx="35" ry="15" fill="#D4AC0D" />
+    <ellipse cx="160" cy="25" rx="45" ry="20" fill="#D4AC0D" />
+    <ellipse cx="250" cy="10" rx="30" ry="12" fill="#D4AC0D" />
 
-  <!-- Someone walking dog (Anh and Cậu Vàng) -->
-  <!-- Anh -->
-  <rect x="1000" y="720" width="30" height="60" fill="#0a0705" rx="10"/>
-  <circle cx="1015" cy="690" r="15" fill="#0a0705"/>
-  <rect x="1005" y="780" width="8" height="40" fill="#0a0705"/>
-  <rect x="1020" y="780" width="8" height="40" fill="#0a0705"/>
-  <path d="M 1025 730 L 1050 760 L 1080 810" fill="none" stroke="#0a0705" stroke-width="6" stroke-dasharray="8 4"/> <!-- Leash -->
-  <!-- Cậu Vàng -->
-  <path d="M 1080 805 L 1110 805 L 1115 825 L 1105 825 M 1085 805 L 1080 825 L 1088 825" stroke="#0a0705" stroke-width="8" stroke-linecap="round" fill="none"/>
-  <ellipse cx="1095" cy="800" rx="18" ry="10" fill="#0a0705"/>
-  <circle cx="1115" cy="790" r="10" fill="#0a0705"/>
-  <!-- Dog tail -->
-  <path d="M 1080 795 Q 1070 780 1075 770" fill="none" stroke="#0a0705" stroke-width="5" stroke-linecap="round"/>
+    <!-- Layer Rau xanh / Cà chua chi tiết hơn -->
+    <!-- Rổ 1: Cà chua đỏ -->
+    <circle cx="50" cy="5" r="8" fill="#E74C3C" /><circle cx="65" cy="5" r="8" fill="#C0392B" />
+    <circle cx="55" cy="10" r="9" fill="#E74C3C" /><circle cx="70" cy="10" r="8" fill="#E74C3C" />
+    <circle cx="45" cy="15" r="8" fill="#E74C3C" /><circle cx="60" cy="15" r="9" fill="#C0392B" />
 
-  <!-- Foreground Vignette (Dark borders to frame the menu) -->
-  <rect x="0" y="0" width="400" height="1080" fill="url(#ground)" opacity="0.6"/>
-  <rect x="1520" y="0" width="400" height="1080" fill="url(#ground)" opacity="0.6"/>
-  
-  <rect x="0" y="0" width="1920" height="1080" fill="#000" opacity="0.1"/>
-  
+    <!-- Rổ 2: Rau củ xanh -->
+    <path d="M 120,25 Q 140,0 160,25 Q 140,40 120,25 Z" fill="#27AE60" />
+    <path d="M 140,20 Q 160,-10 180,20 Q 160,40 140,20 Z" fill="#1E8449" />
+    <path d="M 130,30 Q 150,5 170,30 Q 150,45 130,30 Z" fill="#145A32" />
+
+    <!-- Rổ 3: Cà rốt / Khoai -->
+    <ellipse cx="240" cy="5" rx="10" ry="5" fill="#E67E22" transform="rotate(30, 240, 5)" />
+    <ellipse cx="255" cy="5" rx="10" ry="5" fill="#D35400" transform="rotate(-20, 255, 5)" />
+    <ellipse cx="245" cy="12" rx="12" ry="6" fill="#E67E22" transform="rotate(10, 245, 12)" />
+    <ellipse cx="260" cy="10" rx="10" ry="5" fill="#D35400" transform="rotate(45, 260, 10)" />
+
+    <!-- Người bán rau -->
+    <path d="M 130,-15 C 100,-15 100,50 140,40 L 170,30 C 180,-10 160,-15 130,-15 Z" fill="#E74C3C" /> <!-- Áo hoa đỏ -->
+    <circle cx="120" cy="-35" r="14" fill="#FAD7A1" />
+    <polygon points="120,-55 80,-25 160,-20" fill="#F5CBA7" stroke="#D35400" stroke-width="2" /> <!-- Nón -->
+  </g>
+
+  <!-- ==========================================
+       SẠP THỊT LỢN (Right side - Meat Stall)
+       ========================================== -->
+  <g transform="translate(1330, 890)">
+    <ellipse cx="140" cy="70" rx="200" ry="40" fill="#201815" opacity="0.5" filter="url(#softGlow)" />
+    
+    <!-- Ô lớn che nắng -->
+    <rect x="135" y="-180" width="10" height="250" fill="#7F8C8D" /> <!-- Cột ô -->
+    <polygon points="-40,-160 140,-250 320,-160 220,-130 140,-140 60,-130" fill="#3498DB" />
+    <path d="M-40,-160 Q60,-130 140,-140 Q220,-130 320,-160" fill="none" stroke="#2980B9" stroke-width="4" />
+
+    <!-- Phản gỗ lớn -->
+    <rect x="30" y="-10" width="220" height="40" fill="#C0392B" rx="5" /> <!-- Bàn dày -->
+    <polygon points="30,-10 50,-40 270,-40 250,-10" fill="#D35400" /> <!-- Mặt phản -->
+    <rect x="40" y="30" width="20" height="45" fill="#78281F" /> <!-- Chân 1 -->
+    <rect x="220" y="30" width="20" height="45" fill="#78281F" /> <!-- Chân 2 -->
+
+    <!-- Chi tiết thịt lợn và xương -->
+    <!-- Miếng lớn treo (Giả lập dây thép) -->
+    <line x1="60" y1="-140" x2="60" y2="-80" stroke="#BDC3C7" stroke-width="2" />
+    <line x1="220" y1="-140" x2="220" y2="-90" stroke="#BDC3C7" stroke-width="2" />
+    <path d="M 40,-80 Q 60,-90 80,-80 L 80,-50 L 40,-50 Z" fill="#E74C3C" />
+    <path d="M 210,-90 Q 220,-100 230,-90 L 230,-50 L 210,-50 Z" fill="#E74C3C" />
+
+    <!-- Miếng trên bàn -->
+    <path d="M 70,-40 C 90,-50 120,-50  140,-35 C 130,-10 80,-10 70,-40 Z" fill="#CD6155" />
+    <path d="M 75,-35 C 90,-45 110,-45  120,-30" fill="none" stroke="#F5CBA7" stroke-width="4" /> <!-- Lớp mỡ -->
+    
+    <path d="M 160,-35 C 180,-45 200,-45 220,-30 C 210,-5 170,-5 160,-35 Z" fill="#A93226" />
+    
+    <circle cx="210" cy="-20" r="25" fill="#F1C40F" stroke="#D4AC0D" stroke-width="3" /> <!-- Thớt to -->
+    <path d="M 200,-40 L 220,-40 L 220,-15 L 200,-15 Z" fill="#BDC3C7" /> <!-- Con dao bầu -->
+    <rect x="220" y="-32" width="15" height="8" fill="#5D4037" /> <!-- Cán dao -->
+
+    <!-- Anh bán thịt (Detailed) -->
+    <path d="M 120,-100 C 140,-100 170,-80 160,10 L 100,20 C 90,-40 100,-80 120,-100 Z" fill="#2E4053" /> <!-- Người đứng -->
+    <path d="M 110,-60 L 170,-55 L 160,20 L 105,20 Z" fill="#F2F3F4" /> <!-- Tạp dề trắng ngà -->
+    <circle cx="130" cy="-110" r="16" fill="#FAD7A1" /> <!-- Đầu -->
+    <path d="M 115,-120 Q 130,-130 150,-120" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/> <!-- Tóc -->
+    
+    <!-- Tay mổ thịt -->
+    <path d="M 150,-80 Q 180,-60 190,-40" fill="none" stroke="#F5CBA7" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <!-- Đèn mờ dịu ảo -->
+  <circle cx="450" cy="500" r="6" fill="#FFFBE0" filter="url(#softGlow)" opacity="0.7" />
+  <circle cx="1050" cy="450" r="4" fill="#FFFBE0" filter="url(#softGlow)" opacity="0.5" />
+  <circle cx="1400" cy="550" r="5" fill="#F1C40F" filter="url(#softGlow)" opacity="0.6" />
 </svg>

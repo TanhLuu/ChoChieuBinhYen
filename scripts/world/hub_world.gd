@@ -387,8 +387,7 @@ func _add_modern_rustic_ground_props() -> void:
 	for x in range(120, int(world_size.x) - 100, 210):
 		_add_lantern_pole(Vector2(x, 532), x % 420 == 0)
 
-	_add_road_sign(Vector2(300, 560), "Cho Chieu")
-	_add_road_sign(Vector2(1760, 560), "Hub")
+
 
 
 func _add_fence_strip(start_x: float, y: float, count: int, spacing: float) -> void:
@@ -1146,17 +1145,127 @@ func _add_wall(rect: Rect2) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, world_size), Color(0.64, 0.81, 0.58), true)
-	draw_rect(Rect2(0, 560, world_size.x, 220), Color(0.72, 0.66, 0.53), true)
-	draw_rect(Rect2(0, 602, world_size.x, 136), Color(0.86, 0.78, 0.62), true)
-	draw_rect(Rect2(0, 620, world_size.x, 92), Color(0.91, 0.83, 0.67), true)
+	# === NỀN CỎ PHÍA TRÊN (khu chợ, y 0–560) ===
+	# Base layer — cỏ xanh buổi chiều ấm áp
+	draw_rect(Rect2(Vector2.ZERO, Vector2(world_size.x, 560)), Color(0.48, 0.72, 0.40), true)
+	# Lớp ánh nắng chiều nhạt hơn ở phần trên cùng
+	draw_rect(Rect2(0, 0, world_size.x, 200), Color(0.62, 0.86, 0.50, 0.22), true)
+	# Bóng mờ phía gần đường (cỏ đậm hơn)
+	draw_rect(Rect2(0, 420, world_size.x, 140), Color(0.38, 0.60, 0.30, 0.28), true)
 
-	for x in range(0, int(world_size.x), 56):
-		draw_rect(Rect2(x, 624 + int(sin(float(x) * 0.03) * 2.0), 36, 10), Color(0.77, 0.67, 0.51, 0.42), true)
+	# Gợn cỏ mịn — hàng 1 (cao)
+	for x in range(0, int(world_size.x), 20):
+		var jitter: float = sin(float(x) * 0.078) * 5.0
+		var h: int = 10 + int(sin(float(x) * 0.13) * 4.0)
+		draw_rect(Rect2(x, 100 + jitter, 3, h), Color(0.36, 0.58, 0.28, 0.32), true)
+	# Gợn cỏ — hàng 2
+	for x in range(10, int(world_size.x), 22):
+		var jitter: float = cos(float(x) * 0.061) * 4.0
+		draw_rect(Rect2(x, 280 + jitter, 3, 9), Color(0.42, 0.66, 0.33, 0.26), true)
+	# Gợn cỏ — hàng 3 (sát đường)
+	for x in range(0, int(world_size.x), 18):
+		var jitter: float = sin(float(x) * 0.047) * 3.0
+		draw_rect(Rect2(x, 490 + jitter, 3, 8), Color(0.46, 0.70, 0.36, 0.30), true)
 
-	for x in range(0, int(world_size.x), 74):
-		draw_line(Vector2(x, 608), Vector2(x + 28, 608), Color(0.95, 0.88, 0.7, 0.45), 2.0)
-		draw_line(Vector2(x + 20, 742), Vector2(x + 52, 742), Color(0.7, 0.6, 0.44, 0.35), 2.0)
+	# Vệt sáng mặt trời xen kẽ trên cỏ
+	for x in range(60, int(world_size.x), 320):
+		var lw: float = 140.0 + sin(float(x) * 0.03) * 40.0
+		var ly: float = 80.0 + sin(float(x) * 0.021) * 30.0
+		draw_rect(Rect2(x, ly, lw, 38), Color(0.82, 0.98, 0.66, 0.10), true)
+	for x in range(200, int(world_size.x), 360):
+		var lw: float = 110.0 + cos(float(x) * 0.04) * 30.0
+		draw_rect(Rect2(x, 330 + sin(float(x) * 0.028) * 20.0, lw, 28), Color(0.76, 0.96, 0.60, 0.08), true)
+
+	# === ĐƯỜNG / VỈA HÈ (y 560–780) ===
+
+	# ---- Vỉa hè trên (y 560–600) ----
+	draw_rect(Rect2(0, 560, world_size.x, 40), Color(0.82, 0.75, 0.60), true)
+	# Rìa trên/dưới vỉa hè
+	draw_rect(Rect2(0, 560, world_size.x, 5), Color(0.56, 0.50, 0.38, 0.45), true)
+	draw_rect(Rect2(0, 595, world_size.x, 5), Color(0.50, 0.44, 0.34, 0.40), true)
+	# Vân gạch lát — kẻ dọc
+	for x in range(0, int(world_size.x), 42):
+		draw_line(Vector2(x, 560), Vector2(x, 600), Color(0.60, 0.53, 0.41, 0.28), 1.5)
+	# Vân gạch lát — kẻ ngang
+	draw_line(Vector2(0, 574), Vector2(world_size.x, 574), Color(0.60, 0.53, 0.41, 0.20), 1.5)
+	draw_line(Vector2(0, 588), Vector2(world_size.x, 588), Color(0.60, 0.53, 0.41, 0.18), 1.5)
+	# Ánh sáng chiều loang trên vỉa hè
+	for x in range(40, int(world_size.x), 280):
+		draw_rect(Rect2(x, 563, 90.0 + sin(float(x) * 0.022) * 22.0, 26), Color(1.0, 0.92, 0.72, 0.09), true)
+
+	# ---- Gờ bê-tông trên (y 600–618) ----
+	draw_rect(Rect2(0, 600, world_size.x, 18), Color(0.58, 0.54, 0.46), true)
+	draw_line(Vector2(0, 600), Vector2(world_size.x, 600), Color(0.88, 0.82, 0.68, 0.55), 2.5)
+	draw_line(Vector2(0, 618), Vector2(world_size.x, 618), Color(0.34, 0.30, 0.26, 0.50), 2.0)
+
+	# ---- Mặt nhựa đường chính (y 618–728) ----
+	draw_rect(Rect2(0, 618, world_size.x, 110), Color(0.34, 0.31, 0.27), true)
+	# Lớp phản ánh nắng chiều — ấm giữa làn đường
+	draw_rect(Rect2(0, 635, world_size.x, 52), Color(0.45, 0.40, 0.32, 0.30), true)
+	# Texture mặt nhựa — hạt đá nhỏ hàng trên
+	for x in range(0, int(world_size.x), 9):
+		draw_rect(Rect2(x, 618 + int(sin(float(x) * 0.11) * 4.0), 2, 3), Color(0.26, 0.24, 0.20, 0.24), true)
+	# Texture mặt nhựa — hàng dưới
+	for x in range(4, int(world_size.x), 13):
+		draw_rect(Rect2(x, 690 + int(cos(float(x) * 0.09) * 3.0), 2, 3), Color(0.26, 0.24, 0.20, 0.20), true)
+	# Phản chiếu ánh hoàng hôn trên mặt đường (warm glow dài)
+	for x in range(0, int(world_size.x), 240):
+		var gw: float = 155.0 + sin(float(x) * 0.018) * 48.0
+		draw_rect(Rect2(x, 626, gw, 34), Color(0.96, 0.80, 0.48, 0.08), true)
+	# Vệt lốp xe mờ dọc đường
+	for x in range(40, int(world_size.x), 190):
+		draw_line(Vector2(x, 620), Vector2(x + 2, 726), Color(0.20, 0.18, 0.15, 0.16), 4.5)
+	for x in range(140, int(world_size.x), 200):
+		draw_line(Vector2(x, 620), Vector2(x + 1, 726), Color(0.20, 0.18, 0.15, 0.12), 3.0)
+
+	# ---- Vạch kẻ đường giữa — nét đứt vàng (y ~671) ----
+	for x in range(0, int(world_size.x), 90):
+		draw_rect(Rect2(x, 669, 56, 7), Color(0.97, 0.88, 0.28, 0.86), true)
+		draw_rect(Rect2(x, 676, 56, 2), Color(0.58, 0.52, 0.15, 0.38), true)
+
+	# ---- Gờ bê-tông dưới (y 728–746) ----
+	draw_rect(Rect2(0, 728, world_size.x, 18), Color(0.58, 0.54, 0.46), true)
+	draw_line(Vector2(0, 728), Vector2(world_size.x, 728), Color(0.34, 0.30, 0.26, 0.50), 2.0)
+	draw_line(Vector2(0, 746), Vector2(world_size.x, 746), Color(0.88, 0.82, 0.68, 0.50), 2.5)
+
+	# ---- Vỉa hè dưới (y 746–780) ----
+	draw_rect(Rect2(0, 746, world_size.x, 34), Color(0.72, 0.66, 0.52), true)
+	draw_rect(Rect2(0, 774, world_size.x, 6), Color(0.44, 0.40, 0.32, 0.38), true)
+	# Vân gạch
+	for x in range(0, int(world_size.x), 42):
+		draw_line(Vector2(x, 746), Vector2(x, 780), Color(0.54, 0.48, 0.38, 0.26), 1.5)
+	draw_line(Vector2(0, 760), Vector2(world_size.x, 760), Color(0.54, 0.48, 0.38, 0.18), 1.5)
+	draw_line(Vector2(0, 772), Vector2(world_size.x, 772), Color(0.54, 0.48, 0.38, 0.16), 1.5)
+
+	# === NỀN CỎ PHÍA DƯỚI (khu công viên, y 780–1300) ===
+	# Base layer xanh đậm hơn (bóng cây, chiều mát)
+	draw_rect(Rect2(0, 780, world_size.x, world_size.y - 780), Color(0.44, 0.68, 0.36), true)
+	# Lớp sáng hơn ở giữa công viên
+	draw_rect(Rect2(0, 860, world_size.x, 240), Color(0.55, 0.80, 0.46, 0.30), true)
+	# Viền sáng ngay dưới đường
+	draw_rect(Rect2(0, 780, world_size.x, 48), Color(0.50, 0.75, 0.42, 0.35), true)
+
+	# Gợn cỏ công viên — hàng sát đường
+	for x in range(0, int(world_size.x), 17):
+		var jitter: float = sin(float(x) * 0.082) * 6.0
+		draw_rect(Rect2(x, 798 + jitter, 3, 11 + int(cos(float(x) * 0.10) * 3.0)), Color(0.34, 0.56, 0.26, 0.36), true)
+	# Gợn cỏ — hàng giữa công viên
+	for x in range(0, int(world_size.x), 21):
+		var jitter: float = cos(float(x) * 0.065) * 5.0
+		draw_rect(Rect2(x, 1040 + jitter, 3, 9), Color(0.38, 0.62, 0.30, 0.28), true)
+	# Gợn cỏ — hàng cuối
+	for x in range(8, int(world_size.x), 19):
+		var jitter: float = sin(float(x) * 0.055) * 4.0
+		draw_rect(Rect2(x, 1230 + jitter, 3, 8), Color(0.34, 0.56, 0.26, 0.24), true)
+
+	# Vệt sáng dappled (bóng lá cây) trên bãi cỏ công viên
+	for x in range(80, int(world_size.x), 300):
+		var pw: float = 170.0 + sin(float(x) * 0.025) * 40.0
+		var ph: float = 65.0 + cos(float(x) * 0.038) * 20.0
+		draw_rect(Rect2(x, 880 + sin(float(x) * 0.019) * 35.0, pw, ph), Color(0.68, 0.92, 0.55, 0.13), true)
+	for x in range(220, int(world_size.x), 280):
+		var pw: float = 120.0 + cos(float(x) * 0.033) * 30.0
+		draw_rect(Rect2(x, 1100 + cos(float(x) * 0.022) * 40.0, pw, 50), Color(0.60, 0.88, 0.48, 0.10), true)
 
 	if _show_gate_prompt:
 		draw_string(ThemeDB.fallback_font, gate_to_darkworld + Vector2(-138, 102), "Cánh cửa thần kì [E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.98, 0.92, 1.0))

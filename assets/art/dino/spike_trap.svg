@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 58" width="130" height="58">
+  <defs>
+    <linearGradient id="spike" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#37474F"/>
+      <stop offset="45%" stop-color="#607D8B"/>
+      <stop offset="90%" stop-color="#B0BEC5"/>
+      <stop offset="100%" stop-color="#ECEFF1"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6D4C41"/>
+      <stop offset="100%" stop-color="#3E2723"/>
+    </linearGradient>
+    <linearGradient id="base2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4E342E"/>
+      <stop offset="50%" stop-color="#6D4C41"/>
+      <stop offset="100%" stop-color="#4E342E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Stone platform base (3D look) -->
+  <!-- Bottom face -->
+  <path d="M 8 57 L 122 57 L 118 50 L 12 50 Z" fill="#3E2723" stroke="#1A0000" stroke-width="1"/>
+  <!-- Top face -->
+  <path d="M 12 50 L 118 50 L 116 38 L 14 38 Z" fill="url(#base2)" stroke="#3E2723" stroke-width="1.2"/>
+  <!-- Base side cracks -->
+  <line x1="30" y1="38" x2="27" y2="57" stroke="#3E2723" stroke-width="0.8" opacity="0.5"/>
+  <line x1="60" y1="38" x2="57" y2="57" stroke="#3E2723" stroke-width="0.8" opacity="0.5"/>
+  <line x1="90" y1="38" x2="87" y2="57" stroke="#3E2723" stroke-width="0.8" opacity="0.5"/>
+  <line x1="108" y1="38" x2="106" y2="57" stroke="#3E2723" stroke-width="0.8" opacity="0.5"/>
+  <!-- Stone texture lines -->
+  <path d="M 20 44 Q 40 42 55 44" stroke="#5D4037" stroke-width="0.7" fill="none" opacity="0.5"/>
+  <path d="M 70 43 Q 85 41 100 43" stroke="#5D4037" stroke-width="0.7" fill="none" opacity="0.5"/>
+
+  <!-- SPIKE 1 (left, medium) -->
+  <polygon points="14,38 22,38 18,11" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="18" y1="38" x2="18" y2="13" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- SPIKE 2 (medium-tall) -->
+  <polygon points="26,38 36,38 31,7" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="31" y1="38" x2="31" y2="9" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- SPIKE 3 (tallest) -->
+  <polygon points="40,38 52,38 46,3" fill="url(#spike)" stroke="#263238" stroke-width="1.3"/>
+  <line x1="46" y1="38" x2="46" y2="5" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+  <!-- Slight shine on tallest spike -->
+  <path d="M 44 38 L 43 8 L 45 10" stroke="#ECEFF1" stroke-width="0.8" fill="none" opacity="0.5"/>
+
+  <!-- SPIKE 4 (medium-tall) -->
+  <polygon points="56,38 66,38 61,5" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="61" y1="38" x2="61" y2="7" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- SPIKE 5 (tallest) -->
+  <polygon points="70,38 82,38 76,2" fill="url(#spike)" stroke="#263238" stroke-width="1.3"/>
+  <line x1="76" y1="38" x2="76" y2="4" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+  <!-- Shine on tallest spike -->
+  <path d="M 74 38 L 73 5 L 75 7" stroke="#ECEFF1" stroke-width="0.8" fill="none" opacity="0.5"/>
+
+  <!-- SPIKE 6 (medium) -->
+  <polygon points="86,38 96,38 91,8" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="91" y1="38" x2="91" y2="10" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- SPIKE 7 (medium-short) -->
+  <polygon points="100,38 110,38 105,10" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="105" y1="38" x2="105" y2="12" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- SPIKE 8 (shortest right) -->
+  <polygon points="112,38 120,38 116,14" fill="url(#spike)" stroke="#263238" stroke-width="1.2"/>
+  <line x1="116" y1="38" x2="116" y2="16" stroke="#CFD8DC" stroke-width="0.8" opacity="0.4"/>
+
+  <!-- Danger hazard marks on base -->
+  <path d="M 42 46 L 46 42 L 50 46" stroke="#FF6F00" stroke-width="1.2" fill="none" opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 72 46 L 76 42 L 80 46" stroke="#FF6F00" stroke-width="1.2" fill="none" opacity="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

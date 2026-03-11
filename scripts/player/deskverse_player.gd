@@ -251,23 +251,37 @@ func _play_damage_feedback() -> void:
 
 
 func _play_cleaver_slash_effect() -> void:
-	var slash := Polygon2D.new()
-	slash.name = "SlashFx_%d" % _slash_seed
-	_slash_seed += 1
-	slash.color = Color(1.0, 0.92, 0.72, 0.95)
-	var circle_points: PackedVector2Array = PackedVector2Array()
-	var radius: float = 34.0
-	for i in 20:
-		var angle: float = TAU * float(i) / 20.0
-		circle_points.append(Vector2(cos(angle), sin(angle)) * radius)
-	slash.polygon = circle_points
 	var attack_dir: Vector2 = facing.normalized()
 	if attack_dir == Vector2.ZERO:
 		attack_dir = Vector2.RIGHT
-	slash.position = attack_dir * 58.0
+
+	# Vệt trắng chém mỏng dạng vòng cung
+	var slash := Polygon2D.new()
+	slash.name = "SlashFx_%d" % _slash_seed
+	_slash_seed += 1
+
+	var arc_half_deg := 60.0
+	var r_inner := 48.0
+	var r_outer := 72.0
+	var steps := 16
+	var base_angle := attack_dir.angle()
+	var arc_points := PackedVector2Array()
+
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var a := base_angle + deg_to_rad(-arc_half_deg + t * arc_half_deg * 2.0)
+		arc_points.append(Vector2(cos(a), sin(a)) * r_outer)
+	for i in range(steps + 1):
+		var t := float(i) / float(steps)
+		var a := base_angle + deg_to_rad(arc_half_deg - t * arc_half_deg * 2.0)
+		arc_points.append(Vector2(cos(a), sin(a)) * r_inner)
+
+	slash.polygon = arc_points
+	slash.color = Color(1.0, 1.0, 1.0, 0.9)
 	add_child(slash)
 
 	var fx_tween := create_tween()
-	fx_tween.parallel().tween_property(slash, "scale", Vector2(1.22, 1.22), 0.08)
+	fx_tween.parallel().tween_property(slash, "rotation", deg_to_rad(12.0), 0.10)
+	fx_tween.parallel().tween_property(slash, "scale", Vector2(1.12, 1.12), 0.10)
 	fx_tween.parallel().tween_property(slash, "modulate:a", 0.0, 0.12)
 	fx_tween.tween_callback(slash.queue_free)

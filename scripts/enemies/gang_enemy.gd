@@ -32,6 +32,8 @@ var boss_damage_max: float = 8.0
 var boss_keep_distance: float = 96.0
 var boss_chase_distance: float = 220.0
 var _skill_flash_tween: Tween
+var _walk_tween: Tween
+var _last_moving: bool = false
 var _name_tag: Label
 var _vfx_particles: CPUParticles2D
 var profile_texture: Texture2D
@@ -103,6 +105,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	sprite.flip_h = velocity.x < 0.0
+	_update_walk_animation()
 
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	var attack_range: float = 48.0 if is_boss else 36.0
@@ -172,16 +175,15 @@ func _do_contact_attack() -> void:
 		AudioManager.play_sfx("enemy_hit")
 	var damage: float
 	if is_boss:
-		# Boss đánh 5–10 máu tùy loại
 		damage = randf_range(boss_damage_min, boss_damage_max)
 		if skill_id == "poison":
 			damage *= 1.1
 	else:
-		# Lính thường đánh theo contact_damage được scale theo tier
 		damage = randf_range(contact_damage * 0.75, contact_damage)
 		if skill_id == "poison":
 			damage *= 1.1
 	_apply_damage_to_player(damage)
+	_play_attack_vfx()
 
 
 func _try_cast_skill(to_target: Vector2) -> void:
@@ -266,6 +268,49 @@ func _apply_damage_to_player(amount: float, true_damage: bool = false) -> void:
 		target.take_damage(final_damage)
 
 
+func _update_walk_animation() -> void:
+	var moving: bool = velocity.length_squared() > 300.0
+	if moving == _last_moving:
+		return
+	_last_moving = moving
+	if moving:
+		_start_walk_animation()
+	else:
+		_stop_walk_animation()
+
+
+func _start_walk_animation() -> void:
+	if sprite == null:
+		return
+	if _walk_tween != null:
+		_walk_tween.kill()
+	var bs := Vector2.ONE * 0.98
+	sprite.scale = bs
+	sprite.position.y = 0.0
+	_walk_tween = create_tween()
+	_walk_tween.set_loops()
+	# Squish khi chân giậm, stretch khi bước lên — tạo cảm giác nặng nề
+	_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.86, bs.y * 1.18), 0.13)
+	_walk_tween.parallel().tween_property(sprite, "position:y", -7.0, 0.13)
+	_walk_tween.tween_property(sprite, "scale", bs, 0.09)
+	_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
+	_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.12, bs.y * 0.86), 0.11)
+	_walk_tween.parallel().tween_property(sprite, "position:y", 4.0, 0.11)
+	_walk_tween.tween_property(sprite, "scale", bs, 0.09)
+	_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
+
+
+func _stop_walk_animation() -> void:
+	if _walk_tween != null:
+		_walk_tween.kill()
+		_walk_tween = null
+	if sprite == null:
+		return
+	var rt := create_tween()
+	rt.tween_property(sprite, "scale", Vector2.ONE * 0.98, 0.08)
+	rt.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
+
+
 func _apply_profile_visuals() -> void:
 	if sprite != null:
 		var tex: Texture2D = _resolve_role_texture()
@@ -279,6 +324,33 @@ func _apply_profile_visuals() -> void:
 	if _vfx_particles != null:
 		_vfx_particles.color = skill_color.lightened(0.15)
 		_vfx_particles.amount = 10 if !is_boss else 16
+
+
+func _play_attack_vfx() -> void:
+	if target == null or !is_inside_tree():
+		return
+	var to_target := (target.global_position - global_position).normalized()
+	var slash := Polygon2D.new()
+	var pts := PackedVector2Array()
+	var base_angle: float = to_target.angle()
+	var arc_half: float = deg_to_rad(55.0 if !is_boss else 72.0)
+	var r_in: float  = 12.0 if !is_boss else 22.0
+	var r_out: float = 28.0 if !is_boss else 52.0
+	var steps: int = 12
+	for i in steps:
+		var a := base_angle - arc_half + float(i) * (arc_half * 2.0 / float(steps - 1))
+		pts.append(Vector2(cos(a), sin(a)) * r_in)
+	for i in range(steps - 1, -1, -1):
+		var a := base_angle - arc_half + float(i) * (arc_half * 2.0 / float(steps - 1))
+		pts.append(Vector2(cos(a), sin(a)) * r_out)
+	slash.polygon = pts
+	slash.color = skill_color.lightened(0.45) if is_boss else Color(1.0, 0.88, 0.50, 0.90)
+	slash.z_index = 5
+	add_child(slash)
+	var fx := create_tween()
+	fx.parallel().tween_property(slash, "scale", Vector2(1.30, 1.30), 0.07)
+	fx.parallel().tween_property(slash, "modulate:a", 0.0, 0.14)
+	fx.tween_callback(slash.queue_free)
 
 
 func _play_skill_flash(scale_mul: float) -> void:

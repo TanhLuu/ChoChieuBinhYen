@@ -240,14 +240,82 @@ const MAP_CHARACTER_TEXTURES := {
 }
 
 const MAP_BOSS_TEXTURES := {
-	"hem_neon": ["res://assets/art/darkworld_chars/boss_neon_overlord.svg"],
-	"kho_hang": ["res://assets/art/darkworld_chars/boss_kho_hang.svg"],
-	"dojo_ngam": ["res://assets/art/darkworld_chars/boss_dojo_master.svg"],
-	"song_bai": ["res://assets/art/darkworld_chars/boss_song_bai.svg"],
-	"ben_cang_den": ["res://assets/art/darkworld_chars/boss_ben_cang.svg"],
-	"pho_bao_ke": ["res://assets/art/darkworld_chars/boss_pho_bao_ke.svg"],
-	"cho_dem_mafia": ["res://assets/art/darkworld_chars/boss_cho_dem.svg"],
-	"thanh_dia_yakuza": ["res://assets/art/darkworld_chars/boss_yakuza_oyabun.svg"]
+	"hem_neon": [
+		"res://assets/art/darkworld_chars/boss_neon_overlord.svg",
+		"res://assets/art/darkworld_chars/boss_pho_bao_ke.svg"
+	],
+	"kho_hang": [
+		"res://assets/art/darkworld_chars/boss_kho_hang.svg",
+		"res://assets/art/darkworld_chars/kho_hang_guard.svg"
+	],
+	"dojo_ngam": [
+		"res://assets/art/darkworld_chars/boss_dojo_master.svg",
+		"res://assets/art/darkworld_chars/dojo_ngam_shadow.svg"
+	],
+	"song_bai": [
+		"res://assets/art/darkworld_chars/boss_song_bai.svg",
+		"res://assets/art/darkworld_chars/song_bai_suit.svg"
+	],
+	"ben_cang_den": [
+		"res://assets/art/darkworld_chars/boss_ben_cang.svg",
+		"res://assets/art/darkworld_chars/ben_cang_sniper.svg"
+	],
+	"pho_bao_ke": [
+		"res://assets/art/darkworld_chars/boss_pho_bao_ke.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_collector.svg"
+	],
+	"cho_dem_mafia": [
+		"res://assets/art/darkworld_chars/boss_cho_dem.svg",
+		"res://assets/art/darkworld_chars/cho_dem_mask.svg"
+	],
+	"thanh_dia_yakuza": [
+		"res://assets/art/darkworld_chars/thanh_dia_ronin.svg",
+		"res://assets/art/darkworld_chars/boss_yakuza_oyabun.svg"
+	]
+}
+
+# Định nghĩa cá tính riêng cho từng boss theo map: role_id, skill, màu, kiểu animation, đánh xa/gần
+const MAP_BOSS_OVERRIDES := {
+	# Map 1 — Hẻm Neon
+	"hem_neon": [
+		{"role_id": "boss_overlord",    "skill": "frenzy",   "color": Color(0.98, 0.22, 0.14), "anim_style": "lean",   "is_ranged": false},
+		{"role_id": "boss_shadow",      "skill": "shadow",   "color": Color(0.46, 0.18, 0.94), "anim_style": "glitch", "is_ranged": false},
+	],
+	# Map 2 — Kho Hàng: trùm tank canh kho + kẻ bắn độc từ xa
+	"kho_hang": [
+		{"role_id": "boss_smuggler",    "skill": "guard",    "color": Color(0.55, 0.78, 0.98), "anim_style": "charge", "is_ranged": false},
+		{"role_id": "boss_foreman",     "skill": "burst",    "color": Color(0.58, 0.92, 0.70), "anim_style": "pulse",  "is_ranged": true},
+	],
+	# Map 3 — Dojo Ngầm: võ sư kiếm đạo + sát thủ tàng hình
+	"dojo_ngam": [
+		{"role_id": "boss_dojo_master", "skill": "warlord",  "color": Color(0.92, 0.58, 0.36), "anim_style": "spin",   "is_ranged": false},
+		{"role_id": "boss_dojo_blade",  "skill": "shadow",   "color": Color(0.82, 0.55, 0.98), "anim_style": "float",  "is_ranged": false},
+	],
+	# Map 4 — Sòng Bài: ông trùm sòng bài bắn xa + tên đòi nợ cận chiến
+	"song_bai": [
+		{"role_id": "boss_casino_king", "skill": "overlord", "color": Color(0.98, 0.82, 0.34), "anim_style": "sway",   "is_ranged": true},
+		{"role_id": "boss_debt_enforce","skill": "stomp",    "color": Color(0.96, 0.38, 0.34), "anim_style": "charge", "is_ranged": false},
+	],
+	# Map 5 — Bến Cảng Đen: thuyền trưởng bắn xa + đội trưởng cần cẩu cận chiến
+	"ben_cang_den": [
+		{"role_id": "boss_harbor_capt", "skill": "burst",    "color": Color(0.52, 0.76, 0.98), "anim_style": "orbit",  "is_ranged": true},
+		{"role_id": "boss_crane_chief", "skill": "stomp",    "color": Color(0.74, 0.92, 0.54), "anim_style": "lean",   "is_ranged": false},
+	],
+	# Map 6 — Phố Bảo Kê: trùm cận chiến tank + sát thủ đêm bắn xa blink
+	"pho_bao_ke": [
+		{"role_id": "boss_protector",   "skill": "overlord", "color": Color(0.98, 0.50, 0.34), "anim_style": "charge", "is_ranged": false},
+		{"role_id": "boss_night_blade", "skill": "shadow",   "color": Color(0.70, 0.40, 0.98), "anim_style": "float",  "is_ranged": true},
+	],
+	# Map 7 — Chợ Đêm Mafia: chủ chợ bắn xa + trưởng sát thủ cận chiến
+	"cho_dem_mafia": [
+		{"role_id": "boss_market_lord", "skill": "burst",    "color": Color(0.86, 0.54, 0.98), "anim_style": "pulse",  "is_ranged": true},
+		{"role_id": "boss_shadow_chief","skill": "warlord",  "color": Color(0.30, 0.26, 0.98), "anim_style": "glitch", "is_ranged": false},
+	],
+	# Map 8 — Thánh Địa Yakuza: phó trưởng kiếm đạo + ông trùm oyabun (boss cuối)
+	"thanh_dia_yakuza": [
+		{"role_id": "boss_yakuza_sub",  "skill": "warlord",  "color": Color(0.96, 0.58, 0.36), "anim_style": "spin",   "is_ranged": false},
+		{"role_id": "boss_oyabun",      "skill": "overlord", "color": Color(0.99, 0.82, 0.38), "anim_style": "sway",   "is_ranged": false},
+	],
 }
 
 const MAP_BACKGROUND_TEXTURES := {
@@ -603,6 +671,7 @@ func _generate_spawn_profiles() -> void:
 		{"role_id": "boss_warlord", "skill": "warlord", "color": Color(0.96, 0.67, 0.44)},
 		{"role_id": "boss_shadow", "skill": "shadow", "color": Color(0.9, 0.56, 0.98)}
 	]
+	var map_boss_overrides: Array = MAP_BOSS_OVERRIDES.get(_active_map_id, []) as Array
 	var boss_texture_pool: Array[String] = []
 	var raw_boss_textures: Array = MAP_BOSS_TEXTURES.get(_active_map_id, MAP_BOSS_TEXTURES.get("hem_neon", [])) as Array
 	for boss_texture_value in raw_boss_textures:
@@ -612,7 +681,7 @@ func _generate_spawn_profiles() -> void:
 		if bosses.size() > 0:
 			boss_name = String(bosses[boss_index % bosses.size()])
 		var boss_pos: Vector2 = boss_positions[boss_index]
-		var boss_role: Dictionary = boss_templates[boss_index % boss_templates.size()]
+		var boss_role: Dictionary = (map_boss_overrides[boss_index] as Dictionary) if boss_index < map_boss_overrides.size() else boss_templates[boss_index % boss_templates.size()]
 		var boss_texture_path: String = ""
 		if !boss_texture_pool.is_empty():
 			boss_texture_path = boss_texture_pool[boss_index % boss_texture_pool.size()]
@@ -971,42 +1040,82 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# HẺM NEON — hẻm hẹp tối, đèn neon sặc sỡ, xe cộ nhếch nhác
 		# ══════════════════════════════════════════════════════
 		"hem_neon":
-			# con đường hẻm trung tâm
-			_draw_street_with_sidewalk(620, 120, Color(0.14, 0.11, 0.18), Color(0.66, 0.36, 0.82), Color(0.95, 0.42, 0.98))
-			# khối nhà bên trái hẻm (phía bắc)
-			_draw_alley_wall(Rect2(0, 0, 440, 540), Color(0.2, 0.12, 0.26), Color(0.82, 0.36, 0.92))
-			_draw_alley_wall(Rect2(720, 0, 580, 480), Color(0.18, 0.1, 0.24), Color(0.56, 0.28, 0.82))
-			_draw_alley_wall(Rect2(1600, 0, 480, 520), Color(0.2, 0.12, 0.27), Color(0.78, 0.32, 0.9))
-			# khối nhà bên phải hẻm (phía nam)
-			_draw_alley_wall(Rect2(0, 880, 440, 520), Color(0.22, 0.12, 0.28), Color(0.72, 0.28, 0.86))
-			_draw_alley_wall(Rect2(720, 920, 560, 480), Color(0.19, 0.11, 0.26), Color(0.58, 0.26, 0.8))
-			_draw_alley_wall(Rect2(1600, 900, 480, 500), Color(0.21, 0.12, 0.28), Color(0.76, 0.3, 0.9))
-			# cổng neon đầu hẻm
-			_draw_neon_arch(720, 540, 200, "HEM 22", Color(0.98, 0.36, 0.96))
-			_draw_neon_arch(1200, 540, 220, "ZONE", Color(0.42, 0.88, 1.0))
-			_draw_neon_arch(1680, 540, 200, "BOSS", Color(0.98, 0.72, 0.3))
-			# bảng hiệu neon
-			_draw_neon_sign(Rect2(100, 400, 150, 42), "CLUB 99", Color(0.98, 0.4, 0.96))
-			_draw_neon_sign(Rect2(800, 360, 180, 42), "BAR DEM", Color(0.42, 0.88, 1.0))
-			_draw_neon_sign(Rect2(1300, 380, 170, 42), "KARAOKE", Color(0.98, 0.82, 0.38))
-			_draw_neon_sign(Rect2(1650, 400, 180, 42), "VIP ZONE", Color(0.68, 0.44, 0.98))
-			# xe bỏ dọc hẻm
-			_draw_vehicle(Rect2(560, 660, 108, 48), Color(0.84, 0.32, 0.72))
-			_draw_vehicle(Rect2(820, 650, 108, 48), Color(0.36, 0.46, 0.9))
-			_draw_vehicle(Rect2(1360, 660, 108, 48), Color(0.7, 0.28, 0.28))
-			_draw_vehicle(Rect2(1700, 650, 108, 48), Color(0.28, 0.6, 0.52))
-			# dây đèn lồng treo ngang hẻm
-			_draw_lantern_string(0, world_size.x, 560, Color(0.96, 0.3, 0.3))
-			_draw_lantern_string(0, world_size.x, 860, Color(0.96, 0.56, 0.22))
-			# bóng người
-			_draw_npc_silhouette(Vector2(700, 595), Color(0.94, 0.78, 0.66))
-			_draw_npc_silhouette(Vector2(780, 600), Color(0.74, 0.88, 0.98))
-			_draw_npc_silhouette(Vector2(1180, 590), Color(0.92, 0.84, 0.72))
-			_draw_npc_silhouette(Vector2(1720, 600), Color(0.86, 0.74, 0.96))
-			# spotlight từ trên rọi xuống
-			_draw_spotlight(Vector2(440, 540), Color(0.98, 0.4, 0.96))
-			_draw_spotlight(Vector2(1160, 540), Color(0.42, 0.88, 1.0))
-			_draw_spotlight(Vector2(1840, 540), Color(0.98, 0.72, 0.3))
+			# ── nền tối âm u ──
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.06, 0.05, 0.06), true)
+
+			# ── mặt đường ướt, vũng nước phản sáng ──
+			_draw_street_with_sidewalk(608, 138, Color(0.12, 0.10, 0.11), Color(0.52, 0.26, 0.58), Color(0.97, 0.70, 0.28))
+			for _px in [300, 560, 820, 1140, 1480, 1780, 2060]:
+				draw_rect(Rect2(float(_px), 632.0, 88.0, 14.0), Color(0.97, 0.70, 0.28, 0.13), true)
+				draw_rect(Rect2(float(_px) + 8, 642.0, 68.0, 6.0), Color(0.96, 0.42, 0.78, 0.07), true)
+
+			# ── tường / nhà hai bên hẻm — gạch đỏ nâu ──
+			_draw_alley_wall(Rect2(0,    0, 380, 520), Color(0.23, 0.12, 0.10), Color(0.96, 0.44, 0.22))
+			_draw_alley_wall(Rect2(620,  0, 480, 490), Color(0.21, 0.11, 0.13), Color(0.90, 0.26, 0.36))
+			_draw_alley_wall(Rect2(1360, 0, 440, 505), Color(0.22, 0.12, 0.10), Color(0.94, 0.60, 0.22))
+			_draw_alley_wall(Rect2(1960, 0, 440, 510), Color(0.20, 0.11, 0.12), Color(0.88, 0.30, 0.30))
+			_draw_alley_wall(Rect2(0,    878, 380, 522), Color(0.24, 0.13, 0.10), Color(0.94, 0.42, 0.20))
+			_draw_alley_wall(Rect2(578,  896, 500, 504), Color(0.21, 0.12, 0.13), Color(0.88, 0.28, 0.36))
+			_draw_alley_wall(Rect2(1340, 878, 440, 522), Color(0.22, 0.12, 0.10), Color(0.92, 0.58, 0.22))
+			_draw_alley_wall(Rect2(1920, 896, 480, 504), Color(0.21, 0.12, 0.12), Color(0.88, 0.32, 0.28))
+
+			# ── cổng neon đầu hẻm ──
+			_draw_neon_arch(740,  528, 220, "HEM 22",   Color(0.98, 0.48, 0.22))
+			_draw_neon_arch(1200, 528, 240, "CANH BAO", Color(0.22, 0.88, 0.94))
+			_draw_neon_arch(1740, 528, 220, "BOSS",     Color(0.98, 0.18, 0.28))
+
+			# ── bảng hiệu ──
+			_draw_neon_sign(Rect2(80,   376, 162, 46), "QUAN AN",  Color(0.98, 0.56, 0.22))
+			_draw_neon_sign(Rect2(740,  358, 174, 46), "KAR4OKE",  Color(0.22, 0.88, 0.96))
+			_draw_neon_sign(Rect2(1260, 378, 152, 46), "POOL BAR", Color(0.96, 0.22, 0.46))
+			_draw_neon_sign(Rect2(1840, 378, 164, 46), "VIP ONLY", Color(0.90, 0.76, 0.22))
+
+			# ── thùng phuy lửa — ánh cam đỏ ──
+			for _bx in [460.0, 730.0, 1050.0, 1390.0, 1690.0, 1990.0]:
+				draw_rect(Rect2(_bx, 696.0, 28.0, 36.0), Color(0.24, 0.20, 0.16), true)
+				draw_rect(Rect2(_bx, 694.0, 28.0,  6.0), Color(0.38, 0.28, 0.20), true)
+				draw_rect(Rect2(_bx + 4, 672.0, 20.0, 28.0), Color(0.98, 0.46, 0.12, 0.76), true)
+				draw_rect(Rect2(_bx + 7, 660.0, 14.0, 18.0), Color(0.98, 0.84, 0.24, 0.68), true)
+				draw_rect(Rect2(_bx + 10, 654.0, 8.0, 12.0), Color(1.0, 0.97, 0.74, 0.55), true)
+				draw_rect(Rect2(_bx - 10, 638.0, 48.0, 76.0), Color(0.98, 0.52, 0.14, 0.09), true)
+
+			# ── thùng rác góc tường ──
+			for _rx in [170.0, 490.0, 940.0, 1420.0, 1760.0, 2090.0]:
+				draw_rect(Rect2(_rx, 746.0, 32.0, 38.0), Color(0.28, 0.22, 0.18), true)
+				draw_rect(Rect2(_rx - 2, 742.0, 36.0, 8.0), Color(0.38, 0.30, 0.22), true)
+				draw_rect(Rect2(_rx - 10, 778.0, 52.0, 8.0), Color(0.20, 0.18, 0.16, 0.7), true)
+
+			# ── xe máy hỏng dọc hẻm ──
+			_draw_vehicle(Rect2(520,  646, 112, 52), Color(0.76, 0.24, 0.20))
+			_draw_vehicle(Rect2(840,  650, 112, 52), Color(0.24, 0.42, 0.82))
+			_draw_vehicle(Rect2(1330, 646, 112, 52), Color(0.56, 0.20, 0.20))
+			_draw_vehicle(Rect2(1660, 650, 112, 52), Color(0.20, 0.50, 0.44))
+
+			# ── dây đèn lồng đỏ + cam treo dọc hẻm ──
+			_draw_lantern_string(0.0, world_size.x, 548.0, Color(0.98, 0.20, 0.18))
+			_draw_lantern_string(0.0, world_size.x, 868.0, Color(0.96, 0.56, 0.16))
+
+			# ── hàng rào kẽm gai kẽ hở ──
+			_draw_electric_fence(380.0,  620.0,  530.0, Color(0.62, 0.58, 0.54))
+			_draw_electric_fence(1100.0, 1360.0, 530.0, Color(0.62, 0.58, 0.54))
+			_draw_electric_fence(378.0,  578.0,  900.0, Color(0.62, 0.58, 0.54))
+			_draw_electric_fence(1078.0, 1340.0, 900.0, Color(0.62, 0.58, 0.54))
+
+			# ── đèn đường vàng cam ──
+			for _lx in [280, 680, 1060, 1440, 1820, 2180]:
+				_draw_lamp(Vector2(float(_lx), 600.0), Color(0.98, 0.72, 0.30))
+
+			# ── bóng người đứng rình rập ──
+			_draw_npc_silhouette(Vector2(600,  588), Color(0.96, 0.72, 0.58))
+			_draw_npc_silhouette(Vector2(820,  596), Color(0.62, 0.88, 0.98))
+			_draw_npc_silhouette(Vector2(1240, 588), Color(0.96, 0.78, 0.64))
+			_draw_npc_silhouette(Vector2(1680, 594), Color(0.90, 0.58, 0.90))
+			_draw_npc_silhouette(Vector2(1940, 590), Color(0.94, 0.68, 0.56))
+
+			# ── spotlight vàng / xanh / đỏ ──
+			_draw_spotlight(Vector2(400,  530), Color(0.98, 0.62, 0.26))
+			_draw_spotlight(Vector2(1160, 530), Color(0.22, 0.88, 0.96))
+			_draw_spotlight(Vector2(1880, 530), Color(0.98, 0.20, 0.30))
 
 		# ══════════════════════════════════════════════════════
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng

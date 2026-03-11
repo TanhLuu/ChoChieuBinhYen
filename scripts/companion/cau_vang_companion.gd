@@ -133,7 +133,7 @@ func _try_support_howl() -> bool:
 # KỸ NĂNG CHỦ ĐỘNG (phím Z)
 # ───────────────────────────────────────────────
 var commanded_skill_cd: float = 0.0
-const COMMANDED_SKILL_COOLDOWN: float = 7.0
+const COMMANDED_SKILL_COOLDOWN: float = 3.0
 
 ## Kỹ năng chủ động: THUNDER BARK — vòng ánh vàng lan ra gây sát thương khi chương vào địch
 func use_commanded_skill() -> bool:

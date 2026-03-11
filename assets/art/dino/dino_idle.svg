@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100" height="120">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#6ACC6A"/>
+      <stop offset="100%" stop-color="#2A7A2A"/>
+    </radialGradient>
+    <radialGradient id="hg" cx="40%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#60CC60"/>
+      <stop offset="100%" stop-color="#267826"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8FAE8"/>
+      <stop offset="100%" stop-color="#B0E0B0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ground shadow -->
+  <ellipse cx="46" cy="117" rx="30" ry="4.5" fill="rgba(0,0,0,0.2)"/>
+
+  <!-- Tail (horizontal resting position) -->
+  <path d="M 23 73 C 12 70 5 76 7 86 C 9 94 19 90 23 82"
+        fill="#359435" stroke="#1A5E1A" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- Body (upright standing pose) -->
+  <ellipse cx="46" cy="65" rx="22" ry="22" fill="url(#bg)" stroke="#1A5E1A" stroke-width="2"/>
+
+  <!-- Belly -->
+  <ellipse cx="48" cy="67" rx="13" ry="14" fill="url(#belly)"/>
+
+  <!-- Belly spots -->
+  <circle cx="45" cy="62" r="3.5" fill="#C0ECC0" opacity="0.55"/>
+  <circle cx="52" cy="69" r="3" fill="#C0ECC0" opacity="0.55"/>
+  <circle cx="45" cy="74" r="2.5" fill="#C0ECC0" opacity="0.55"/>
+
+  <!-- Dorsal spines (upright — taller and more pronounced) -->
+  <path d="M 36 45 L 33 34 L 39 46" fill="#2A7A2A" stroke="#1A5E1A" stroke-width="1.3"/>
+  <path d="M 42 44 L 40 33 L 46 44" fill="#2A7A2A" stroke="#1A5E1A" stroke-width="1.3"/>
+  <path d="M 48 44 L 47 32 L 52 44" fill="#2A7A2A" stroke="#1A5E1A" stroke-width="1.3"/>
+
+  <!-- Neck (more upright) -->
+  <path d="M 52 45 Q 58 37 67 42 L 64 54 Q 56 58 50 54 Z"
+        fill="#4AAA4A" stroke="#1A5E1A" stroke-width="1.5"/>
+
+  <!-- Head (more upright) -->
+  <ellipse cx="72" cy="37" rx="18" ry="14" fill="url(#hg)" stroke="#1A5E1A" stroke-width="2"/>
+
+  <!-- Snout upper -->
+  <path d="M 76 40 Q 85 36 90 42 Q 88 48 80 48 Q 76 47 74 44 Z"
+        fill="#48A848" stroke="#1A5E1A" stroke-width="1.5"/>
+
+  <!-- Lower jaw -->
+  <path d="M 74 45 Q 82 49 89 45" stroke="#1A5E1A" stroke-width="1.5" fill="none"/>
+
+  <!-- Cute smile line -->
+  <path d="M 78 45 Q 82 49 87 45" stroke="#1A5E1A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+  <!-- Teeth peek -->
+  <polygon points="79,45 80,48 81,45" fill="white" stroke="#CCCCCC" stroke-width="0.5"/>
+  <polygon points="83,45 84,48 85,45" fill="white" stroke="#CCCCCC" stroke-width="0.5"/>
+
+  <!-- Eye white (relaxed, happy) -->
+  <circle cx="70" cy="32" r="8" fill="white" stroke="#1A5E1A" stroke-width="1.5"/>
+  <!-- Iris -->
+  <circle cx="72" cy="33" r="5.5" fill="#3040A0"/>
+  <!-- Pupil -->
+  <circle cx="72.5" cy="33.5" r="3.5" fill="#080808"/>
+  <!-- Eye highlights -->
+  <circle cx="70" cy="31" r="2" fill="white"/>
+  <circle cx="75.5" cy="36" r="0.8" fill="white"/>
+
+  <!-- Happy closed-eye crescent (subtle squint) -->
+  <path d="M 63 29 Q 70 24 77 28" stroke="#1A5E1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Cute blush (relaxed, bigger and softer) -->
+  <ellipse cx="75" cy="43" rx="5.5" ry="3" fill="#FF9090" opacity="0.45"/>
+
+  <!-- Nostril -->
+  <circle cx="89" cy="41" r="1.7" fill="#1A5E1A"/>
+
+  <!-- Tiny arm (resting at side) -->
+  <path d="M 58 56 L 63 62 L 60 67" stroke="#359435" stroke-width="5" fill="none"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="62" y1="61" x2="66" y2="64" stroke="#1A5E1A" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="60" y1="65" x2="62" y2="69" stroke="#1A5E1A" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Body scale texture -->
+  <path d="M 29 55 Q 34 52 39 54" stroke="#2A7A2A" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M 28 62 Q 33 59 38 61" stroke="#2A7A2A" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M 29 70 Q 34 67 39 69" stroke="#2A7A2A" stroke-width="1" fill="none" opacity="0.4"/>
+
+  <!-- LEFT LEG (straight down, slightly left of center) -->
+  <path d="M 37 84 L 35 110" stroke="#2A7A2A" stroke-width="11"
+        fill="none" stroke-linecap="round"/>
+  <path d="M 37 84 L 35 110" stroke="#4AAA4A" stroke-width="5"
+        fill="none" stroke-linecap="round" opacity="0.35"/>
+  <!-- Left foot -->
+  <path d="M 29 110 Q 35 114 37 110 Q 41 114 44 110" fill="#2A7A2A" stroke="#1A5E1A" stroke-width="1.2"/>
+  <!-- Left claws -->
+  <line x1="30" y1="109" x2="28" y2="115" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="37" y1="111" x2="35" y2="117" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="44" y1="110" x2="44" y2="116" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- RIGHT LEG (straight down, slightly right of center) -->
+  <path d="M 52 85 L 54 110" stroke="#3A9A3A" stroke-width="11"
+        fill="none" stroke-linecap="round"/>
+  <path d="M 52 85 L 54 110" stroke="#5ABD5A" stroke-width="5"
+        fill="none" stroke-linecap="round" opacity="0.35"/>
+  <!-- Right foot -->
+  <path d="M 48 110 Q 54 114 56 110 Q 60 114 63 110" fill="#3A9A3A" stroke="#1A5E1A" stroke-width="1.2"/>
+  <!-- Right claws -->
+  <line x1="49" y1="109" x2="47" y2="115" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="56" y1="111" x2="54" y2="117" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="63" y1="110" x2="63" y2="116" stroke="#1A5E1A" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,8 +1,10 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
 [ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
 [ext_resource type="PackedScene" path="res://scenes/world/DarkWorld.tscn" id="3_d"]
+[ext_resource type="Script" path="res://scripts/world/dino_sprite.gd" id="dino_s"]
+[ext_resource type="Script" path="res://scripts/world/cactus_sprite.gd" id="cactus_s"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_card"]
 bg_color = Color(0.07, 0.08, 0.22, 0.65)
@@ -801,19 +803,19 @@ offset_right = 586.0
 offset_bottom = 292.0
 color = Color(0.45, 0.52, 0.58, 0.9)
 
-[node name="Dino" type="ColorRect" parent="UI/DinoGamePopup/GameArea"]
-offset_left = 54.0
-offset_top = 236.0
-offset_right = 82.0
+[node name="Dino" type="Control" parent="UI/DinoGamePopup/GameArea"]
+offset_left = 40.0
+offset_top = 208.0
+offset_right = 92.0
 offset_bottom = 276.0
-color = Color(0.79, 0.91, 0.82, 1)
+script = ExtResource("dino_s")
 
-[node name="Obstacle" type="ColorRect" parent="UI/DinoGamePopup/GameArea"]
-offset_left = 524.0
-offset_top = 246.0
-offset_right = 552.0
+[node name="Obstacle" type="Control" parent="UI/DinoGamePopup/GameArea"]
+offset_left = 510.0
+offset_top = 248.0
+offset_right = 554.0
 offset_bottom = 276.0
-color = Color(0.96, 0.74, 0.62, 1)
+script = ExtResource("cactus_s")
 
 [node name="Status" type="Label" parent="UI/DinoGamePopup"]
 offset_left = 28.0

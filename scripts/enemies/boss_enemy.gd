@@ -6,6 +6,8 @@ const BOSS_TEX_WARLORD := preload("res://assets/art/hub/npc_oldman.svg")
 const BOSS_TEX_SHADOW := preload("res://assets/art/hub/npc_female_vendor.svg")
 
 var _idle_tween: Tween
+var _is_ranged: bool = false
+var _anim_style: String = ""
 
 
 func _ready() -> void:
@@ -16,9 +18,60 @@ func _ready() -> void:
 
 func configure_profile(profile: Dictionary) -> void:
 	super.configure_profile(profile)
+	_is_ranged = bool(profile.get("is_ranged", false))
+	_anim_style = String(profile.get("anim_style", ""))
 	if is_inside_tree():
 		_apply_boss_visual_profile()
 		_start_idle_boss_animation()
+
+
+func _physics_process(delta: float) -> void:
+	if _is_ranged:
+		_physics_ranged(delta)
+	else:
+		super._physics_process(delta)
+
+
+func _physics_ranged(delta: float) -> void:
+	if target == null:
+		return
+	if Time.get_unix_time_from_system() < _stun_until:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+	_frenzy_timer = maxf(0.0, _frenzy_timer - delta)
+	_guard_timer  = maxf(0.0, _guard_timer  - delta)
+	_skill_cd     = maxf(0.0, _skill_cd     - delta)
+	var to_target: Vector2 = target.global_position - global_position
+	var dist: float = to_target.length()
+	var pref_min: float = 195.0
+	var pref_max: float = 320.0
+	if dist < pref_min:
+		velocity = -to_target.normalized() * move_speed * 0.90
+	elif dist > pref_max:
+		velocity = to_target.normalized() * move_speed * 0.68
+	else:
+		var side: Vector2 = Vector2(-to_target.y, to_target.x).normalized()
+		var sign_: float = 1.0 if int(Time.get_ticks_msec() / 480) % 2 == 0 else -1.0
+		velocity = side * move_speed * 0.56 * sign_
+	var sep := Vector2.ZERO
+	for n in get_tree().get_nodes_in_group("enemy"):
+		if n == self or not n is GangEnemy:
+			continue
+		var diff: Vector2 = global_position - (n as GangEnemy).global_position
+		var d: float = diff.length()
+		if d > 0.1 and d < 38.0:
+			sep += diff.normalized() * (38.0 - d) * 2.2
+	velocity += sep
+	move_and_slide()
+	sprite.flip_h = velocity.x < 0.0
+	_update_walk_animation()
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if dist < 350.0 and _attack_cd <= 0.0:
+		_do_ranged_attack()
+		_attack_cd = 1.40
+	if _skill_cd <= 0.0:
+		_try_cast_skill(to_target)
 
 
 func _apply_boss_visual_profile() -> void:
@@ -49,23 +102,256 @@ func _start_idle_boss_animation() -> void:
 		return
 	if _idle_tween != null:
 		_idle_tween.kill()
-
-	var base_scale: Vector2 = sprite.scale
+	var bs := Vector2.ONE * 1.16
+	sprite.scale = bs
+	sprite.rotation = 0.0
+	sprite.position = Vector2.ZERO
+	sprite.modulate = Color(1.2, 0.92, 1.35, 1.0)
 	_idle_tween = create_tween()
 	_idle_tween.set_loops()
-	_idle_tween.tween_property(sprite, "scale", base_scale * 1.1, 0.55)
-	_idle_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.55)
-	_idle_tween.tween_property(sprite, "scale", base_scale * 0.96, 0.55)
-	_idle_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.55)
+	match _anim_style:
+		"lean":
+			# Cúi người chờ đánh — cận chiến hung hăng
+			_idle_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.84, bs.y * 1.10), 0.38).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "rotation", 0.15, 0.38)
+			_idle_tween.parallel().tween_property(sprite, "position:y", 5.0, 0.38)
+			_idle_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.07, bs.y * 0.93), 0.28).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.28)
+			_idle_tween.parallel().tween_property(sprite, "position:y", -2.0, 0.28)
+			_idle_tween.tween_property(sprite, "scale", bs, 0.20)
+			_idle_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.20)
+			_idle_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.20)
+		"spin":
+			# Tay kiếm đong đưa chậm — võ sư chờ thời
+			_idle_tween.tween_property(sprite, "rotation", 0.44, 0.72).set_trans(Tween.TRANS_SINE)
+			_idle_tween.tween_property(sprite, "rotation", -0.44, 1.30).set_trans(Tween.TRANS_SINE)
+			_idle_tween.tween_property(sprite, "rotation", 0.0, 0.72).set_trans(Tween.TRANS_SINE)
+		"pulse":
+			# Nhịp sáng huyền bí — trùm phép thuật
+			_idle_tween.tween_property(sprite, "modulate", Color(1.5, 1.2, 1.65, 1.0), 0.32).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "scale", bs * 1.09, 0.32)
+			_idle_tween.tween_property(sprite, "modulate", Color(1.0, 0.85, 1.12, 0.86), 0.55).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "scale", bs * 0.96, 0.55)
+			_idle_tween.tween_interval(0.20)
+		"float":
+			# Lơ lửng ma mị — sát thủ tàng hình xa
+			_idle_tween.tween_property(sprite, "position:y", -14.0, 1.10).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "modulate:a", 0.78, 1.10)
+			_idle_tween.tween_property(sprite, "position:y", 0.0, 1.10).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "modulate:a", 1.0, 1.10)
+		"glitch":
+			# Nhấp nháy vỡ pixel — sát thủ cyber
+			_idle_tween.tween_property(sprite, "position", Vector2(randf_range(-5.0, 5.0), randf_range(-3.0, 3.0)), 0.05)
+			_idle_tween.parallel().tween_property(sprite, "modulate:a", 0.50, 0.05)
+			_idle_tween.tween_property(sprite, "position", Vector2.ZERO, 0.04)
+			_idle_tween.parallel().tween_property(sprite, "modulate:a", 1.0, 0.04)
+			_idle_tween.tween_interval(0.40)
+			_idle_tween.tween_property(sprite, "position:x", randf_range(-8.0, 8.0), 0.04)
+			_idle_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.12, bs.y * 0.90), 0.04)
+			_idle_tween.tween_property(sprite, "position:x", 0.0, 0.05)
+			_idle_tween.parallel().tween_property(sprite, "scale", bs, 0.05)
+			_idle_tween.tween_interval(0.26)
+		"charge":
+			# Tích lực rồi xả — trùm bom tấn cận chiến
+			_idle_tween.tween_property(sprite, "scale", bs * 1.20, 0.85).set_trans(Tween.TRANS_SINE)
+			_idle_tween.tween_property(sprite, "scale", bs * 0.87, 0.14).set_trans(Tween.TRANS_CUBIC)
+			_idle_tween.tween_property(sprite, "scale", bs * 1.04, 0.18).set_trans(Tween.TRANS_BOUNCE)
+			_idle_tween.tween_property(sprite, "scale", bs, 0.16)
+			_idle_tween.tween_interval(0.28)
+		"sway":
+			# Lắc lư ung dung — ông trùm casino / oyabun
+			_idle_tween.tween_property(sprite, "rotation", 0.18, 0.70).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "position:x", 8.0, 0.70)
+			_idle_tween.tween_property(sprite, "rotation", -0.18, 1.30).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "position:x", -8.0, 1.30)
+			_idle_tween.tween_property(sprite, "rotation", 0.0, 0.70).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "position:x", 0.0, 0.70)
+		"orbit":
+			# Tuần tra bên này bên kia — thuyền trưởng kinh nghiệm
+			_idle_tween.tween_property(sprite, "position:x", 10.0, 0.85).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "rotation", 0.08, 0.85)
+			_idle_tween.tween_property(sprite, "position:x", -10.0, 1.60).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "rotation", -0.08, 1.60)
+			_idle_tween.tween_property(sprite, "position:x", 0.0, 0.85).set_trans(Tween.TRANS_SINE)
+			_idle_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.85)
+		_:
+			# Fallback generic
+			_idle_tween.tween_property(sprite, "scale", bs * 1.1, 0.55)
+			_idle_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.55)
+			_idle_tween.tween_property(sprite, "scale", bs * 0.96, 0.55)
+			_idle_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.55)
 
 
 func _configure_boss_aura() -> void:
 	if _vfx_particles == null:
 		return
-	_vfx_particles.amount = 48
-	_vfx_particles.lifetime = 0.8
-	_vfx_particles.speed_scale = 1.25
 	_vfx_particles.scale_amount_min = 0.55
 	_vfx_particles.scale_amount_max = 1.95
-	_vfx_particles.spread = 230.0
-	_vfx_particles.modulate = Color(1.0, 0.55, 1.0, 1.0)
+	_vfx_particles.modulate = skill_color
+	match _anim_style:
+		"lean", "charge", "orbit":
+			# Cận chiến mạnh — hào quang phun tia nhanh hướng ra ngoài
+			_vfx_particles.amount = 52
+			_vfx_particles.lifetime = 0.65
+			_vfx_particles.speed_scale = 1.70
+			_vfx_particles.initial_velocity_min = 32.0
+			_vfx_particles.initial_velocity_max = 78.0
+			_vfx_particles.spread = 165.0
+		"spin", "sway":
+			# Kỹ năng cao — hào quang vừa phải, cân bằng
+			_vfx_particles.amount = 44
+			_vfx_particles.lifetime = 0.85
+			_vfx_particles.speed_scale = 1.20
+			_vfx_particles.initial_velocity_min = 20.0
+			_vfx_particles.initial_velocity_max = 52.0
+			_vfx_particles.spread = 210.0
+		"pulse", "float":
+			# Huyền bí — hào quang lan toa chậm 360° mờ ảo
+			_vfx_particles.amount = 64
+			_vfx_particles.lifetime = 1.40
+			_vfx_particles.speed_scale = 0.78
+			_vfx_particles.initial_velocity_min = 7.0
+			_vfx_particles.initial_velocity_max = 25.0
+			_vfx_particles.spread = 360.0
+		"glitch":
+			# Cyber — tia ngắn nhấp nháy nhanh
+			_vfx_particles.amount = 36
+			_vfx_particles.lifetime = 0.40
+			_vfx_particles.speed_scale = 2.20
+			_vfx_particles.initial_velocity_min = 42.0
+			_vfx_particles.initial_velocity_max = 92.0
+			_vfx_particles.spread = 125.0
+		_:
+			_vfx_particles.amount = 48
+			_vfx_particles.lifetime = 0.80
+			_vfx_particles.speed_scale = 1.25
+			_vfx_particles.initial_velocity_min = 20.0
+			_vfx_particles.initial_velocity_max = 52.0
+			_vfx_particles.spread = 230.0
+
+
+func _start_walk_animation() -> void:
+	if sprite == null:
+		return
+	if _idle_tween != null:
+		_idle_tween.kill()
+	if _walk_tween != null:
+		_walk_tween.kill()
+	var bs := Vector2.ONE * 1.16
+	sprite.scale = bs
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
+	sprite.modulate.a = 1.0
+	_walk_tween = create_tween()
+	_walk_tween.set_loops()
+	match _anim_style:
+		"lean", "charge":
+			# Trùm cận chiến — thình thịch nặng nề như xe tải
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.80, bs.y * 1.26), 0.16)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.14, 0.16)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -12.0, 0.16)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.18, bs.y * 0.84), 0.14)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.10, 0.14)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 5.0, 0.14)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.10)
+		"float", "glitch", "pulse":
+			# Trùm đánh xa / ma mị — trượt không chạm đất
+			_walk_tween.tween_property(sprite, "modulate:a", 0.52, 0.18)
+			_walk_tween.parallel().tween_property(sprite, "scale", bs * 1.09, 0.18)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.18)
+			_walk_tween.tween_property(sprite, "modulate:a", 1.00, 0.16)
+			_walk_tween.parallel().tween_property(sprite, "scale", bs * 0.94, 0.16)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.16)
+		_:
+			# Boss kỹ thuật (spin/sway/orbit) — bước đi uy nghi
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.88, bs.y * 1.16), 0.18)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -9.0, 0.18)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.14, bs.y * 0.88), 0.16)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 4.0, 0.16)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.10)
+
+
+func _stop_walk_animation() -> void:
+	if _walk_tween != null:
+		_walk_tween.kill()
+		_walk_tween = null
+	if sprite != null:
+		sprite.scale = Vector2.ONE * 1.16
+		sprite.position = Vector2.ZERO
+		sprite.rotation = 0.0
+		sprite.modulate = Color(1.2, 0.92, 1.35, 1.0)
+	_start_idle_boss_animation()
+
+
+func _do_ranged_attack() -> void:
+	if target == null:
+		return
+	AudioManager.play_sfx("boss_skill")
+	_play_ranged_shot_vfx()
+	var dist: float = global_position.distance_to(target.global_position)
+	if dist < 350.0:
+		var dmg: float = randf_range(boss_damage_min * 0.65, boss_damage_max * 0.80)
+		target.take_damage(dmg)
+
+
+func _play_ranged_shot_vfx() -> void:
+	if target == null or !is_inside_tree() or get_parent() == null:
+		return
+	var bolt := Polygon2D.new()
+	var pts := PackedVector2Array()
+	for i in 5:
+		var a: float = float(i) * TAU / 5.0
+		pts.append(Vector2(cos(a), sin(a)) * 9.0)
+	bolt.polygon = pts
+	bolt.color = skill_color.lightened(0.50)
+	bolt.z_index = 8
+	var dir: Vector2 = (target.global_position - global_position).normalized()
+	bolt.rotation = dir.angle()
+	get_parent().add_child(bolt)
+	bolt.global_position = global_position + dir * 34.0
+	var ft: float = 0.24
+	var tw := create_tween()
+	tw.parallel().tween_property(bolt, "global_position", target.global_position, ft)
+	tw.parallel().tween_property(bolt, "scale", Vector2(1.8, 1.8), ft)
+	tw.parallel().tween_property(bolt, "modulate:a", 0.0, ft)
+	tw.tween_callback(bolt.queue_free)
+
+
+func _do_contact_attack() -> void:
+	super._do_contact_attack()
+	_play_boss_shockwave()
+
+
+func _play_boss_shockwave() -> void:
+	if !is_inside_tree():
+		return
+	# Vòng xung kích nở rộng khi boss ra đòn
+	var ring := Polygon2D.new()
+	var pts := PackedVector2Array()
+	var steps := 24
+	for i in steps:
+		var a := float(i) * TAU / float(steps)
+		pts.append(Vector2(cos(a), sin(a)) * 30.0)
+	ring.polygon = pts
+	ring.color = Color(0, 0, 0, 0)
+	ring.z_index = 7
+	add_child(ring)
+
+	var outline := Polygon2D.new()
+	var opts := PackedVector2Array()
+	for i in steps:
+		var a := float(i) * TAU / float(steps)
+		opts.append(Vector2(cos(a), sin(a)) * 36.0)
+	outline.polygon = opts
+	outline.color = skill_color.lightened(0.5)
+	outline.z_index = 7
+	add_child(outline)
+
+	var fx := create_tween()
+	fx.parallel().tween_property(outline, "scale", Vector2(2.8, 2.8), 0.30)
+	fx.parallel().tween_property(outline, "modulate:a", 0.0, 0.30)
+	fx.tween_callback(outline.queue_free)
+	fx.tween_callback(ring.queue_free)

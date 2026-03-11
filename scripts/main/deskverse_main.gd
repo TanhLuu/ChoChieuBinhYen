@@ -61,8 +61,8 @@ const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 @onready var dino_status_label: Label = $UI/DinoGamePopup/Status
 @onready var dino_reward_label: Label = $UI/DinoGamePopup/Reward
 @onready var dino_area: Panel = $UI/DinoGamePopup/GameArea
-@onready var dino_actor: ColorRect = $UI/DinoGamePopup/GameArea/Dino
-@onready var dino_obstacle: ColorRect = $UI/DinoGamePopup/GameArea/Obstacle
+@onready var dino_actor: Control = $UI/DinoGamePopup/GameArea/Dino
+@onready var dino_obstacle: Control = $UI/DinoGamePopup/GameArea/Obstacle
 
 var run_manager: RunManager
 var progression: ProgressionSystem
@@ -2451,6 +2451,13 @@ func _update_dino_minigame(delta: float) -> void:
 		dino_actor.position.y = _dino_ground_y
 		_dino_velocity_y = 0.0
 
+	# Update visual state on dino sprite
+	if dino_actor.has_method("set_dino_state"):
+		if dino_actor.position.y < _dino_ground_y - 1.0:
+			dino_actor.set_dino_state("jump")
+		else:
+			dino_actor.set_dino_state("run")
+
 	dino_obstacle.position.x -= _dino_speed * delta
 	if dino_obstacle.position.x + dino_obstacle.size.x < 0.0:
 		dino_obstacle.position.x = dino_area.size.x + randf_range(40.0, 180.0)
@@ -2460,8 +2467,8 @@ func _update_dino_minigame(delta: float) -> void:
 	if dino_status_label != null:
 		dino_status_label.text = "Điểm: %d   |   Tốc độ: %.0f" % [_dino_score, _dino_speed]
 
-	var dino_rect := Rect2(dino_actor.position, dino_actor.size)
-	var obstacle_rect := Rect2(dino_obstacle.position, dino_obstacle.size)
+	var dino_rect := Rect2(dino_actor.position, dino_actor.size).grow(-4)
+	var obstacle_rect := Rect2(dino_obstacle.position, dino_obstacle.size).grow(-4)
 	if dino_rect.intersects(obstacle_rect):
 		_finish_dino_round()
 

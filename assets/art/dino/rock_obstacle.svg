@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 75" width="108" height="75">
+  <defs>
+    <radialGradient id="rock1" cx="30%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#8D6E63"/>
+      <stop offset="100%" stop-color="#3E2723"/>
+    </radialGradient>
+    <radialGradient id="rock2" cx="32%" cy="22%" r="75%">
+      <stop offset="0%" stop-color="#9E9E9E"/>
+      <stop offset="100%" stop-color="#424242"/>
+    </radialGradient>
+    <radialGradient id="rock3" cx="35%" cy="18%" r="75%">
+      <stop offset="0%" stop-color="#BDBDBD"/>
+      <stop offset="100%" stop-color="#616161"/>
+    </radialGradient>
+    <radialGradient id="rock4" cx="40%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#A1887F"/>
+      <stop offset="100%" stop-color="#4E342E"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ground shadow -->
+  <ellipse cx="54" cy="72" rx="50" ry="5" fill="rgba(0,0,0,0.22)"/>
+
+  <!-- BACK ROCK (left, brownish, smallest) -->
+  <path d="M 4 68 Q 2 50 12 40 Q 22 32 34 40 Q 42 47 38 68 Z"
+        fill="url(#rock1)" stroke="#3E2723" stroke-width="1.5"/>
+  <!-- Back rock cracks -->
+  <path d="M 13 47 Q 17 55 15 64" stroke="#3E2723" stroke-width="1" fill="none" opacity="0.55"/>
+  <path d="M 22 42 Q 25 50 23 58" stroke="#3E2723" stroke-width="0.8" fill="none" opacity="0.4"/>
+  <!-- Moss patch on back rock -->
+  <ellipse cx="18" cy="48" rx="5" ry="3" fill="#2E7D32" opacity="0.35" transform="rotate(-15 18 48)"/>
+
+  <!-- MIDDLE ROCK (largest, grey, center-right) -->
+  <path d="M 22 68 Q 18 42 34 30 Q 52 20 68 33 Q 80 44 76 68 Z"
+        fill="url(#rock2)" stroke="#212121" stroke-width="1.8"/>
+  <!-- Middle rock surface cracks -->
+  <path d="M 36 37 Q 42 50 40 62" stroke="#424242" stroke-width="1.2" fill="none" opacity="0.5"/>
+  <path d="M 50 30 Q 55 45 53 60" stroke="#424242" stroke-width="1.2" fill="none" opacity="0.45"/>
+  <path d="M 62 35 Q 65 50 63 62" stroke="#616161" stroke-width="0.9" fill="none" opacity="0.35"/>
+  <!-- Middle rock chip/shard detail -->
+  <path d="M 42 38 L 47 34 L 45 38 Z" fill="#757575" stroke="#424242" stroke-width="0.7" opacity="0.6"/>
+  <!-- Moss on middle rock -->
+  <ellipse cx="38" cy="40" rx="5" ry="2.8" fill="#388E3C" opacity="0.4" transform="rotate(-20 38 40)"/>
+  <ellipse cx="60" cy="34" rx="4" ry="2.5" fill="#2E7D32" opacity="0.35" transform="rotate(12 60 34)"/>
+  <!-- Highlight on middle rock top -->
+  <path d="M 34 32 Q 50 24 65 32" stroke="#E0E0E0" stroke-width="1.2" fill="none" opacity="0.35" stroke-linecap="round"/>
+
+  <!-- FRONT ROCK (right, lighter grey) -->
+  <path d="M 60 68 Q 57 46 70 37 Q 84 28 96 42 Q 104 55 98 68 Z"
+        fill="url(#rock3)" stroke="#212121" stroke-width="1.8"/>
+  <!-- Front rock cracks -->
+  <path d="M 73 42 Q 77 53 75 63" stroke="#757575" stroke-width="1" fill="none" opacity="0.5"/>
+  <path d="M 84 38 Q 88 50 86 62" stroke="#757575" stroke-width="1" fill="none" opacity="0.45"/>
+  <!-- Highlight on front rock -->
+  <path d="M 70 39 Q 82 31 94 40" stroke="#E0E0E0" stroke-width="1.2" fill="none" opacity="0.4" stroke-linecap="round"/>
+
+  <!-- SMALL PEBBLE (left foreground) -->
+  <path d="M 2 68 Q 0 60 8 57 Q 16 54 18 62 Q 18 68 12 70 Z"
+        fill="url(#rock4)" stroke="#3E2723" stroke-width="1.2"/>
+
+  <!-- SMALL PEBBLE (right foreground) -->
+  <path d="M 90 68 Q 88 62 96 59 Q 104 57 106 63 Q 106 69 98 70 Z"
+        fill="url(#rock2)" stroke="#424242" stroke-width="1.2"/>
+
+  <!-- Ground dirt line under rocks -->
+  <path d="M 6 69 Q 54 65 102 69" stroke="#5D4037" stroke-width="1.5" fill="none" opacity="0.3" stroke-linecap="round"/>
+</svg>

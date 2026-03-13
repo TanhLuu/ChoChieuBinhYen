@@ -1,33 +1,47 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="geometricPrecision">
-  <ellipse cx="28" cy="77" rx="12" ry="4" fill="#000" opacity="0.2"/>
-  <!-- Áo dài cách tân -->
-  <path d="M 24 26 L 32 26 L 36 60 L 20 60 Z" fill="#ab47bc" />
-  <!-- Quần ống rộng -->
-  <rect x="22" y="60" width="5" height="12" fill="#fff" />
-  <rect x="29" y="60" width="5" height="12" fill="#fff" />
-
-  <!-- Chân mang giày -->
-  <rect x="23" y="72" width="3" height="5" fill="#f44336" />
-  <rect x="30" y="72" width="3" height="5" fill="#f44336" />
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80">
+  <defs>
+    <linearGradient id="vn_skin2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE0CC"/><stop offset="100%" stop-color="#E6B098"/></linearGradient>
+    <!-- Màu Ð? B? Hoa d?c trung VN -->
+    <linearGradient id="dobo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F48FB1"/><stop offset="100%" stop-color="#AD1457"/></linearGradient>
+  </defs>
+  <ellipse cx="28" cy="76" rx="12" ry="3" fill="rgba(0,0,0,0.3)"/>
   
-  <!-- Đầu -->
-  <rect x="20" y="12" width="16" height="14" fill="#ffe0b2" rx="4" />
-  <!-- Tóc dài búi thả -->
-  <rect x="18" y="10" width="20" height="25" fill="#2e1b15" rx="4"/>
-  <rect x="20" y="14" width="16" height="12" fill="#ffe0b2" />
+  <!-- Qu?n d? b? -->
+  <path d="M 21 40 L 19 70 L 26 70 L 28 46 L 30 70 L 37 70 L 35 40 Z" fill="url(#dobo)"/>
+  <!-- H?a ti?t bông hoa trên d? b? -->
+  <circle cx="23" cy="46" r="1.5" fill="#FFF"/>
+  <circle cx="33" cy="54" r="1.5" fill="#FFF"/>
+  <circle cx="24" cy="62" r="1.5" fill="#FFF"/>
+  <circle cx="32" cy="66" r="1.5" fill="#FFF"/>
   
-  <!-- Mắt xếch -->
-  <rect x="23" y="18" width="2" height="2" fill="#111" />
-  <rect x="31" y="18" width="2" height="2" fill="#111" />
-  <rect x="25" y="23" width="6" height="2" fill="#e57373" />
-  <circle cx="28" cy="24" r="1.5" fill="#d32f2f" />
+  <!-- Ð? dép mút x?p -->
+  <rect x="18" y="70" width="8" height="4" rx="2" fill="#D81B60"/>
+  <rect x="30" y="70" width="8" height="4" rx="2" fill="#D81B60"/>
   
-  <!-- Vai/tay -->
-  <rect x="19" y="26" width="4" height="15" fill="#ab47bc" rx="2" />
-  <rect x="33" y="26" width="4" height="15" fill="#ab47bc" rx="2" />
-  <rect x="19.5" y="41" width="3" height="9" fill="#ffe0b2" rx="1" />
-  <rect x="33.5" y="41" width="3" height="9" fill="#ffe0b2" rx="1" />
+  <!-- Áo d? b? -->
+  <path d="M 20 22 C 28 20 36 22 38 28 C 39 36 36 42 28 42 C 20 42 17 36 18 28 Z" fill="url(#dobo)"/>
+  <circle cx="28" cy="26" r="1.5" fill="#FFF"/>
+  <circle cx="22" cy="34" r="1.5" fill="#FFF"/>
+  <circle cx="34" cy="30" r="1.5" fill="#FFF"/>
   
-  <!-- Túi mây tre đan xách tay -->
-  <circle cx="36" cy="50" r="5" fill="#ffca28" stroke="#ff8f00" stroke-width="1.5" />
+  <!-- Tay -->
+  <path d="M 18 26 L 14 38 L 16 42 L 20 32 Z" fill="url(#vn_skin2)"/>
+  <path d="M 38 26 L 42 38 L 40 42 L 36 32 Z" fill="url(#vn_skin2)"/>
+  <path d="M 16 38 C 22 46 34 46 40 38 Z" fill="none" stroke="#D81B60" stroke-width="2"/> <!-- túi xách ho?c vi?n áo ch? V -->
+  
+  <!-- Ð?u -->
+  <rect x="25" y="18" width="6" height="6" fill="url(#vn_skin2)"/>
+  <path d="M 22 8 C 34 8 36 14 34 20 C 30 24 26 24 22 20 C 18 14 20 8 22 8 Z" fill="url(#vn_skin2)"/>
+  
+  <!-- Tóc búi k?p càng cua (Claw clip bun) -->
+  <path d="M 28 4 C 18 4 18 14 20 18 C 22 14 26 4 28 4 C 30 4 34 14 36 18 C 38 14 38 4 28 4 Z" fill="#1A1A1A"/>
+  <ellipse cx="28" cy="4" rx="6" ry="4" fill="#0A0A0A"/>
+  <!-- K?p càng cua (d?) -->
+  <rect x="25" y="2" width="6" height="4" rx="1" fill="#E53935"/>
+  <path d="M 26 2 L 26 0 M 28 2 L 28 0 M 30 2 L 30 0" stroke="#FFCDD2" stroke-width="0.8"/>
+  
+  <!-- M?t -->
+  <path d="M 24 13 Q 25 12 26 13 Q 25 14 24 13 Z" fill="#1A1A1A"/>
+  <path d="M 30 13 Q 31 12 32 13 Q 31 14 30 13 Z" fill="#1A1A1A"/>
+  <path d="M 27 17 Q 28 18 29 17" fill="none" stroke="#E57373" stroke-width="1.2"/>
 </svg>

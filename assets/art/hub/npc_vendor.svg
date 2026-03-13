@@ -1,43 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="geometricPrecision">
-  <ellipse cx="28" cy="77" rx="14" ry="4" fill="#000" opacity="0.2"/>
-  <!-- Chú bán hàng mặc áo ba lỗ trắng, quần âu gập gấu, vắt khăn rằn -->
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80">
+  <defs>
+    <linearGradient id="vn_vendor_skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2BA9D"/><stop offset="100%" stop-color="#C28760"/></linearGradient>
+    <linearGradient id="apron" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E7D32"/><stop offset="100%" stop-color="#1B5E20"/></linearGradient>
+  </defs>
+  <ellipse cx="28" cy="76" rx="14" ry="4" fill="rgba(0,0,0,0.3)"/>
   
-  <!-- Tay gân guốc sậm màu nắng -->
-  <rect x="17" y="27" width="4" height="20" fill="#a1887f" rx="2" transform="rotate(15 17 27)" />
-  <rect x="35" y="27" width="4" height="20" fill="#a1887f" rx="2" transform="rotate(-15 35 27)" />
-
-  <!-- Áo ba lỗ (Tank top) đang xắn mồ hôi -->
-  <rect x="22" y="26" width="12" height="18" fill="#fafafa" rx="2" />
-  <path d="M 22 26 Q 28 32 34 26" fill="#a1887f" />
+  <!-- Qu?n r?n ri / kaki do -->
+  <path d="M 22 46 C 20 60 20 70 26 70 L 28 70 C 28 60 26 50 26 46 Z" fill="#4B5320"/>
+  <path d="M 34 46 C 36 60 36 70 30 70 L 28 70 C 28 60 30 50 30 46 Z" fill="#4B5320"/>
   
-  <!-- Khăn rằn vắt cổ chéo thân -->
-  <path d="M 21 26 L 31 38 L 33 36 L 25 26" fill="#e0e0e0" />
-  <path d="M 22 27 L 30 37 M 24 26 L 32 35 M 21 28 L 29 38" stroke="#424242" stroke-width="0.5" stroke-dasharray="1 1" />
-
-  <!-- Quần vải đen thô -->
-  <rect x="22" y="44" width="12" height="25" fill="#263238" />
-  <!-- Xắn gấu xộc xệch -->
-  <rect x="21" y="67" width="6" height="3" fill="#455a64" />
-  <rect x="29" y="66" width="6" height="4" fill="#455a64" />
+  <!-- ?ng cao su di ch? (Rubber Boots) d?c trung -->
+  <path d="M 20 62 C 20 74 26 76 28 72 L 26 62 Z" fill="#37474F"/>
+  <path d="M 36 62 C 36 74 30 76 28 72 L 30 62 Z" fill="#37474F"/>
+  <ellipse cx="24" cy="62" rx="4" ry="1.5" fill="#263238"/>
+  <ellipse cx="32" cy="62" rx="4" ry="1.5" fill="#263238"/>
   
-  <!-- Chân đất -->
-  <rect x="23" y="70" width="3" height="6" fill="#a1887f" />
-  <rect x="30" y="70" width="3" height="6" fill="#a1887f" />
-  <rect x="21" y="75" width="6" height="2" fill="#a1887f" />
-  <rect x="29" y="75" width="6" height="2" fill="#a1887f" />
-
-  <!-- Đầu đội mũ tai bèo -->
-  <rect x="20" y="13" width="16" height="14" fill="#a1887f" rx="4" />
-  <rect x="23" y="19" width="3" height="1.5" fill="#111" />
-  <rect x="30" y="19" width="3" height="1.5" fill="#111" />
+  <!-- Áo thun c?c tay xanh Lam -->
+  <path d="M 16 26 C 26 22 30 22 40 26 C 42 34 38 42 34 44 L 22 44 C 18 42 14 34 16 26 Z" fill="#1565C0"/>
   
-  <!-- Mũ tai bèo (Bucket hat xô) xanh rêu -->
-  <path d="M 16 14 Q 28 8 40 14 L 38 10 Q 28 4 18 10 Z" fill="#558b2f" />
-  <ellipse cx="28" cy="14" rx="14" ry="2" fill="#689f38" opacity="0.9" />
-  <path d="M 22 14 C 22 8 34 8 34 14" fill="#33691e" />
-
-  <!-- Tạp dề túi trước bụng -->
-  <rect x="20" y="44" width="16" height="15" fill="#b0bec5" rx="1" />
-  <rect x="20" y="43" width="16" height="2" fill="#78909c" />
-  <path d="M 26 48 L 30 48 L 30 55 L 26 55 Z" fill="#90a4ae" />
+  <!-- Tay san ch?c Á Ðông -->
+  <path d="M 16 26 C 14 34 12 40 14 42 L 18 36 Z" fill="url(#vn_vendor_skin)"/>
+  <path d="M 40 26 C 42 34 44 40 42 42 L 38 36 Z" fill="url(#vn_vendor_skin)"/>
+  <!-- Tay áo ng?n -->
+  <path d="M 16 26 L 14 32 L 18 30 Z" fill="#0D47A1"/>
+  <path d="M 40 26 L 42 32 L 38 30 Z" fill="#0D47A1"/>
+  
+  <!-- T?p d? nh?a bóng d?c trung ? ch? (Dark green plastic apron) -->
+  <path d="M 22 36 C 28 38 34 36 34 36 C 36 46 36 56 32 60 L 24 60 C 20 56 20 46 22 36 Z" fill="url(#apron)"/>
+  <path d="M 22 36 L 22 28 L 24 28 L 24 36 Z" fill="#1B5E20"/> <!-- Quai y?m -->
+  <path d="M 34 36 L 34 28 L 32 28 L 32 36 Z" fill="#1B5E20"/>
+  <!-- Ph?n quang nh? gi? m? nh?a bóng -->
+  <path d="M 24 40 C 26 42 27 48 26 54 L 25 54 C 26 48 25 42 24 40 Z" fill="#A5D6A7" opacity="0.5"/>
+  
+  <!-- Ð?u & C? -->
+  <path d="M 22 10 C 34 10 36 16 34 22 C 32 26 24 26 22 22 C 18 16 20 10 22 10 Z" fill="url(#vn_vendor_skin)"/>
+  
+  <!-- Tóc dinh/d?u cua den -->
+  <path d="M 22 10 C 28 8 34 10 35 14 C 32 11 26 11 21 14 C 20 12 21 10 22 10 Z" fill="#111111"/>
+  
+  <!-- M?t Á Ðông, c?p râu quai nón m? (s?ch s? hon) -->
+  <ellipse cx="25" cy="16" rx="1.2" ry="1" fill="#1A1A1A"/>
+  <ellipse cx="31" cy="16" rx="1.2" ry="1" fill="#1A1A1A"/>
+  <path d="M 23 14 Q 25 13 27 14" fill="none" stroke="#1A1A1A" stroke-width="1.2"/>
+  <path d="M 29 14 Q 31 13 33 14" fill="none" stroke="#1A1A1A" stroke-width="1.2"/>
+  <path d="M 26 23 Q 28 22 30 23" fill="none" stroke="#8D6E63" stroke-width="1.2"/> <!-- Mi?ng -->
 </svg>

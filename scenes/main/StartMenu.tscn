@@ -360,7 +360,7 @@ theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_start")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_start_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_start_hover")
-text = "▶   Tiếp tục (Load Save)"
+text = "▶   Tiếp tục"
 
 [node name="BtnSpacer1" type="Control" parent="Panel/VBox" unique_id=1500844725]
 custom_minimum_size = Vector2(0, 8)

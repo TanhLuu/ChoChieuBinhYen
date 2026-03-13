@@ -1,31 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80" shape-rendering="geometricPrecision">
-  <ellipse cx="28" cy="77" rx="14" ry="4" fill="#000" opacity="0.2"/>
-  <!-- Thanh niên mặc áo thun, quần đùi (T-shirt & Shorts) -->
-  <rect x="22" y="27" width="12" height="18" fill="#e0e0e0" rx="2" />
-  <rect x="18" y="27" width="6" height="10" fill="#e0e0e0" rx="2" />
-  <rect x="32" y="27" width="6" height="10" fill="#e0e0e0" rx="2" />
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="80" viewBox="0 0 56 80">
+  <defs>
+    <!-- Tông da vàng Á Ðông -->
+    <linearGradient id="vn_skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE4C4"/><stop offset="100%" stop-color="#E3B593"/></linearGradient>
+  </defs>
+  <ellipse cx="28" cy="76" rx="14" ry="4" fill="rgba(0,0,0,0.3)"/>
   
-  <!-- Quần đùi -->
-  <rect x="22" y="45" width="12" height="12" fill="#5c6bc0" />
   <!-- Chân -->
-  <rect x="23" y="57" width="4" height="15" fill="#f2c89b" />
-  <rect x="29" y="57" width="4" height="15" fill="#f2c89b" />
-  <!-- Dép tông (Tổ ong) -->
-  <rect x="21" y="72" width="6" height="3" fill="#ffca28" />
-  <path d="M 24 72 L 24 69 L 26 72" fill="none" stroke="#e53935" stroke-width="1.5" />
-  <rect x="29" y="72" width="6" height="3" fill="#ffca28" />
-  <path d="M 32 72 L 32 69 L 34 72" fill="none" stroke="#e53935" stroke-width="1.5" />
+  <path d="M 23 48 L 22 73 L 26 73 L 27 48 Z" fill="url(#vn_skin)"/>
+  <path d="M 33 48 L 34 73 L 30 73 L 29 48 Z" fill="url(#vn_skin)"/>
   
-  <!-- Tay -->
-  <rect x="18" y="37" width="3" height="14" fill="#f2c89b" rx="1" />
-  <rect x="35" y="37" width="3" height="14" fill="#f2c89b" rx="1" />
+  <!-- Dép t? ong vàng d?c trung -->
+  <ellipse cx="24" cy="74" rx="4" ry="2" fill="#FFC107"/>
+  <path d="M 22 73 Q 24 70 26 73" fill="none" stroke="#FFA000" stroke-width="1.5"/>
+  <ellipse cx="32" cy="74" rx="4" ry="2" fill="#FFC107"/>
+  <path d="M 30 73 Q 32 70 34 73" fill="none" stroke="#FFA000" stroke-width="1.5"/>
   
-  <!-- Đầu -->
-  <rect x="20" y="11" width="16" height="16" fill="#f2c89b" rx="4" />
-  <rect x="20" y="8" width="16" height="4" fill="#111" rx="1" />
-  <rect x="18" y="12" width="2" height="4" fill="#111" />
+  <!-- Qu?n dùi (Hoa van r?n ri/don gi?n) -->
+  <path d="M 18 36 L 38 36 L 36 52 L 28 46 L 20 52 Z" fill="#607D8B"/>
+  <circle cx="22" cy="44" r="2" fill="#455A64"/>
+  <circle cx="34" cy="42" r="2" fill="#455A64"/>
+  <circle cx="26" cy="48" r="1.5" fill="#455A64"/>
   
-  <!-- Mắt xăm xoi -->
-  <rect x="23" y="18" width="3" height="2" fill="#111" />
-  <rect x="30" y="18" width="3" height="2" fill="#111" />
+  <!-- Áo ba l? tr?ng -->
+  <path d="M 20 20 C 28 18 36 20 36 20 C 38 28 36 38 34 40 L 22 40 C 20 38 18 28 20 20 Z" fill="#F5F5F5"/>
+  <path d="M 21 20 Q 28 28 35 20" fill="none" stroke="#E0E0E0" stroke-width="1"/>
+  
+  <!-- Tay C?m -->
+  <path d="M 18 20 L 14 36 L 18 40 L 20 30" fill="url(#vn_skin)"/>
+  <path d="M 38 20 L 42 36 L 38 40 L 36 30" fill="url(#vn_skin)"/>
+  
+  <!-- C? & Ð?u -->
+  <rect x="25" y="16" width="6" height="6" fill="url(#vn_skin)"/>
+  <path d="M 22 6 C 34 6 36 12 34 18 C 30 22 26 22 22 18 C 18 12 20 6 22 6 Z" fill="url(#vn_skin)"/>
+  
+  <!-- Tóc tai g?n gàng ki?u VN -->
+  <path d="M 20 10 C 18 4 28 2 36 6 C 38 8 37 12 35 10 C 32 6 24 6 20 10 Z" fill="#111111"/>
+  <path d="M 21 4 C 28 2 34 3 37 6 Q 30 4 21 4 Z" fill="#212121"/>
+  
+  <!-- Khuôn m?t Á Ðông -->
+  <ellipse cx="25" cy="12" rx="1.2" ry="1" fill="#111111"/>
+  <ellipse cx="31" cy="12" rx="1.2" ry="1" fill="#111111"/>
+  <path d="M 23 10 Q 25 9 27 10" fill="none" stroke="#111" stroke-width="1"/>
+  <path d="M 29 10 Q 31 9 33 10" fill="none" stroke="#111" stroke-width="1"/>
+  <path d="M 27 14 L 29 15 L 27 16 Z" fill="#CCA587"/>
 </svg>

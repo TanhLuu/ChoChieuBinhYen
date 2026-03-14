@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
 [ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
@@ -180,6 +180,214 @@ content_margin_bottom = 4.0
 shadow_color = Color(0, 0, 0, 0.4)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_shell"]
+bg_color = Color(0.03, 0.05, 0.11, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.47, 0.74, 1, 0.95)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.01, 0.05, 0.14, 0.56)
+shadow_size = 34
+shadow_offset = Vector2(0, 14)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_glow"]
+bg_color = Color(0.10, 0.18, 0.36, 0.18)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.93, 1, 0.24)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0.20, 0.55, 1, 0.18)
+shadow_size = 20
+shadow_offset = Vector2(0, 0)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_header"]
+bg_color = Color(0.07, 0.12, 0.24, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.62, 1, 0.72)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.28)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_badge"]
+bg_color = Color(0.12, 0.22, 0.42, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.83, 0.92, 1, 0.94)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.12, 0.28, 0.65, 0.32)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_list_frame"]
+bg_color = Color(0.05, 0.07, 0.15, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.57, 0.96, 0.72)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0, 0, 0, 0.32)
+shadow_size = 16
+shadow_offset = Vector2(0, 6)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_info_frame"]
+bg_color = Color(0.05, 0.09, 0.17, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.74, 0.88, 0.72)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_rule_frame"]
+bg_color = Color(0.08, 0.12, 0.20, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.49, 0.71, 0.70)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.24)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_enter"]
+bg_color = Color(0.10, 0.56, 0.55, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.87, 0.99, 0.96, 0.98)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.07, 0.38, 0.37, 0.42)
+shadow_size = 16
+shadow_offset = Vector2(0, 5)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_enter_hover"]
+bg_color = Color(0.15, 0.68, 0.66, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.96, 1, 0.98, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.14, 0.55, 0.52, 0.52)
+shadow_size = 18
+shadow_offset = Vector2(0, 5)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_enter_pressed"]
+bg_color = Color(0.08, 0.44, 0.44, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.72, 0.96, 0.92, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.04, 0.22, 0.22, 0.34)
+shadow_size = 8
+shadow_offset = Vector2(0, 2)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_back"]
+bg_color = Color(0.14, 0.18, 0.28, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.62, 0.72, 0.92, 0.82)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.05, 0.08, 0.14, 0.34)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_back_hover"]
+bg_color = Color(0.19, 0.24, 0.37, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.82, 0.88, 1, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.08, 0.13, 0.22, 0.40)
+shadow_size = 14
+shadow_offset = Vector2(0, 4)
+
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_map_back_pressed"]
+bg_color = Color(0.10, 0.12, 0.18, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.54, 0.60, 0.75, 0.88)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.03, 0.04, 0.08, 0.28)
+shadow_size = 8
+shadow_offset = Vector2(0, 2)
 
 
 [node name="DeskverseMain" type="Node2D"]
@@ -481,63 +689,259 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_talk")
 
 [node name="DarkMapSelectPanel" type="Panel" parent="UI"]
 visible = false
-offset_left = 396.0
-offset_top = 136.0
-offset_right = 886.0
-offset_bottom = 634.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+offset_left = 144.0
+offset_top = 74.0
+offset_right = 1136.0
+offset_bottom = 664.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_shell")
 
-[node name="DarkMapTitle" type="Label" parent="UI/DarkMapSelectPanel"]
+[node name="DarkMapGlow" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 980.0
+offset_bottom = 578.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_glow")
+
+[node name="DarkMapHeaderBar" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
 offset_left = 18.0
-offset_top = 14.0
-offset_right = 470.0
-offset_bottom = 48.0
-text = "🌀 Chọn bản đồ Dị Giới"
+offset_top = 18.0
+offset_right = 974.0
+offset_bottom = 110.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_header")
+
+[node name="DarkMapBadge" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 34.0
+offset_top = 34.0
+offset_right = 148.0
+offset_bottom = 64.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_badge")
+
+[node name="DarkMapBadgeLabel" type="Label" parent="UI/DarkMapSelectPanel/DarkMapBadge"]
+mouse_filter = 2
+offset_left = 0.0
+offset_top = 3.0
+offset_right = 114.0
+offset_bottom = 27.0
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 0.92, 0.8, 1)
-theme_override_font_sizes/font_size = 24
+text = "DỊ GIỚI"
+theme_override_colors/font_color = Color(0.93, 0.98, 1, 0.98)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.10, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 14
 
-[node name="DarkMapList" type="ItemList" parent="UI/DarkMapSelectPanel"]
-offset_left = 24.0
-offset_top = 60.0
-offset_right = 466.0
-offset_bottom = 286.0
-theme_override_font_sizes/font_size = 17
+[node name="DarkMapHeaderSpark" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 838.0
+offset_top = 34.0
+offset_right = 942.0
+offset_bottom = 62.0
+horizontal_alignment = 2
+text = "5 TẦNG"
+theme_override_colors/font_color = Color(0.96, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.02, 0.88)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 18
 
-[node name="DarkMapInfo" type="Label" parent="UI/DarkMapSelectPanel"]
-offset_left = 24.0
-offset_top = 302.0
-offset_right = 466.0
-offset_bottom = 414.0
-autowrap_mode = 3
-text = "..."
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+[node name="DarkMapSubtitle" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 176.0
+offset_top = 66.0
+offset_right = 818.0
+offset_bottom = 92.0
+text = "Mỗi tầng là một khu giang hồ méo thực tại. Chọn đích đến rồi đột nhập."
+theme_override_colors/font_color = Color(0.73, 0.84, 0.97, 0.95)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="DarkMapListFrame" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 28.0
+offset_top = 140.0
+offset_right = 418.0
+offset_bottom = 506.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_list_frame")
+
+[node name="DarkMapListEyebrow" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 48.0
+offset_top = 158.0
+offset_right = 244.0
+offset_bottom = 180.0
+text = "CỔNG KHẢ DỤNG"
+theme_override_colors/font_color = Color(0.53, 0.79, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="DarkMapListSub" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 48.0
+offset_top = 184.0
+offset_right = 386.0
+offset_bottom = 206.0
+text = "Chọn tuyến đường hầm phù hợp để thâm nhập."
+theme_override_colors/font_color = Color(0.79, 0.88, 0.99, 0.82)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.88)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="DarkMapInfoFrame" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 440.0
+offset_top = 140.0
+offset_right = 964.0
+offset_bottom = 392.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_info_frame")
+
+[node name="DarkMapInfoEyebrow" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 464.0
+offset_top = 160.0
+offset_right = 780.0
+offset_bottom = 182.0
+text = "HỒ SƠ CHIỀU KHÔNG GIAN"
+theme_override_colors/font_color = Color(0.44, 0.89, 0.89, 0.92)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.05, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="DarkMapInfoTitle" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 464.0
+offset_top = 188.0
+offset_right = 892.0
+offset_bottom = 220.0
+text = "Tình báo nhiệm vụ"
+theme_override_colors/font_color = Color(0.99, 0.95, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.06, 0.92)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="DarkMapRuleFrame" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 440.0
+offset_top = 414.0
+offset_right = 964.0
+offset_bottom = 506.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_rule_frame")
+
+[node name="DarkMapRuleTitle" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 464.0
+offset_top = 432.0
+offset_right = 820.0
+offset_bottom = 454.0
+text = "Lộ trình mở khóa"
+theme_override_colors/font_color = Color(0.86, 0.91, 1, 0.96)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.88)
+theme_override_constants/outline_size = 1
 theme_override_font_sizes/font_size = 15
 
+[node name="DarkMapRuleText" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 464.0
+offset_top = 458.0
+offset_right = 936.0
+offset_bottom = 490.0
+autowrap_mode = 3
+text = "Dọn sạch từng tầng để mở tuyến kế tiếp. Map đã hoàn thành sẽ có dấu ✓ trong danh sách."
+theme_override_colors/font_color = Color(0.76, 0.84, 0.93, 0.94)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.84)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="DarkMapHintFrame" type="Panel" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 28.0
+offset_top = 524.0
+offset_right = 418.0
+offset_bottom = 572.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_rule_frame")
+
+[node name="DarkMapTitle" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 176.0
+offset_top = 28.0
+offset_right = 784.0
+offset_bottom = 64.0
+text = "🌀 Chọn bản đồ Dị Giới"
+horizontal_alignment = 0
+theme_override_colors/font_color = Color(1, 0.94, 0.81, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.94)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 31
+
+[node name="DarkMapList" type="ItemList" parent="UI/DarkMapSelectPanel"]
+offset_left = 44.0
+offset_top = 220.0
+offset_right = 402.0
+offset_bottom = 486.0
+theme_override_colors/font_color = Color(0.88, 0.93, 1, 0.96)
+theme_override_colors/guide_color = Color(0.28, 0.42, 0.64, 0.26)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_map_list_frame")
+
+[node name="DarkMapInfo" type="Label" parent="UI/DarkMapSelectPanel"]
+mouse_filter = 2
+offset_left = 464.0
+offset_top = 228.0
+offset_right = 936.0
+offset_bottom = 360.0
+autowrap_mode = 3
+text = "..."
+theme_override_colors/font_color = Color(0.91, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.86)
+theme_override_constants/outline_size = 1
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 17
+
 [node name="DarkMapEnterButton" type="Button" parent="UI/DarkMapSelectPanel"]
-offset_left = 24.0
-offset_top = 430.0
-offset_right = 226.0
-offset_bottom = 474.0
+offset_left = 440.0
+offset_top = 524.0
+offset_right = 694.0
+offset_bottom = 572.0
 text = "Vào map"
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.03, 0.13, 0.14, 1)
+theme_override_colors/font_hover_color = Color(0.02, 0.10, 0.11, 1)
+theme_override_colors/font_pressed_color = Color(0.88, 0.98, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0.72, 0.98, 0.96, 0.28)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 21
+theme_override_styles/hover = SubResource("StyleBoxFlat_dark_map_enter_hover")
+theme_override_styles/normal = SubResource("StyleBoxFlat_dark_map_enter")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dark_map_enter_pressed")
 
 [node name="DarkMapBackButton" type="Button" parent="UI/DarkMapSelectPanel"]
-offset_left = 264.0
-offset_top = 430.0
-offset_right = 466.0
-offset_bottom = 474.0
+offset_left = 710.0
+offset_top = 524.0
+offset_right = 964.0
+offset_bottom = 572.0
 text = "Quay lại"
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.90, 0.95, 1, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.99, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.78, 0.84, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.08, 0.90)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 21
+theme_override_styles/hover = SubResource("StyleBoxFlat_dark_map_back_hover")
+theme_override_styles/normal = SubResource("StyleBoxFlat_dark_map_back")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_dark_map_back_pressed")
 
 [node name="DarkMapHint" type="Label" parent="UI/DarkMapSelectPanel"]
-offset_left = 24.0
-offset_top = 474.0
-offset_right = 466.0
-offset_bottom = 492.0
+mouse_filter = 2
+offset_left = 46.0
+offset_top = 536.0
+offset_right = 398.0
+offset_bottom = 560.0
 horizontal_alignment = 1
 text = "Nhấn E để đóng"
-theme_override_colors/font_color = Color(0.85, 0.94, 1, 0.95)
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.05, 0.86)
+theme_override_constants/outline_size = 1
 theme_override_font_sizes/font_size = 15
 
 [node name="BackpackPanel" type="Panel" parent="UI"]

@@ -380,6 +380,9 @@ func _update_dark_map_info(index: int) -> void:
 		if String(entry.get("id", "")) == map_id:
 			var title: String = String(entry.get("title", ""))
 			var theme: String = String(entry.get("theme", ""))
+			var tier: int = int(entry.get("tier", 1))
+			var npc_count: int = int(entry.get("npc_count", 0))
+			var boss_count: int = int(entry.get("boss_count", 0))
 			var status_text: String = ""
 			if !unlocked and index > 0:
 				var prev_title: String = ""
@@ -390,7 +393,24 @@ func _update_dark_map_info(index: int) -> void:
 				status_text = "\n🔒 Hoàn thành [%s] để mở khoá." % prev_title
 			elif cleared:
 				status_text = "\n✅ Đã hoàn thành"
-			dark_map_info_label.text = "%s\n%s%s" % [title, theme, status_text]
+			var display_status: String = "Trạng thái: Sẵn sàng đột nhập."
+			if !unlocked and index > 0:
+				var prev_name: String = ""
+				for e in entries:
+					if String(e.get("id", "")) == _dark_map_ids[index - 1]:
+						prev_name = String(e.get("title", "Lv truoc"))
+						break
+				display_status = "Trạng thái: Khóa tuyến. Hoàn thành [%s] để mở cổng." % prev_name
+			elif cleared:
+				display_status = "Trạng thái: Đã quét sạch khu vực này."
+			dark_map_info_label.text = "%s\n\nBối cảnh: %s\nNguy hiểm: Cấp %d\nLực lượng: %d NPC / %d Boss\n%s" % [
+				title,
+				theme,
+				tier,
+				npc_count,
+				boss_count,
+				display_status
+			]
 			return
 	dark_map_info_label.text = ""
 

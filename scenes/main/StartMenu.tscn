@@ -1,255 +1,225 @@
 [gd_scene format=3 uid="uid://q4atjxv1rx7a"]
 
 [ext_resource type="Script" uid="uid://cg5s0wyuvikjo" path="res://scripts/main/start_menu.gd" id="1_5n4fg"]
-[ext_resource type="Texture2D" uid="uid://bsoaa71qo75el" path="res://assets/art/ui/start_menu_bg.svg" id="2_bgtex"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.04, 0.02, 0.09, 0.52)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.6, 0.1, 0.55)
-border_blend = true
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 38
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-bg_color = Color(1, 0.5, 0.1, 0.35)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 6
-shadow_offset = Vector2(0, 4)
+[ext_resource type="Texture2D" uid="uid://dc4p2jp2pgkqv" path="res://assets/art/ui/start_menu_bg.jpg" id="2_bgtex"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_start"]
-bg_color = Color(0.72, 0.22, 0.02, 1)
+bg_color = Color(0.65, 0.38, 0.17, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(1, 0.65, 0.2, 0.85)
+border_color = Color(0.98, 0.84, 0.60, 0.92)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(1, 0.45, 0, 0.5)
-shadow_size = 14
-shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.40, 0.20, 0.05, 0.45)
+shadow_size = 16
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_start_pressed"]
-bg_color = Color(0.45, 0.14, 0.01, 1)
+bg_color = Color(0.48, 0.27, 0.10, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.85, 0.48, 0.08, 0.8)
+border_color = Color(0.84, 0.67, 0.39, 0.82)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.45)
+shadow_color = Color(0.14, 0.07, 0.02, 0.45)
 shadow_size = 8
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_start_hover"]
-bg_color = Color(0.92, 0.32, 0.04, 1)
+bg_color = Color(0.78, 0.47, 0.23, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(1, 0.78, 0.28, 1)
+border_color = Color(1, 0.90, 0.68, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(1, 0.55, 0, 0.75)
+shadow_color = Color(0.72, 0.43, 0.13, 0.55)
 shadow_size = 20
-shadow_offset = Vector2(0, 3)
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_new"]
-bg_color = Color(0.10, 0.32, 0.16, 1)
+bg_color = Color(0.28, 0.33, 0.18, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.42, 0.82, 0.48, 0.85)
+border_color = Color(0.77, 0.83, 0.56, 0.88)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0.15, 0.72, 0.28, 0.4)
+shadow_color = Color(0.12, 0.18, 0.07, 0.42)
 shadow_size = 14
-shadow_offset = Vector2(0, 3)
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_new_pressed"]
-bg_color = Color(0.06, 0.22, 0.10, 1)
+bg_color = Color(0.20, 0.24, 0.12, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.3, 0.65, 0.38, 0.8)
+border_color = Color(0.63, 0.69, 0.44, 0.82)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.45)
+shadow_color = Color(0.08, 0.09, 0.04, 0.45)
 shadow_size = 8
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_new_hover"]
-bg_color = Color(0.15, 0.44, 0.22, 1)
+bg_color = Color(0.36, 0.42, 0.24, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.55, 1, 0.62, 1)
+border_color = Color(0.88, 0.94, 0.68, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0.2, 0.85, 0.35, 0.65)
+shadow_color = Color(0.20, 0.28, 0.12, 0.48)
 shadow_size = 20
-shadow_offset = Vector2(0, 3)
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit"]
-bg_color = Color(0.18, 0.12, 0.07, 0.85)
+bg_color = Color(0.23, 0.14, 0.08, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.72, 0.52, 0.25, 0.6)
+border_color = Color(0.78, 0.59, 0.35, 0.68)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.11, 0.06, 0.03, 0.42)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit_pressed"]
-bg_color = Color(0.10, 0.07, 0.04, 0.9)
+bg_color = Color(0.15, 0.09, 0.05, 0.98)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.52, 0.38, 0.18, 0.7)
+border_color = Color(0.58, 0.42, 0.22, 0.75)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.45)
+shadow_color = Color(0.08, 0.04, 0.02, 0.46)
 shadow_size = 6
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_quit_hover"]
-bg_color = Color(0.28, 0.18, 0.10, 0.95)
+bg_color = Color(0.31, 0.19, 0.10, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 2
-border_color = Color(0.95, 0.72, 0.3, 0.9)
+border_color = Color(0.94, 0.76, 0.50, 0.92)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-shadow_color = Color(0.8, 0.5, 0.1, 0.35)
+shadow_color = Color(0.45, 0.26, 0.09, 0.36)
 shadow_size = 14
-shadow_offset = Vector2(0, 3)
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_small"]
-bg_color = Color(0.15, 0.10, 0.05, 0.75)
+bg_color = Color(0.15, 0.10, 0.06, 0.82)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.85, 0.62, 0.22, 0.6)
+border_color = Color(0.86, 0.70, 0.43, 0.72)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 6
-shadow_offset = Vector2(0, 3)
+shadow_color = Color(0.09, 0.05, 0.02, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_small_hover"]
-bg_color = Color(0.28, 0.18, 0.08, 0.9)
+bg_color = Color(0.30, 0.19, 0.10, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.82, 0.35, 0.9)
+border_color = Color(1, 0.87, 0.59, 0.94)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-shadow_color = Color(0.8, 0.55, 0.1, 0.4)
+shadow_color = Color(0.60, 0.36, 0.12, 0.34)
 shadow_size = 12
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_panel"]
-bg_color = Color(0.03, 0.02, 0.06, 0.96)
+bg_color = Color(0.12, 0.08, 0.05, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.35, 0.65, 1, 0.7)
+border_color = Color(0.90, 0.72, 0.45, 0.72)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
-shadow_color = Color(0, 0, 0, 0.7)
+shadow_color = Color(0.08, 0.04, 0.02, 0.72)
 shadow_size = 20
 shadow_offset = Vector2(0, 5)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_title_bar"]
-bg_color = Color(0.1, 0.3, 0.6, 0.6)
+bg_color = Color(0.43, 0.28, 0.13, 0.82)
 border_width_bottom = 1
-border_color = Color(0.35, 0.65, 1, 0.5)
+border_color = Color(0.94, 0.80, 0.56, 0.55)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
-shadow_color = Color(0, 0, 0, 0.4)
+shadow_color = Color(0.12, 0.06, 0.02, 0.35)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
-bg_color = Color(0.4, 0.1, 0.12, 0.9)
+bg_color = Color(0.43, 0.20, 0.14, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.85, 0.35, 0.35, 0.75)
+border_color = Color(0.92, 0.63, 0.47, 0.8)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.4)
+shadow_color = Color(0.10, 0.04, 0.02, 0.4)
 shadow_size = 6
 shadow_offset = Vector2(0, 4)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn_hover"]
-bg_color = Color(0.65, 0.12, 0.14, 0.95)
+bg_color = Color(0.56, 0.26, 0.18, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.45, 0.45, 0.9)
+border_color = Color(1, 0.78, 0.61, 0.92)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.4)
+shadow_color = Color(0.14, 0.06, 0.03, 0.4)
 shadow_size = 12
 shadow_offset = Vector2(0, 6)
 
@@ -280,180 +250,108 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.01, 0.04, 0.25)
+color = Color(0.12, 0.07, 0.03, 0.12)
 
-[node name="Panel" type="Panel" parent="." unique_id=109180023]
+[node name="MenuButtons" type="VBoxContainer" parent="." unique_id=1182269634]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 0.72
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -240.0
-offset_right = 280.0
-offset_bottom = 240.0
+anchor_bottom = 0.72
+offset_left = -150.0
+offset_top = -110.0
+offset_right = 150.0
+offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_constants/separation = 14
 
-[node name="VBox" type="VBoxContainer" parent="Panel" unique_id=1182269634]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = 28.0
-offset_right = -36.0
-offset_bottom = -28.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 6
-
-[node name="TitleLabel" type="Label" parent="Panel/VBox" unique_id=24235904]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.68, 0.18, 1)
-theme_override_colors/font_shadow_color = Color(0.9, 0.35, 0, 0.85)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 34
-text = "CHỢ CHIỀU BÌNH YÊN"
-horizontal_alignment = 1
-
-[node name="SubTitleLabel" type="Label" parent="Panel/VBox" unique_id=1349363621]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.82, 0.42, 0.92)
-theme_override_colors/font_shadow_color = Color(0.6, 0.3, 0.0, 0.5)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 18
-text = "Bảo Vệ Khu Chợ, Đòi Lại Công Bằng"
-horizontal_alignment = 1
-
-[node name="TagLine" type="Label" parent="Panel/VBox" unique_id=1923360215]
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.6, 0.15, 0.7)
-theme_override_font_sizes/font_size = 13
-horizontal_alignment = 1
-
-[node name="Divider" type="Panel" parent="Panel/VBox" unique_id=72707276]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
-
-[node name="DividerSpacer1" type="Control" parent="Panel/VBox" unique_id=788821113]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-
-[node name="StartButton" type="Button" parent="Panel/VBox" unique_id=1733973214]
+[node name="NewGameButton" type="Button" parent="MenuButtons" unique_id=770161744]
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
-theme_override_colors/font_pressed_color = Color(0.9, 0.78, 0.52, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 0.88, 1)
-theme_override_font_sizes/font_size = 23
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_start")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_start_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_start_hover")
-text = "▶   Tiếp tục"
-
-[node name="BtnSpacer1" type="Control" parent="Panel/VBox" unique_id=1500844725]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
-[node name="NewGameButton" type="Button" parent="Panel/VBox" unique_id=770161744]
-custom_minimum_size = Vector2(0, 62)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.78, 1, 0.72, 1)
-theme_override_colors/font_pressed_color = Color(0.58, 0.82, 0.55, 1)
-theme_override_colors/font_hover_color = Color(0.92, 1, 0.88, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.94, 0.97, 0.82, 1)
+theme_override_colors/font_pressed_color = Color(0.78, 0.84, 0.63, 1)
+theme_override_colors/font_hover_color = Color(0.99, 1, 0.89, 1)
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_new")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_new_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_new_hover")
-text = "✦   Game Mới"
+text = "Bắt đầu từ đầu"
 
-[node name="BtnSpacer2" type="Control" parent="Panel/VBox" unique_id=877966471]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
-[node name="QuitButton" type="Button" parent="Panel/VBox" unique_id=409579335]
-custom_minimum_size = Vector2(0, 46)
+[node name="StartButton" type="Button" parent="MenuButtons" unique_id=1733973214]
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.78, 0.52, 0.9)
-theme_override_colors/font_pressed_color = Color(0.72, 0.58, 0.38, 1)
-theme_override_colors/font_hover_color = Color(1, 0.92, 0.65, 1)
+theme_override_colors/font_color = Color(1, 0.94, 0.79, 1)
+theme_override_colors/font_pressed_color = Color(0.94, 0.84, 0.64, 1)
+theme_override_colors/font_hover_color = Color(1, 0.98, 0.88, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_start")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_start_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_start_hover")
+text = "Tiếp tục hành trình"
+
+[node name="QuitButton" type="Button" parent="MenuButtons" unique_id=409579335]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.82, 0.61, 0.96)
+theme_override_colors/font_pressed_color = Color(0.80, 0.65, 0.45, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.73, 1)
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_quit")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_quit_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_quit_hover")
-text = "Thoát Game"
+text = "Rời phiên chợ"
 
-[node name="DividerSpacer2" type="Control" parent="Panel/VBox" unique_id=2119322526]
-custom_minimum_size = Vector2(0, 8)
-layout_mode = 2
-
-[node name="BottomActions" type="HBoxContainer" parent="Panel/VBox" unique_id=836205838]
-layout_mode = 2
-size_flags_horizontal = 3
+[node name="FloatingActions" type="HBoxContainer" parent="." unique_id=836205838]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.72
+anchor_right = 0.5
+anchor_bottom = 0.72
+offset_left = -250.0
+offset_top = 130.0
+offset_right = 250.0
+offset_bottom = 176.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="IntroButton" type="Button" parent="Panel/VBox/BottomActions" unique_id=89899648]
+[node name="IntroButton" type="Button" parent="FloatingActions" unique_id=89899648]
 custom_minimum_size = Vector2(148, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.52, 0.92)
-theme_override_colors/font_hover_color = Color(1, 0.98, 0.72, 1)
+theme_override_colors/font_color = Color(0.98, 0.90, 0.70, 0.96)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.84, 1)
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small_hover")
-text = "📖  Giới thiệu"
+text = "Giới thiệu"
 
-[node name="GuideButton" type="Button" parent="Panel/VBox/BottomActions" unique_id=1143926388]
+[node name="GuideButton" type="Button" parent="FloatingActions" unique_id=1143926388]
 custom_minimum_size = Vector2(168, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.52, 0.92)
-theme_override_colors/font_hover_color = Color(1, 0.98, 0.72, 1)
+theme_override_colors/font_color = Color(0.98, 0.90, 0.70, 0.96)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.84, 1)
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small_hover")
-text = "🎮  Hướng dẫn"
+text = "Hướng dẫn"
 
-[node name="MusicToggleButton" type="Button" parent="Panel/VBox/BottomActions" unique_id=1383757146]
-custom_minimum_size = Vector2(52, 38)
+[node name="MusicToggleButton" type="Button" parent="FloatingActions" unique_id=1383757146]
+custom_minimum_size = Vector2(156, 38)
 layout_mode = 2
-tooltip_text = "Bật/Tắt nhạc nền"
-theme_override_colors/font_color = Color(1, 0.88, 0.52, 0.92)
-theme_override_colors/font_hover_color = Color(1, 0.98, 0.72, 1)
-theme_override_font_sizes/font_size = 18
+tooltip_text = "Tắt nhạc nền"
+theme_override_colors/font_color = Color(0.98, 0.90, 0.70, 0.96)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.84, 1)
+theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small_hover")
-text = "🎵"
-
-[node name="VersionLabel" type="Label" parent="." unique_id=1796769916]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -28.0
-offset_right = -10.0
-offset_bottom = -8.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.5, 0.6, 0.75, 0.6)
-theme_override_font_sizes/font_size = 13
-text = "v0.1.0-dev"
-horizontal_alignment = 2
+text = "Âm thanh: Bật"
 
 [node name="InfoPanel" type="Panel" parent="." unique_id=1888138770]
 visible = false
@@ -483,7 +381,7 @@ offset_left = 20.0
 offset_top = 8.0
 offset_right = 480.0
 offset_bottom = 50.0
-theme_override_colors/font_color = Color(0.75, 0.92, 1, 1)
+theme_override_colors/font_color = Color(0.98, 0.90, 0.72, 1)
 theme_override_font_sizes/font_size = 26
 text = "Thông tin"
 
@@ -493,7 +391,7 @@ offset_left = 20.0
 offset_top = 66.0
 offset_right = 560.0
 offset_bottom = 412.0
-theme_override_colors/default_color = Color(0.88, 0.95, 1, 1)
+theme_override_colors/default_color = Color(0.98, 0.93, 0.84, 1)
 theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 
@@ -503,9 +401,9 @@ offset_left = 430.0
 offset_top = 424.0
 offset_right = 560.0
 offset_bottom = 462.0
-theme_override_colors/font_color = Color(0.95, 0.7, 0.7, 1)
-theme_override_colors/font_hover_color = Color(1, 0.85, 0.85, 1)
+theme_override_colors/font_color = Color(1, 0.88, 0.79, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.90, 1)
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn_hover")
-text = "✕  Đóng"
+text = "Đóng"

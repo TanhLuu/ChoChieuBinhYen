@@ -20,6 +20,7 @@ const SPEAR_THROW_STAMINA_COST: float = 5.0
 const _TEX_IDLE:  Texture2D = preload("res://assets/art/player_anh.svg")
 const _TEX_WALK1: Texture2D = preload("res://assets/art/player_anh_walk1.svg")
 const _TEX_WALK2: Texture2D = preload("res://assets/art/player_anh_walk2.svg")
+const _TEX_ATTACK: Texture2D = preload("res://assets/art/player_anh_attack.svg")
 const _WALK_INTERVAL: float = 0.13  # seconds per walk frame (~7-8 FPS)
 
 var hp: float = 100.0
@@ -228,7 +229,10 @@ func _regen_stamina(delta: float) -> void:
 func _update_visual() -> void:
 	sprite.rotation = facing.angle() * 0.05
 	sprite.flip_h = facing.x < 0.0
-	if velocity.length_squared() > 1.0:
+	
+	if _attack_cooldown > 0.0:
+		sprite.texture = _TEX_ATTACK
+	elif velocity.length_squared() > 1.0:
 		sprite.texture = _TEX_WALK1 if _walk_frame == 0 else _TEX_WALK2
 	else:
 		sprite.texture = _TEX_IDLE

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsd3teck5g04c"
-valid=false
+uid="uid://bav155qvlt1r1"
+path="res://.godot/imported/boss_ben_cang.svg-b5c281865adada31931f49ee4e7f3b5f.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/art/darkworld_chars/boss_ben_cang.svg"
+dest_files=["res://.godot/imported/boss_ben_cang.svg-b5c281865adada31931f49ee4e7f3b5f.ctex"]
 
 [params]
 

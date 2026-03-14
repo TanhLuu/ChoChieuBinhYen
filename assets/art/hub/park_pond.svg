@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="190" viewBox="0 0 420 190" shape-rendering="geometricPrecision">
+  <defs>
+    <radialGradient id="pondFill" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#9dddf5"/>
+      <stop offset="0.55" stop-color="#63b8dd"/>
+      <stop offset="1" stop-color="#2f7fab"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="210" cy="95" rx="196" ry="82" fill="#1f5f80" opacity="0.32"/>
+  <ellipse cx="210" cy="95" rx="184" ry="74" fill="url(#pondFill)"/>
+
+  <ellipse cx="140" cy="70" rx="54" ry="18" fill="#d9f5ff" opacity="0.33"/>
+  <ellipse cx="275" cy="113" rx="62" ry="20" fill="#d9f5ff" opacity="0.24"/>
+
+  <ellipse cx="115" cy="117" rx="36" ry="11" fill="#a7e4f8" opacity="0.23"/>
+  <ellipse cx="324" cy="73" rx="28" ry="9" fill="#a7e4f8" opacity="0.2"/>
+</svg>

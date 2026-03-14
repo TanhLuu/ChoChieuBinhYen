@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/motorbike_npc.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/hub/motorbike_blue.svg" id="2_body"]
+
+[node name="MotorbikeBlueNPC" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Body" type="Sprite2D" parent="."]
+texture = ExtResource("2_body")
+position = Vector2(0, -4)

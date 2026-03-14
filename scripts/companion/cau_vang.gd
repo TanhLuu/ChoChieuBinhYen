@@ -7,7 +7,7 @@ extends Node2D
 var player: Player
 var loyalty_system: LoyaltySystem
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 
 func set_player(value: Player) -> void:
@@ -26,6 +26,9 @@ func _physics_process(delta: float) -> void:
 	if to_player.length() > follow_distance:
 		global_position += to_player.normalized() * follow_speed * delta
 		sprite.flip_h = to_player.x < 0.0
+		sprite.play("walk")
+	else:
+		sprite.play("idle")
 
 	if loyalty_system == null:
 		return

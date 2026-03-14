@@ -1,0 +1,54 @@
+<svg width="64" height="64" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bóng đổ -->
+  <ellipse cx="64" cy="115" rx="35" ry="6" fill="url(#shadow)" />
+
+  <!-- Đuôi -->
+  <path d="M 28 60 C 18 50, 15 35, 20 30" fill="none" stroke="#e39a19" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Chân sau 2 -->
+  <path d="M 45 85 L 35 105 L 40 107" fill="none" stroke="#d88d12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Chân trước 2 -->
+  <path d="M 85 85 L 90 105 L 95 107" fill="none" stroke="#d88d12" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Thân chính -->
+  <path d="M 30 55 C 40 45, 80 45, 90 55 C 95 65, 95 85, 85 95 C 60 100, 40 100, 30 90 C 25 80, 25 65, 30 55 Z" fill="#f2a620" stroke="#d88d12" stroke-width="3" />
+  
+  <!-- Bụng nhạt màu -->
+  <path d="M 35 80 C 50 90, 75 90, 80 80 C 80 90, 50 95, 35 80 Z" fill="#fff1d4" />
+
+  <!-- Chân sau 1 (Gần) -->
+  <path d="M 38 85 L 45 110 L 52 112" fill="none" stroke="#f2a620" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Chân trước 1 (Gần) -->
+  <path d="M 78 85 L 70 108 L 75 110" fill="none" stroke="#f2a620" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Cổ & Đầu -->
+  <g transform="translate(0, -2)">
+    <!-- Cổ -->
+    <path d="M 75 50 L 95 50 L 98 65 L 85 65 Z" fill="#f2a620" />
+    
+    <!-- Đầu -->
+    <circle cx="95" cy="45" r="18" fill="#f2a620" stroke="#d88d12" stroke-width="2" />
+    <!-- Mõm -->
+    <path d="M 105 40 C 115 40, 120 45, 120 50 C 120 55, 110 55, 105 55 Z" fill="#fff1d4" />
+    <!-- Mũi -->
+    <circle cx="118" cy="45" r="3" fill="#1e1e1e" />
+    <!-- Mắt -->
+    <circle cx="100" cy="40" r="3" fill="#1e1e1e" />
+    <circle cx="101" cy="39" r="1" fill="#ffffff" /> <!-- Đốm sáng mắt -->
+    <!-- Lưỡi (nếu thè ra) -->
+    <path d="M 112 52 C 114 60, 108 62, 108 55" fill="#e74c3c" />
+    <!-- Tai (sau) -->
+    <path d="M 88 35 L 82 20 L 95 30 Z" fill="#d88d12" />
+    <!-- Tai (trước) -->
+    <path d="M 92 32 L 88 15 L 102 28 Z" fill="#e39a19" stroke="#d88d12" stroke-width="1.5"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="80" viewBox="0 0 128 80" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="wood_top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d19a5e"/>
+      <stop offset="1" stop-color="#9f6a37"/>
+    </linearGradient>
+    <linearGradient id="wood_back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0ae72"/>
+      <stop offset="1" stop-color="#ab7640"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f543f"/>
+      <stop offset="1" stop-color="#4a3323"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="64" cy="72" rx="46" ry="5" fill="#000" opacity="0.22"/>
+
+  <rect x="20" y="16" width="88" height="8" rx="2" fill="url(#wood_back)"/>
+  <rect x="20" y="26" width="88" height="8" rx="2" fill="url(#wood_back)"/>
+
+  <rect x="16" y="38" width="96" height="10" rx="2" fill="url(#wood_top)"/>
+  <rect x="16" y="50" width="96" height="10" rx="2" fill="url(#wood_top)"/>
+
+  <rect x="24" y="58" width="10" height="14" rx="2" fill="url(#metal)"/>
+  <rect x="94" y="58" width="10" height="14" rx="2" fill="url(#metal)"/>
+
+  <rect x="16" y="38" width="96" height="2" fill="#f0c28e" opacity="0.55"/>
+  <rect x="16" y="50" width="96" height="2" fill="#f0c28e" opacity="0.45"/>
+</svg>

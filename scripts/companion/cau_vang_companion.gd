@@ -20,7 +20,7 @@ const RING_EXPAND_SPEED: float = 340.0
 const RING_MAX_RADIUS: float = 260.0
 const RING_WIDTH: float = 24.0
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 
 func set_player(value: DeskversePlayer) -> void:
@@ -42,6 +42,11 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	sprite.flip_h = velocity.x < 0.0
+	
+	if velocity.length_squared() > 10.0:
+		sprite.play("walk")
+	else:
+		sprite.play("idle")
 
 	_bark_cd = maxf(0.0, _bark_cd - delta)
 	commanded_skill_cd = maxf(0.0, commanded_skill_cd - delta)

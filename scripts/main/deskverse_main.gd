@@ -7,8 +7,8 @@ const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
 const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
 const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 
-@onready var hub_world: HubWorld = $Worlds/HubWorld
-@onready var dark_world: DarkWorld = $Worlds/DarkWorld
+@onready var hub_world = $Worlds/HubWorld
+@onready var dark_world = $Worlds/DarkWorld
 @onready var entities: Node2D = $Entities
 @onready var projectiles: Node2D = $Projectiles
 @onready var hud_card: Panel = $UI/HUDCard
@@ -1316,7 +1316,7 @@ func _try_auto_consume_meat(current: float, max_value: float) -> void:
 
 
 func _handle_hub_interaction() -> bool:
-	var stall := hub_world.get_near_stall(player.global_position)
+	var stall: String = String(hub_world.get_near_stall(player.global_position))
 	if stall == "":
 		var npc_dialog_data: Dictionary = hub_world.get_near_npc_dialog_data_with_context(player.global_position, {
 			"money": run_manager.money,

@@ -1,79 +1,158 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190" viewBox="0 0 260 190" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
   <defs>
-    <linearGradient id="roofTarp" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3f51b5"/>
-      <stop offset="100%" stop-color="#283593"/>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-opacity="0.15"/>
+    </filter>
+    <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="2" dy="4" stdDeviation="4" flood-color="#34495E" flood-opacity="0.25"/>
+    </filter>
+    
+    <linearGradient id="wood" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DEB887"/>
+      <stop offset="100%" stop-color="#B8860B"/>
     </linearGradient>
-    <linearGradient id="woodTable" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3e2723"/>
-      <stop offset="100%" stop-color="#212121"/>
+    <linearGradient id="woodDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8B5A2B"/>
+      <stop offset="100%" stop-color="#5C3A21"/>
+    </linearGradient>
+    <linearGradient id="roofMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D5DBDB"/>
+      <stop offset="50%" stop-color="#B2BABB"/>
+      <stop offset="100%" stop-color="#7F8C8D"/>
+    </linearGradient>
+    <linearGradient id="teaLiquid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F1C40F"/>
+      <stop offset="100%" stop-color="#D35400"/>
+    </linearGradient>
+    <linearGradient id="bamboo" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F4D03F"/>
+      <stop offset="50%" stop-color="#F8C471"/>
+      <stop offset="100%" stop-color="#D4AC0D"/>
     </linearGradient>
   </defs>
 
-  <!-- Ground Shadow -->
-  <ellipse cx="130" cy="180" rx="100" ry="10" fill="#000000" opacity="0.3"/>
+  <rect x="250" y="160" width="16" height="360" fill="url(#woodDark)" rx="3"/>
+  <rect x="534" y="160" width="16" height="360" fill="url(#woodDark)" rx="3"/>
+  <rect x="220" y="180" width="20" height="340" fill="url(#wood)" rx="3" filter="url(#soft-shadow)"/>
+  <rect x="560" y="180" width="20" height="340" fill="url(#wood)" rx="3" filter="url(#soft-shadow)"/>
 
-  <!-- Back Wall/Structure -->
-  <rect x="50" y="60" width="160" height="110" fill="#e0e0e0" stroke="#9e9e9e" stroke-width="2"/>
-  <rect x="50" y="110" width="160" height="60" fill="#bdbdbd"/>
+  <rect x="230" y="470" width="340" height="15" fill="url(#woodDark)" rx="2" filter="url(#soft-shadow)"/>
   
-  <!-- Sign -->
-  <rect x="80" y="65" width="100" height="25" fill="#f44336" stroke="#b71c1c" stroke-width="2" rx="3"/>
-  <text x="130" y="82" font-family="sans-serif" font-weight="bold" font-size="10" fill="#ffffff" text-anchor="middle">TRÀ ĐÁ - KẸO LẠC</text>
+  <path d="M 580 450 L 620 450 L 610 510 L 590 510 Z" fill="#E67E22" stroke="#A04000" stroke-width="2"/>
+  <path d="M 580 450 L 620 450" stroke="#A04000" stroke-width="4"/>
+  <line x1="585" y1="465" x2="615" y2="465" stroke="#A04000" stroke-width="1"/>
+  <line x1="588" y1="480" x2="612" y2="480" stroke="#A04000" stroke-width="1"/>
+  <line x1="591" y1="495" x2="609" y2="495" stroke="#A04000" stroke-width="1"/>
+  <line x1="590" y1="450" x2="600" y2="510" stroke="#A04000" stroke-width="1"/>
+  <line x1="610" y1="450" x2="600" y2="510" stroke="#A04000" stroke-width="1"/>
 
-  <!-- Some Posters -->
-  <rect x="60" y="90" width="15" height="20" fill="#ffeb3b"/>
-  <rect x="180" y="70" width="20" height="30" fill="#00bcd4"/>
+  <g id="blue-chair-1" transform="translate(120, 440)" filter="url(#soft-shadow)">
+    <polygon points="10,15 35,25 60,15 70,60 35,75 0,60" fill="#1B4F72"/>
+    <polygon points="35,5 60,15 35,25 10,15" fill="#3498DB" stroke="#3498DB" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="35,11 45,15 35,19 25,15" fill="#1B4F72"/>
+    <path d="M 10 15 L 35 25 L 35 75 L 27 72 L 25 50 L 12 45 L 8 63 L 0 60 Z" fill="#5DADE2" stroke="#5DADE2" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 35 25 L 60 15 L 70 60 L 62 63 L 58 45 L 45 50 L 43 72 L 35 75 Z" fill="#2874A6" stroke="#2874A6" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="15,30 28,35 26,42 13,37" fill="#1B4F72"/>
+    <polygon points="42,35 55,30 57,37 44,42" fill="#1B4F72"/>
+  </g>
 
-  <!-- Table -->
-  <rect x="40" y="140" width="180" height="30" fill="url(#woodTable)" stroke="#212121" stroke-width="2"/>
-  <rect x="40" y="140" width="180" height="8" fill="#5d4037" stroke="#212121" stroke-width="2"/>
-  
-  <!-- Tea Equipments -->
-  <!-- Tea Pot -->
-  <path d="M 85,130 C 85,115 105,115 105,130 Z" fill="#9e9e9e" stroke="#616161"/>
-  <path d="M 85,122 C 75,122 75,128 85,128" fill="none" stroke="#616161" stroke-width="2"/>
-  <path d="M 105,125 C 115,120 115,115 110,115" fill="none" stroke="#616161" stroke-width="2"/>
-  
-  <!-- Water Jug -->
-  <rect x="150" y="110" width="20" height="30" fill="#81d4fa" rx="2" stroke="#0288d1"/>
-  <rect x="155" y="105" width="10" height="5" fill="#e0e0e0"/>
-  
-  <!-- Cups -->
-  <rect x="115" y="128" width="6" height="8" fill="#e0e0e0" rx="1"/>
-  <rect x="125" y="128" width="6" height="8" fill="#e0e0e0" rx="1"/>
-  <rect x="135" y="128" width="6" height="8" fill="#e0e0e0" rx="1"/>
-  
-  <!-- Candy Jars -->
-  <rect x="65" y="120" width="12" height="15" fill="#f8bbd0" stroke="#c2185b" rx="2"/>
-  <rect x="180" y="115" width="15" height="20" fill="#fff9c4" stroke="#fbc02d" rx="2"/>
+  <g id="red-chair-1" transform="translate(620, 440)" filter="url(#soft-shadow)">
+    <polygon points="10,15 35,25 60,15 70,60 35,75 0,60" fill="#78281F"/>
+    <polygon points="35,5 60,15 35,25 10,15" fill="#E74C3C" stroke="#E74C3C" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="35,11 45,15 35,19 25,15" fill="#78281F"/>
+    <path d="M 10 15 L 35 25 L 35 75 L 27 72 L 25 50 L 12 45 L 8 63 L 0 60 Z" fill="#F1948A" stroke="#F1948A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 35 25 L 60 15 L 70 60 L 62 63 L 58 45 L 45 50 L 43 72 L 35 75 Z" fill="#B03A2E" stroke="#B03A2E" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="15,30 28,35 26,42 13,37" fill="#78281F"/>
+    <polygon points="42,35 55,30 57,37 44,42" fill="#78281F"/>
+  </g>
 
-  <!-- Plastic Stools -->
-  <!-- Stool 1 -->
-  <path d="M 70,165 L 65,185 L 70,185 L 75,165 Z" fill="#1565c0"/>
-  <path d="M 90,165 L 95,185 L 90,185 L 85,165 Z" fill="#1565c0"/>
-  <ellipse cx="80" cy="165" rx="15" ry="5" fill="#1e88e5"/>
-  <rect x="70" y="170" width="20" height="8" fill="#1565c0"/>
+  <rect x="190" y="390" width="420" height="20" fill="url(#wood)" rx="4" filter="url(#soft-shadow)"/>
+  <rect x="200" y="410" width="400" height="10" fill="url(#woodDark)" rx="2"/>
 
-  <!-- Stool 2 -->
-  <path d="M 170,165 L 165,185 L 170,185 L 175,165 Z" fill="#d32f2f"/>
-  <path d="M 190,165 L 195,185 L 190,185 L 185,165 Z" fill="#d32f2f"/>
-  <ellipse cx="180" cy="165" rx="15" ry="5" fill="#f44336"/>
-  <rect x="170" y="170" width="20" height="8" fill="#d32f2f"/>
+  <g id="table-items" filter="url(#soft-shadow)">
+    <rect x="340" y="375" width="120" height="15" fill="url(#woodDark)" rx="3"/>
+    <rect x="345" y="370" width="110" height="5" fill="#D4AC0D" rx="2"/>
 
-  <!-- Support Poles -->
-  <rect x="45" y="55" width="5" height="115" fill="#9e9e9e" stroke="#616161" stroke-width="1"/>
-  <rect x="210" y="55" width="5" height="115" fill="#9e9e9e" stroke="#616161" stroke-width="1"/>
+    <path d="M 280 390 C 260 390, 250 340, 280 340 C 310 340, 300 390, 280 390 Z" fill="#D35400"/>
+    <ellipse cx="280" cy="340" rx="15" ry="5" fill="#A04000"/>
+    <path d="M 275 338 L 285 338 L 282 330 Z" fill="#873600"/> 
+    <path d="M 260 360 Q 240 350 245 340 Q 250 345 260 350" fill="none" stroke="#D35400" stroke-width="6" stroke-linecap="round"/> 
+    <path d="M 280 340 Q 280 310 300 350" fill="none" stroke="#A04000" stroke-width="4" stroke-linecap="round"/> 
+    
+    <path d="M 385 340 L 415 340 L 410 380 L 390 380 Z" fill="#EAEDED" fill-opacity="0.6"/>
+    <path d="M 387 350 L 413 350 L 408 378 L 392 378 Z" fill="url(#teaLiquid)"/>
+    <line x1="400" y1="330" x2="405" y2="375" stroke="#ECF0F1" stroke-width="3" stroke-linecap="round"/> 
+    
+    <path d="M 355 355 L 375 355 L 372 380 L 358 380 Z" fill="#EAEDED" fill-opacity="0.6"/>
+    <path d="M 357 365 L 373 365 L 370 378 L 360 378 Z" fill="url(#teaLiquid)"/>
+    <line x1="365" y1="350" x2="368" y2="375" stroke="#ECF0F1" stroke-width="2"/>
+    
+    <path d="M 425 355 L 445 355 L 442 380 L 428 380 Z" fill="#EAEDED" fill-opacity="0.6"/>
+    <path d="M 427 365 L 443 365 L 440 378 L 430 378 Z" fill="url(#teaLiquid)"/>
+    <line x1="435" y1="350" x2="432" y2="375" stroke="#ECF0F1" stroke-width="2"/>
+    
+    <path d="M 245 365 L 265 365 L 262 390 L 248 390 Z" fill="#EAEDED" fill-opacity="0.6"/>
+    <path d="M 247 375 L 263 375 L 260 388 L 250 388 Z" fill="url(#teaLiquid)"/>
 
-  <!-- Roof/Awning Tarp -->
-  <path d="M 30,60 L 230,60 L 200,20 L 60,20 Z" fill="url(#roofTarp)" stroke="#1a237e" stroke-width="2"/>
-  <!-- Tarp Folds/Lines -->
-  <line x1="60" y1="20" x2="30" y2="60" stroke="#5c6bc0" stroke-width="2"/>
-  <line x1="95" y1="20" x2="80" y2="60" stroke="#5c6bc0" stroke-width="2"/>
-  <line x1="130" y1="20" x2="130" y2="60" stroke="#5c6bc0" stroke-width="2"/>
-  <line x1="165" y1="20" x2="180" y2="60" stroke="#5c6bc0" stroke-width="2"/>
-  <line x1="200" y1="20" x2="230" y2="60" stroke="#5c6bc0" stroke-width="2"/>
-  <!-- Awning Scallops / Tarp Edge -->
-  <path d="M 30,60 L 230,60 L 230,65 L 30,65 Z" fill="#283593"/>
+    <g id="dieu-cay" transform="translate(480, 260)">
+      <polygon points="10,130 35,130 55,0 35,-5" fill="url(#bamboo)"/>
+      <line x1="42" y1="40" x2="25" y2="45" stroke="#9C640C" stroke-width="3"/>
+      <line x1="35" y1="80" x2="18" y2="85" stroke="#9C640C" stroke-width="3"/>
+      <path d="M 22 95 L 5 80 L 12 70 L 28 85 Z" fill="#8B5A2B"/>
+      <ellipse cx="22" cy="130" rx="15" ry="5" fill="#5C3A21"/>
+    </g>
+
+    <rect x="520" y="380" width="15" height="8" fill="#2ECC71" rx="1"/> 
+    <rect x="535" y="380" width="4" height="4" fill="#BDC3C7"/> 
+    <polygon points="545,385 580,375 595,385 550,390" fill="#F5CBA7" stroke="#D35400" stroke-width="1"/> 
+  </g>
+
+  <g id="blue-chair-2" transform="translate(260, 475)" filter="url(#shadow)">
+    <polygon points="10,15 35,25 60,15 70,60 35,75 0,60" fill="#1B4F72"/>
+    <polygon points="35,5 60,15 35,25 10,15" fill="#3498DB" stroke="#3498DB" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="35,11 45,15 35,19 25,15" fill="#1B4F72"/>
+    <path d="M 10 15 L 35 25 L 35 75 L 27 72 L 25 50 L 12 45 L 8 63 L 0 60 Z" fill="#5DADE2" stroke="#5DADE2" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 35 25 L 60 15 L 70 60 L 62 63 L 58 45 L 45 50 L 43 72 L 35 75 Z" fill="#2874A6" stroke="#2874A6" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="15,30 28,35 26,42 13,37" fill="#1B4F72"/>
+    <polygon points="42,35 55,30 57,37 44,42" fill="#1B4F72"/>
+  </g>
+
+  <g id="red-chair-2" transform="translate(420, 465)" filter="url(#shadow)">
+    <polygon points="10,15 35,25 60,15 70,60 35,75 0,60" fill="#78281F"/>
+    <polygon points="35,5 60,15 35,25 10,15" fill="#E74C3C" stroke="#E74C3C" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="35,11 45,15 35,19 25,15" fill="#78281F"/>
+    <path d="M 10 15 L 35 25 L 35 75 L 27 72 L 25 50 L 12 45 L 8 63 L 0 60 Z" fill="#F1948A" stroke="#F1948A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 35 25 L 60 15 L 70 60 L 62 63 L 58 45 L 45 50 L 43 72 L 35 75 Z" fill="#B03A2E" stroke="#B03A2E" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="15,30 28,35 26,42 13,37" fill="#78281F"/>
+    <polygon points="42,35 55,30 57,37 44,42" fill="#78281F"/>
+  </g>
+
+  <g id="roof" filter="url(#shadow)">
+    <rect x="180" y="160" width="440" height="15" fill="url(#woodDark)" rx="2"/>
+    <path d="M 160 170 L 220 80 L 580 80 L 640 170 Z" fill="url(#roofMetal)"/>
+    <path d="M 160 170 Q 170 165 180 170 L 230 80 Q 225 85 220 80" fill="#BDC3C7"/>
+    <path d="M 200 170 Q 210 165 220 170 L 260 80 Q 255 85 250 80" fill="#BDC3C7"/>
+    <path d="M 240 170 Q 250 165 260 170 L 290 80 Q 285 85 280 80" fill="#BDC3C7"/>
+    <path d="M 280 170 Q 290 165 300 170 L 320 80 Q 315 85 310 80" fill="#BDC3C7"/>
+    <path d="M 320 170 Q 330 165 340 170 L 350 80 Q 345 85 340 80" fill="#BDC3C7"/>
+    <path d="M 360 170 Q 370 165 380 170 L 380 80 Q 375 85 370 80" fill="#BDC3C7"/>
+    <path d="M 400 170 Q 410 165 420 170 L 410 80 Q 405 85 400 80" fill="#BDC3C7"/>
+    <path d="M 440 170 Q 450 165 460 170 L 440 80 Q 435 85 430 80" fill="#BDC3C7"/>
+    <path d="M 480 170 Q 490 165 500 170 L 470 80 Q 465 85 460 80" fill="#BDC3C7"/>
+    <path d="M 520 170 Q 530 165 540 170 L 500 80 Q 495 85 490 80" fill="#BDC3C7"/>
+    <path d="M 560 170 Q 570 165 580 170 L 530 80 Q 525 85 520 80" fill="#BDC3C7"/>
+    <path d="M 600 170 Q 610 165 620 170 L 560 80 Q 555 85 550 80" fill="#BDC3C7"/>
+    <path d="M 160 170 Q 170 160 180 170 T 200 170 T 220 170 T 240 170 T 260 170 T 280 170 T 300 170 T 320 170 T 340 170 T 360 170 T 380 170 T 400 170 T 420 170 T 440 170 T 460 170 T 480 170 T 500 170 T 520 170 T 540 170 T 560 170 T 580 170 T 600 170 T 620 170 T 640 170" fill="none" stroke="#7F8C8D" stroke-width="3"/>
+  </g>
+
+  <g id="signboard" filter="url(#shadow)">
+    <rect x="140" y="35" width="520" height="60" rx="8" fill="url(#wood)" stroke="#5C3A21" stroke-width="4"/>
+    <path d="M 150 50 Q 280 40 650 50" fill="none" stroke="#A07A4B" stroke-width="2" opacity="0.6"/>
+    <path d="M 150 75 Q 400 85 650 75" fill="none" stroke="#A07A4B" stroke-width="2" opacity="0.6"/>
+    <path d="M 180 40 Q 200 65 170 85" fill="none" stroke="#A07A4B" stroke-width="1.5" opacity="0.4"/>
+    <circle cx="155" cy="50" r="4" fill="#7F8C8D"/>
+    <circle cx="155" cy="80" r="4" fill="#7F8C8D"/>
+    <circle cx="645" cy="50" r="4" fill="#7F8C8D"/>
+    <circle cx="645" cy="80" r="4" fill="#7F8C8D"/>
+  </g>
 </svg>
-

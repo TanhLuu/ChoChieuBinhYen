@@ -13,11 +13,9 @@ const BGM_GUITAR       := preload("res://assets/audio/music/idoberg-relaxing-gui
 const BGM_HUB_GUITAR   := preload("res://assets/audio/music/grand_project-kids-guitar-logo-470219.mp3")
 const BGM_HEM_NEON     := preload("res://assets/audio/music/bgm_hem_neon.wav")
 const BGM_KHO_HANG     := preload("res://assets/audio/music/bgm_kho_hang.wav")
-const BGM_DOJO_NGAM    := preload("res://assets/audio/music/bgm_dojo_ngam.wav")
 const BGM_SONG_BAI     := preload("res://assets/audio/music/bgm_song_bai.wav")
 const BGM_BEN_CANG_DEN := preload("res://assets/audio/music/bgm_ben_cang_den.wav")
 const BGM_PHO_BAO_KE   := preload("res://assets/audio/music/bgm_pho_bao_ke.wav")
-const BGM_CHO_DEM      := preload("res://assets/audio/music/bgm_cho_dem_mafia.wav")
 
 # --- preload SFX ---
 const SFX_ATTACK    := preload("res://assets/audio/sfx/sfx_attack.wav")
@@ -40,11 +38,9 @@ const SFX_BOSS_SKILL  := preload("res://assets/audio/sfx/sfx_boss_skill.wav")
 const MAP_BGM: Dictionary = {
 	"hem_neon":      "hem_neon",
 	"kho_hang":      "kho_hang",
-	"dojo_ngam":     "dojo_ngam",
 	"song_bai":      "song_bai",
 	"ben_cang_den":  "ben_cang_den",
 	"pho_bao_ke":    "pho_bao_ke",
-	"cho_dem_mafia": "cho_dem_mafia",
 }
 
 # Map tên → stream
@@ -55,11 +51,9 @@ const BGM_MAP: Dictionary = {
 	"hub_guitar":    BGM_HUB_GUITAR,
 	"hem_neon":      BGM_HEM_NEON,
 	"kho_hang":      BGM_KHO_HANG,
-	"dojo_ngam":     BGM_DOJO_NGAM,
 	"song_bai":      BGM_SONG_BAI,
 	"ben_cang_den":  BGM_BEN_CANG_DEN,
 	"pho_bao_ke":    BGM_PHO_BAO_KE,
-	"cho_dem_mafia": BGM_CHO_DEM,
 }
 
 const SFX_MAP: Dictionary = {

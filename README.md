@@ -118,7 +118,7 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 
 ### Dị giới  Vùng chiến đấu
 
-8 vùng có:
+5 vùng có:
 - Bố cục procedural với nhiều zone riêng biệt
 - Quần thể quái và boss đặc trưng
 - Prop tòa nhà SVG theo theme từng map
@@ -128,18 +128,15 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 
 ---
 
-## 5. 8 Bản đồ Dị giới
+## 5. 5 Bản đồ Dị giới
 
 | Map | ID kỹ thuật | Chủ đề | Độ khó |
 |---|---|---|---|
 | **Hẻm Neon** | `hem_neon` | Club đêm, đèn neon độc, bóng bảo vệ |  |
 | **Kho Hàng** | `kho_hang` | Kho công nghiệp bỏ hoang, không gian méo |  |
-| **Dojo Ngầm** | `dojo_ngam` | Võ đường bí mật, chiến binh huyền thoại |  |
 | **Sòng Bài** | `song_bai` | Cờ bạc ngầm, xác suất hỗn loạn |  |
 | **Bến Cảng Đen** | `ben_cang_den` | Cảng đêm, hải tặc biến dạng |  |
 | **Phố Bảo Kê** | `pho_bao_ke` | Chung cư nát, băng nhóm địa bàn |  |
-| **Chợ Đêm Mafia** | `cho_dem_mafia` | Chợ ngầm kiểu mafia |  |
-| **Thánh Địa Yakuza** | `thanh_dia_yakuza` | Đền cổ, chiến binh tín đồ đã hiến thân |  |
 
  Xem nguồn gốc và bí ẩn từng vùng trong [STORY.md](STORY.md).
 

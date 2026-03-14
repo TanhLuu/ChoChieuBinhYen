@@ -412,12 +412,9 @@ const _ZONE_PROP_TEXTURES := {
 var _map_order: Array[String] = [
 	"hem_neon",
 	"kho_hang",
-	"dojo_ngam",
 	"song_bai",
 	"ben_cang_den",
-	"pho_bao_ke",
-	"cho_dem_mafia",
-	"thanh_dia_yakuza"
+	"pho_bao_ke"
 ]
 var _active_map_id: String = "hem_neon"
 
@@ -537,18 +534,10 @@ func _build_map_catalog() -> void:
 			"archetypes": ["Gác kho xe nâng", "Vác thuê buôn lậu", "Canh camera", "Tay súng bến", "Đội dỡ hàng", "Lính tuần ray"],
 			"bosses": ["Chu kho den", "Ke buon lau so 2"]
 		},
-		"dojo_ngam": {
-			"title": "Dojo Ngầm",
-			"theme": "Võ đường ngầm tuyển sát thủ, nội quy thép và đòn kết liễu nhanh.",
-			"tier": 3,
-			"zones": ["Sân nhập môn", "Phòng mộc nhân", "Hành lang huyết lộ", "Võ đài trưởng môn"],
-			"archetypes": ["Đệ tử dao ngắn", "Kẻ ám tập", "Kiếm thủ đen", "Tông đồ phản đòn", "Lính canh dojo", "Trợ giáo tàn nhẫn"],
-			"bosses": ["Su phu bong dem", "Song sat tay kiem"]
-		},
 		"song_bai": {
 			"title": "Sòng Bài",
 			"theme": "Sòng bài tội phạm, khu VIP đầy vệ sĩ và sát thủ áo vest.",
-			"tier": 4,
+			"tier": 3,
 			"zones": ["Sảnh đổi chip", "Bàn cược cao", "Kho két tầng hầm", "Phòng VIP đỏ"],
 			"archetypes": ["Bảo kê bàn bạc", "Con bạc gian", "Vệ sĩ vest", "Thủ quỹ đen", "Tay đòi nợ", "Nội gián sảnh"],
 			"bosses": ["Ong trum con bac", "Chu no nha cai", "Ke don no"]
@@ -556,7 +545,7 @@ func _build_map_catalog() -> void:
 		"ben_cang_den": {
 			"title": "Bến Cảng Đen",
 			"theme": "Bến cảng đen nơi mafia giao dịch vũ khí và hàng cấm theo tàu.",
-			"tier": 5,
+			"tier": 4,
 			"zones": ["Bãi xe bọc thép", "Cầu cảng số 3", "Trạm cần cẩu", "Kho kiểm hàng cấm"],
 			"archetypes": ["Lính radar", "Xạ thủ cẩu hàng", "Đội nổ mìn", "Tay lái container", "Bảo kê bến", "Gác hải quan đen", "Đao phủ cầu cảng"],
 			"bosses": ["Thuyen truong den", "Doi truong can cau", "Mafia ben cang"]
@@ -564,26 +553,10 @@ func _build_map_catalog() -> void:
 		"pho_bao_ke": {
 			"title": "Phố Bảo Kê",
 			"theme": "Phố bảo kê chia địa bàn, thu phí theo ngõ và phục kích ban đêm.",
-			"tier": 6,
+			"tier": 5,
 			"zones": ["Đầu phố đỏ", "Ngã tư thu phí", "Xóm nhà trọ", "Sân tập kết"],
 			"archetypes": ["Đầu gấu thu tô", "Đàn em gác ngõ", "Đội chặn xe", "Tay súng mái nhà", "Kẻ cận chiến", "Trinh sát hẻm", "Kẻ xiết nợ"],
 			"bosses": ["Trum bao ke", "Ke thu tien", "Sat thu pho dem"]
-		},
-		"cho_dem_mafia": {
-			"title": "Chợ Đêm Mafia",
-			"theme": "Chợ đêm mafia: buôn đồ cấm, đấu giá máu và thuê sát thủ.",
-			"tier": 7,
-			"zones": ["Cổng chợ đen", "Lô hàng cấm", "Hành lang đổi mạng", "Sàn đấu giá ngầm"],
-			"archetypes": ["Gác chợ đen", "Buôn tin mật", "Sát thủ thuê", "Bảo kê sàn đấu", "Thợ độc dược", "Lính áp tải", "Đao thủ hóa trang", "Canh lối thoát"],
-			"bosses": ["Chu cho den", "Truong sat thu", "Ke dau gia den"]
-		},
-		"thanh_dia_yakuza": {
-			"title": "Thánh Địa Yakuza",
-			"theme": "Thánh địa yakuza có nghi lễ kiếm đạo và lớp phòng thủ nhiều tầng.",
-			"tier": 8,
-			"zones": ["Cổng thần đạo", "Vườn kiếm máu", "Đường sắt nghi lễ", "Điện thủ lĩnh"],
-			"archetypes": ["Ronin canh cổng", "Kiếm sĩ hắc y", "Vệ sĩ thần đạo", "Phi dao gia tộc", "Cung thủ điện", "Đội giáp thép", "Pháp sư độc", "Đao trưởng yakuza"],
-			"bosses": ["Pho truong yakuza", "Nhi sat thu gia toc", "Ong trum yakuza"]
 		}
 	}
 

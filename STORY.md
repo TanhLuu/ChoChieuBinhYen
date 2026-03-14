@@ -79,18 +79,7 @@ Không gian kho bị méo về mặt hình học — các kệ hàng cao vô t�
 
 ---
 
-### 3. Dojo Ngầm *(Dojo_Ngam)*
-
-**Bối cảnh thực:** Một võ đường bí mật dạy võ cổ truyền theo hợp đồng riêng — không quảng cáo, không giấy tờ.
-
-**Dị giới phản chiếu:**
-Toàn bộ không gian được bọc trong một lớp khí hơi sương mờ. Các thanh kiếm treo tường tự di chuyển. Cảm giác bị quan sát liên tục — đó không phải ảo giác. Quái ở đây gần với người nhất: những **võ sĩ đã giác ngộ sai**, cơ thể phủ một lớp ánh dị giới, di chuyển theo các thế võ không còn thuộc về vật lý học bình thường.
-
-**Boss khu vực:** Sư phụ Vô Danh — không có tên, không có mặt nhìn thấy được. Chiến đấu bằng hàng chục bản thể ảnh phân thân, mỗi bản thể có kỹ thuật tấn công khác nhau.
-
----
-
-### 4. Sòng Bài *(Song_Bai)*
+### 3. Sòng Bài *(Song_Bai)*
 
 **Bối cảnh thực:** Một sòng bạc ngầm được bảo kê kỹ càng, vận hành bởi một tổ chức không ai biết tên.
 
@@ -101,7 +90,7 @@ Luật của khu này là **xác suất**. Mỗi hành động của người v�
 
 ---
 
-### 5. Bến Cảng Đen *(Ben_Cang_Den)*
+### 4. Bến Cảng Đen *(Ben_Cang_Den)*
 
 **Bối cảnh thực:** Một bến cảng container bị băng hải tặc kiểm soát, chuyên xử lý hàng không rõ xuất xứ về đêm.
 
@@ -112,7 +101,7 @@ Mặt nước cảng biến thành một lớp chất lỏng tối đặc như h
 
 ---
 
-### 6. Phố Bảo Kê *(Pho_Bao_Ke)*
+### 5. Phố Bảo Kê *(Pho_Bao_Ke)*
 
 **Bối cảnh thực:** Một khu dân cư cũ bị chia thành lãnh thổ của nhiều băng nhóm bảo kê chồng chéo — không ai hoàn toàn làm chủ, ai cũng đánh ai.
 
@@ -120,28 +109,6 @@ Mặt nước cảng biến thành một lớp chất lỏng tối đặc như h
 Các tòa nhà chung cư nát bị kéo ra vô tận, các ban công bị lật ngược, thang cứu hỏa leo đến không đâu. Graffiti trên tường tự viết lại theo thời gian thực. Quái ở đây là những **tay anh chị địa bàn bị hóa** — vẫn đang bảo vệ lãnh thổ cho một ông trùm không còn tồn tại nữa, đánh bất kỳ ai đặt chân vào đất của chúng.
 
 **Boss khu vực:** Trùm Không Mặt — không còn hình hài cụ thể. Nó là khu phố. Tấn công bằng cách điều khiển không gian xung quanh, triệu hồi quái từ tường và sàn nhà.
-
----
-
-### 7. Chợ Đêm Mafia *(Cho_Dem_Mafia)*
-
-**Bối cảnh thực:** Một chợ đêm sầm uất với phần lớn giao dịch là hàng không rõ nguồn gốc. Được bảo vệ bởi một tổ chức kiểu mafia sử dụng danh nghĩa "hội thương nhân".
-
-**Dị giới phản chiếu:**
-Quầy hàng vẫn còn nhưng bán toàn thứ không thể mô tả được. Đèn lồng phát ra ánh sáng ngược — tức là tối hơn xung quanh thay vì sáng hơn. Quái ở đây ăn mặc như thương nhân nhưng hành vi là thuần túy săn mồi — chúng mời, chúng dụ, và khi bạn đến đủ gần thì tấn công.
-
-**Boss khu vực:** Chủ Tịch Hội Thương Nhân — một thực thể thương lượng. Trước mỗi phase chiến đấu nó "đặt điều kiện". Không chấp nhận có nghĩa là nhận đòn. Chấp nhận thì cũng nhận đòn, nhưng tệ hơn.
-
----
-
-### 8. Thánh Địa Yakuza *(Thanh_Dia_Yakuza)*
-
-**Bối cảnh thực:** Một ngôi đền cổ bị tổ chức tội phạm kiểu Nhật chiếm giữ và biến thành tổng hành dinh. Lẫn lộn tín ngưỡng và bạo lực đến mức không còn phân biệt được.
-
-**Dị giới phản chiếu:**
-Khu vực thiêng liêng nhất và nguy hiểm nhất. Các cổng torii không dẫn đến đâu hoặc dẫn đến những nơi không nên đến. Lửa thiêng cháy tím và lạnh. Quái ở đây là **chiến binh tín đồ đã hiến thân** — chết không hẳn, sống không hẳn, di chuyển với độ chính xác kinh dị và không phản ứng với đau.
-
-**Boss khu vực:** Oyabun Bất Tử — thủ lĩnh cuối cùng của tổ chức, người hiến bản thân cho Dị giới để giữ mãi vị thế quyền lực. Không thể giết vĩnh viễn — chỉ có thể đánh đủ mạnh để nó rút vào sâu hơn và mở đường thoát.
 
 ---
 

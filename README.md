@@ -1,4 +1,4 @@
-# Chợ Chiều Bình Yên
+﻿# Chợ Chiều Bình Yên
 
 > Game hành động top-down 2D  xây dựng bằng **Godot 4.6** và **GDScript**
 
@@ -132,7 +132,7 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 
 | Map | ID kỹ thuật | Chủ đề | Độ khó |
 |---|---|---|---|
-| **Ngõ ăn chơi** | `hem_neon` | Club đêm, đèn neon độc, bóng bảo vệ |  |
+| **Khu tự trị** | `khu_tu_tri` | Hẻm do băng đảng tự quản, quán xá dày đặc, đàn em canh ngõ |  |
 | **Kho Hàng** | `kho_hang` | Kho công nghiệp bỏ hoang, không gian méo |  |
 | **Sòng Bài** | `song_bai` | Cờ bạc ngầm, xác suất hỗn loạn |  |
 | **Bến Cảng Đen** | `ben_cang_den` | Cảng đêm, hải tặc biến dạng |  |
@@ -438,4 +438,5 @@ God Mode tắt khi khởi động lại game.
 
 *Phiên bản: `0.8-dev` | Engine: Godot 4.6 | Ngôn ngữ: GDScript | Cập nhật: 03/2026*
 *Made by : TanhLu*
+
 

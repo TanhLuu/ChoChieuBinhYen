@@ -13,8 +13,8 @@ const DEFAULT_ZONE_RECTS: Array[Rect2] = [
 ]
 
 const MAP_ZONE_LAYOUTS := {
-	# Ngõ ăn chơi: 2 khối nhà hai bên tạo hẻm hẹp + 2 chướng ngại cuối
-	"hem_neon": [
+	# Khu tu tri: 2 khối nhà hai bên tạo hẻm hẹp + 2 chướng ngại cuối
+	"khu_tu_tri": [
 		Rect2(440, 60, 280, 480),
 		Rect2(860, 880, 300, 400),
 		Rect2(1300, 60, 300, 460),
@@ -26,13 +26,6 @@ const MAP_ZONE_LAYOUTS := {
 		Rect2(940, 900, 440, 360),
 		Rect2(1460, 100, 380, 220),
 		Rect2(1880, 880, 320, 400)
-	],
-	# Dojo Ngầm: phòng tập đối xứng hai bên
-	"dojo_ngam": [
-		Rect2(500, 120, 320, 360),
-		Rect2(980, 860, 320, 400),
-		Rect2(1460, 120, 320, 360),
-		Rect2(1900, 840, 280, 420)
 	],
 	# Sòng Bài: sảnh casino + phòng VIP
 	"song_bai": [
@@ -50,29 +43,15 @@ const MAP_ZONE_LAYOUTS := {
 	],
 	# Phố Bảo Kê: nhà phố dày đặc tạo ngõ hẹp
 	"pho_bao_ke": [
-		Rect2(480, 160, 380, 260),
-		Rect2(920, 900, 400, 360),
-		Rect2(1420, 180, 360, 260),
-		Rect2(1880, 900, 300, 360)
-	],
-	# Chợ Đêm: quầy chợ xếp thành mê cung
-	"cho_dem_mafia": [
-		Rect2(460, 100, 320, 400),
-		Rect2(880, 900, 360, 360),
-		Rect2(1360, 100, 320, 380),
-		Rect2(1860, 880, 300, 400)
-	],
-	# Thánh Địa Yakuza: điện thờ + vườn đá, phức tạp nhất
-	"thanh_dia_yakuza": [
-		Rect2(420, 80, 340, 420),
-		Rect2(880, 860, 360, 440),
-		Rect2(1400, 80, 380, 420),
-		Rect2(1860, 840, 340, 460)
+		Rect2(250, 500, 300, 200),
+		Rect2(850, 520, 340, 220),
+		Rect2(1450, 500, 280, 180),
+		Rect2(2050, 550, 200, 150)
 	]
 }
 
 const MAP_CUSTOM_COLLIDERS := {
-	"hem_neon": [
+	"khu_tu_tri": [
 		Rect2(18, 20, 208, 480),
 		Rect2(238, 56, 116, 444),
 		Rect2(20, 898, 172, 482),
@@ -113,19 +92,16 @@ const MAP_CUSTOM_COLLIDERS := {
 }
 
 const MAP_ZONE_COLORS := {
-	"hem_neon": {"bg": Color(0.83, 0.80, 0.71), "fill": Color(0.71, 0.61, 0.49), "border": Color(0.93, 0.72, 0.48), "grid": Color(0.53, 0.44, 0.34)},
+	"khu_tu_tri": {"bg": Color(0.83, 0.80, 0.71), "fill": Color(0.71, 0.61, 0.49), "border": Color(0.93, 0.72, 0.48), "grid": Color(0.53, 0.44, 0.34)},
 	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
-	"dojo_ngam": {"bg": Color(0.11, 0.08, 0.11), "fill": Color(0.23, 0.14, 0.22), "border": Color(0.82, 0.52, 0.72), "grid": Color(0.17, 0.11, 0.19)},
 	"song_bai": {"bg": Color(0.08, 0.08, 0.13), "fill": Color(0.2, 0.12, 0.3), "border": Color(0.9, 0.68, 0.36), "grid": Color(0.16, 0.12, 0.22)},
 	"ben_cang_den": {"bg": Color(0.08, 0.1, 0.13), "fill": Color(0.15, 0.18, 0.24), "border": Color(0.57, 0.81, 0.98), "grid": Color(0.14, 0.16, 0.2)},
-	"pho_bao_ke": {"bg": Color(0.12, 0.08, 0.09), "fill": Color(0.24, 0.15, 0.19), "border": Color(0.96, 0.49, 0.45), "grid": Color(0.19, 0.13, 0.17)},
-	"cho_dem_mafia": {"bg": Color(0.1, 0.08, 0.12), "fill": Color(0.2, 0.16, 0.25), "border": Color(0.83, 0.56, 0.96), "grid": Color(0.16, 0.13, 0.2)},
-	"thanh_dia_yakuza": {"bg": Color(0.08, 0.07, 0.1), "fill": Color(0.16, 0.13, 0.2), "border": Color(0.98, 0.7, 0.45), "grid": Color(0.14, 0.11, 0.18)}
+	"pho_bao_ke": {"bg": Color(0.12, 0.08, 0.09), "fill": Color(0.24, 0.15, 0.19), "border": Color(0.96, 0.49, 0.45), "grid": Color(0.19, 0.13, 0.17)}
 }
 
 const MAP_SPAWN_POINTS := {
-	# Ngõ ăn chơi: dọc theo hẻm zigzag, canh chốt 2 bên
-	"hem_neon": [
+	# Khu tu tri: dọc theo hẻm zigzag, canh chốt 2 bên
+	"khu_tu_tri": [
 		Vector2(370, 700), Vector2(580, 560), Vector2(650, 860),
 		Vector2(800, 700), Vector2(1020, 560), Vector2(1100, 840),
 		Vector2(1200, 690), Vector2(1440, 570), Vector2(1540, 860),
@@ -137,13 +113,6 @@ const MAP_SPAWN_POINTS := {
 		Vector2(820, 680), Vector2(1040, 520), Vector2(1120, 860),
 		Vector2(1280, 700), Vector2(1500, 560), Vector2(1600, 860),
 		Vector2(1760, 700), Vector2(1920, 520), Vector2(2080, 880)
-	],
-	# Dojo: đối xứng 2 bên sân tập
-	"dojo_ngam": [
-		Vector2(380, 700), Vector2(600, 560), Vector2(660, 860),
-		Vector2(820, 610), Vector2(1040, 700), Vector2(1100, 860),
-		Vector2(1260, 560), Vector2(1380, 700), Vector2(1560, 580),
-		Vector2(1700, 840), Vector2(1920, 700), Vector2(2060, 560)
 	],
 	# Sòng Bài: canh các bàn và lối vào
 	"song_bai": [
@@ -165,30 +134,16 @@ const MAP_SPAWN_POINTS := {
 		Vector2(820, 700), Vector2(1040, 540), Vector2(1140, 880),
 		Vector2(1280, 700), Vector2(1500, 540), Vector2(1600, 880),
 		Vector2(1760, 700), Vector2(1980, 540), Vector2(2080, 880)
-	],
-	# Chợ Đêm: giữa các quầy hàng, lối đi mê cung
-	"cho_dem_mafia": [
-		Vector2(380, 700), Vector2(580, 560), Vector2(660, 840),
-		Vector2(800, 700), Vector2(1020, 560), Vector2(1120, 840),
-		Vector2(1260, 700), Vector2(1480, 580), Vector2(1580, 840),
-		Vector2(1760, 700), Vector2(1940, 560), Vector2(2080, 840)
-	],
-	# Thánh Địa: canh cổng torii, vườn đá, điện trung tâm
-	"thanh_dia_yakuza": [
-		Vector2(380, 700), Vector2(560, 560), Vector2(640, 840),
-		Vector2(800, 620), Vector2(1040, 700), Vector2(1100, 840),
-		Vector2(1260, 560), Vector2(1400, 700), Vector2(1560, 840),
-		Vector2(1760, 700), Vector2(1960, 560), Vector2(2100, 840)
 	]
 }
 
 const MAP_ROLE_POOLS := {
-	"hem_neon": [
+	"khu_tu_tri": [
 		{
 			"role_id": "ngo_blade_runner",
 			"skill": "dash",
 			"color": Color(0.95, 0.55, 0.5),
-			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_runner_idle.svg",
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
 			"attack_pose_time": 0.14,
 			"attack_vfx_tint": Color(0.95, 0.96, 1.0, 0.92),
 			"attack_vfx_arc_deg": 42.0,
@@ -198,7 +153,7 @@ const MAP_ROLE_POOLS := {
 			"role_id": "ngo_blade_tattoo",
 			"skill": "blink",
 			"color": Color(0.87, 0.68, 0.95),
-			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_tattoo_idle.svg",
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_tattoo_idle.svg",
 			"attack_pose_time": 0.16,
 			"attack_vfx_tint": Color(0.83, 0.92, 1.0, 0.9),
 			"attack_vfx_arc_deg": 46.0,
@@ -208,7 +163,7 @@ const MAP_ROLE_POOLS := {
 			"role_id": "ngo_bat_hammer",
 			"skill": "heavy_hit",
 			"color": Color(0.95, 0.78, 0.5),
-			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_hammer_idle.svg",
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_hammer_idle.svg",
 			"attack_pose_time": 0.24,
 			"attack_vfx_tint": Color(1.0, 0.84, 0.48, 0.94),
 			"attack_vfx_arc_deg": 70.0,
@@ -218,7 +173,7 @@ const MAP_ROLE_POOLS := {
 			"role_id": "ngo_bat_captain",
 			"skill": "frenzy",
 			"color": Color(0.98, 0.52, 0.78),
-			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_captain_idle.svg",
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_captain_idle.svg",
 			"attack_pose_time": 0.26,
 			"attack_vfx_tint": Color(1.0, 0.76, 0.5, 0.95),
 			"attack_vfx_arc_deg": 78.0,
@@ -226,194 +181,154 @@ const MAP_ROLE_POOLS := {
 		}
 	],
 	"kho_hang": [
-		{"role_id": "forklift_guard", "skill": "guard", "color": Color(0.58, 0.76, 0.96)},
-		{"role_id": "crate_runner", "skill": "dash", "color": Color(0.92, 0.65, 0.48)},
-		{"role_id": "dock_gunner", "skill": "burst", "color": Color(0.82, 0.9, 0.97)},
-		{"role_id": "hazmat_chemist", "skill": "poison", "color": Color(0.6, 0.91, 0.7)},
-		{"role_id": "container_enforcer", "skill": "stomp", "color": Color(0.93, 0.62, 0.62)}
-	],
-	"dojo_ngam": [
-		{"role_id": "dojo_blade", "skill": "blink", "color": Color(0.79, 0.66, 0.96)},
-		{"role_id": "dojo_guard", "skill": "guard", "color": Color(0.64, 0.74, 0.95)},
-		{"role_id": "dojo_striker", "skill": "heavy_hit", "color": Color(0.95, 0.77, 0.52)},
-		{"role_id": "dojo_shadow", "skill": "dash", "color": Color(0.95, 0.58, 0.53)},
-		{"role_id": "dojo_captain", "skill": "frenzy", "color": Color(0.97, 0.48, 0.74)}
+		{"role_id": "kho_ve_si_non_cung", "skill": "guard", "color": Color(0.66, 0.82, 0.96), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg", "attack_pose_time": 0.20, "attack_vfx_tint": Color(0.88, 0.94, 1.0, 0.92), "attack_vfx_arc_deg": 60.0, "attack_vfx_scale": 1.0},
+		{"role_id": "kho_boc_xep_mohawk", "skill": "stomp", "color": Color(0.95, 0.69, 0.42), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg", "attack_pose_time": 0.24, "attack_vfx_tint": Color(1.0, 0.86, 0.52, 0.94), "attack_vfx_arc_deg": 72.0, "attack_vfx_scale": 1.16},
+		{"role_id": "kho_tay_sung_kinh_den", "skill": "burst", "color": Color(0.72, 0.86, 0.96), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg", "attack_pose_time": 0.16, "attack_vfx_tint": Color(0.97, 0.95, 0.74, 0.9), "attack_vfx_arc_deg": 44.0, "attack_vfx_scale": 0.95},
+		{"role_id": "kho_hoa_chat_mat_seo", "skill": "poison", "color": Color(0.68, 0.9, 0.66), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_hoa_chat_mat_seo_idle.svg", "attack_pose_time": 0.18, "attack_vfx_tint": Color(0.82, 0.98, 0.66, 0.9), "attack_vfx_arc_deg": 52.0, "attack_vfx_scale": 1.0},
+		{"role_id": "kho_dap_thung_beo", "skill": "heavy_hit", "color": Color(0.92, 0.62, 0.52), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_dap_thung_beo_idle.svg", "attack_pose_time": 0.28, "attack_vfx_tint": Color(1.0, 0.78, 0.46, 0.95), "attack_vfx_arc_deg": 82.0, "attack_vfx_scale": 1.22},
+		{"role_id": "kho_ky_thuat_cat_sat", "skill": "dash", "color": Color(0.72, 0.84, 0.76), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ky_thuat_cat_sat_idle.svg", "attack_pose_time": 0.18, "attack_vfx_tint": Color(0.88, 0.94, 0.9, 0.9), "attack_vfx_arc_deg": 54.0, "attack_vfx_scale": 1.0}
 	],
 	"song_bai": [
-		{"role_id": "pit_brawler", "skill": "stomp", "color": Color(0.94, 0.63, 0.58)},
-		{"role_id": "chip_guard", "skill": "guard", "color": Color(0.56, 0.74, 0.95)},
-		{"role_id": "vip_gunner", "skill": "burst", "color": Color(0.86, 0.89, 0.96)},
-		{"role_id": "cheater_assassin", "skill": "blink", "color": Color(0.8, 0.64, 0.95)},
-		{"role_id": "pit_captain", "skill": "frenzy", "color": Color(0.98, 0.54, 0.76)}
+		{"role_id": "song_bai_guard", "skill": "guard", "color": Color(0.2, 0.2, 0.2), "anim_style": "sway", "is_ranged": false, "player_style": true, "player_melee_only": true, "speed_mult": 1.2},
+		{"role_id": "song_bai_gambler", "skill": "stomp", "color": Color(0.8, 0.6, 0.4), "anim_style": "sway", "is_ranged": false, "player_style": true, "player_melee_only": true, "speed_mult": 1.5},
+		{"role_id": "song_bai_waiter", "skill": "blink", "color": Color(0.9, 0.9, 0.9), "anim_style": "sway", "is_ranged": false, "player_style": true, "player_melee_only": true, "speed_mult": 1.4},
+		{"role_id": "song_bai_gangster", "skill": "frenzy", "color": Color(0.9, 0.5, 0.3), "anim_style": "charge", "is_ranged": false, "player_style": true, "player_melee_only": true, "speed_mult": 1.8},
+		{"role_id": "song_bai_vip", "skill": "burst", "color": Color(0.8, 0.4, 0.8), "anim_style": "sway", "is_ranged": true, "player_style": true, "player_melee_only": false, "player_throw_count": 1, "speed_mult": 1.1},
+		{"role_id": "song_bai_manager", "skill": "blink", "color": Color(0.8, 0.2, 0.2), "anim_style": "sway", "is_ranged": true, "player_style": true, "player_melee_only": false, "player_throw_count": 2, "speed_mult": 1.3}
 	],
 	"ben_cang_den": [
-		{"role_id": "harbor_sniper", "skill": "burst", "color": Color(0.77, 0.89, 0.98)},
-		{"role_id": "dock_brute", "skill": "stomp", "color": Color(0.93, 0.6, 0.55)},
-		{"role_id": "smuggler_dash", "skill": "dash", "color": Color(0.95, 0.66, 0.5)},
-		{"role_id": "cargo_guard", "skill": "guard", "color": Color(0.57, 0.78, 0.97)},
-		{"role_id": "toxic_loader", "skill": "poison", "color": Color(0.59, 0.91, 0.71)},
-		{"role_id": "port_captain", "skill": "frenzy", "color": Color(0.99, 0.53, 0.72)}
+		{"role_id": "harbor_sniper", "skill": "burst", "color": Color(0.77, 0.89, 0.98), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_harbor_sniper_idle.svg", "attack_pose_time": 0.16},
+		{"role_id": "dock_brute", "skill": "stomp", "color": Color(0.93, 0.6, 0.55), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_dock_brute_idle.svg", "attack_pose_time": 0.25},
+		{"role_id": "smuggler_dash", "skill": "dash", "color": Color(0.95, 0.66, 0.5), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_smuggler_dash_idle.svg", "attack_pose_time": 0.18},
+		{"role_id": "cargo_guard", "skill": "guard", "color": Color(0.57, 0.78, 0.97), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_cargo_guard_idle.svg", "attack_pose_time": 0.20},
+		{"role_id": "toxic_loader", "skill": "poison", "color": Color(0.59, 0.91, 0.71), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_toxic_loader_idle.svg", "attack_pose_time": 0.20},
+		{"role_id": "port_captain", "skill": "frenzy", "color": Color(0.99, 0.53, 0.72), "texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_port_captain_idle.svg", "attack_pose_time": 0.15}
 	],
 	"pho_bao_ke": [
-		{"role_id": "street_taxer", "skill": "heavy_hit", "color": Color(0.96, 0.75, 0.5)},
-		{"role_id": "alley_runner", "skill": "dash", "color": Color(0.95, 0.56, 0.5)},
-		{"role_id": "block_guard", "skill": "guard", "color": Color(0.58, 0.75, 0.96)},
-		{"role_id": "roof_shooter", "skill": "burst", "color": Color(0.83, 0.9, 0.97)},
-		{"role_id": "night_assassin", "skill": "blink", "color": Color(0.77, 0.63, 0.95)},
-		{"role_id": "gang_captain", "skill": "frenzy", "color": Color(0.99, 0.52, 0.72)}
-	],
-	"cho_dem_mafia": [
-		{"role_id": "auction_guard", "skill": "guard", "color": Color(0.61, 0.77, 0.96)},
-		{"role_id": "black_vendor", "skill": "poison", "color": Color(0.58, 0.91, 0.7)},
-		{"role_id": "shadow_buyer", "skill": "blink", "color": Color(0.78, 0.66, 0.96)},
-		{"role_id": "price_enforcer", "skill": "stomp", "color": Color(0.95, 0.61, 0.56)},
-		{"role_id": "market_gunner", "skill": "burst", "color": Color(0.84, 0.9, 0.97)},
-		{"role_id": "market_captain", "skill": "frenzy", "color": Color(0.98, 0.5, 0.74)}
-	],
-	"thanh_dia_yakuza": [
-		{"role_id": "katana_guard", "skill": "guard", "color": Color(0.62, 0.74, 0.95)},
-		{"role_id": "silent_killer", "skill": "blink", "color": Color(0.79, 0.64, 0.96)},
-		{"role_id": "temple_enforcer", "skill": "stomp", "color": Color(0.95, 0.61, 0.56)},
-		{"role_id": "ceremony_gunner", "skill": "burst", "color": Color(0.84, 0.9, 0.98)},
-		{"role_id": "venom_blade", "skill": "poison", "color": Color(0.59, 0.91, 0.7)},
-		{"role_id": "ronin_dash", "skill": "dash", "color": Color(0.95, 0.57, 0.52)},
-		{"role_id": "yakuza_captain", "skill": "frenzy", "color": Color(0.99, 0.52, 0.74)}
+		{"role_id": "pho_ga_do_te", "skill": "heavy_hit", "color": Color(0.94, 0.83, 0.74), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_ga_do_te_idle.svg", "attack_pose_time": 0.24, "attack_vfx_tint": Color(1.0, 0.88, 0.62, 0.94), "attack_vfx_arc_deg": 72.0, "attack_vfx_scale": 1.16},
+		{"role_id": "pho_ke_dien_duong_pho", "skill": "dash", "color": Color(0.76, 0.8, 0.88), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_ke_dien_duong_pho_idle.svg", "attack_pose_time": 0.18, "attack_vfx_tint": Color(0.92, 0.95, 1.0, 0.9), "attack_vfx_arc_deg": 54.0, "attack_vfx_scale": 1.0},
+		{"role_id": "pho_linh_gac_dem", "skill": "guard", "color": Color(0.57, 0.68, 0.82), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_linh_gac_dem_idle.svg", "attack_pose_time": 0.20, "attack_vfx_tint": Color(0.86, 0.91, 0.98, 0.9), "attack_vfx_arc_deg": 58.0, "attack_vfx_scale": 1.0},
+		{"role_id": "pho_tay_dua_lieu_mang", "skill": "burst", "color": Color(0.8, 0.62, 0.62), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_tay_dua_lieu_mang_idle.svg", "attack_pose_time": 0.16, "attack_vfx_tint": Color(1.0, 0.9, 0.66, 0.9), "attack_vfx_arc_deg": 44.0, "attack_vfx_scale": 0.96},
+		{"role_id": "pho_sat_thu_bong_dem", "skill": "blink", "color": Color(0.66, 0.66, 0.78), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_sat_thu_bong_dem_idle.svg", "attack_pose_time": 0.16, "attack_vfx_tint": Color(0.83, 0.92, 1.0, 0.9), "attack_vfx_arc_deg": 48.0, "attack_vfx_scale": 0.98},
+		{"role_id": "pho_ke_thu_no", "skill": "stomp", "color": Color(0.66, 0.6, 0.54), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_ke_thu_no_idle.svg", "attack_pose_time": 0.28, "attack_vfx_tint": Color(1.0, 0.82, 0.56, 0.95), "attack_vfx_arc_deg": 82.0, "attack_vfx_scale": 1.22},
+		{"role_id": "pho_choang_dia_ban", "skill": "frenzy", "color": Color(0.65, 0.77, 0.86), "texture_path": "res://assets/art/darkworld_chars/pho_bao_ke_npc_choang_dia_ban_idle.svg", "attack_pose_time": 0.20, "attack_vfx_tint": Color(0.89, 0.95, 1.0, 0.93), "attack_vfx_arc_deg": 62.0, "attack_vfx_scale": 1.08}
 	]
 }
 
 const MAP_CHARACTER_TEXTURES := {
-	"hem_neon": [
-		"res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_runner_idle.svg",
-		"res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_tattoo_idle.svg",
-		"res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_hammer_idle.svg",
-		"res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_captain_idle.svg"
+	"khu_tu_tri": [
+		"res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
+		"res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_tattoo_idle.svg",
+		"res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_hammer_idle.svg",
+		"res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_captain_idle.svg"
 	],
 	"kho_hang": [
-		"res://assets/art/darkworld_chars/kho_hang_guard_idle.png",
-		"res://assets/art/darkworld_chars/kho_hang_loader_idle.png"
-	],
-	"dojo_ngam": [
-		"res://assets/art/darkworld_chars/dojo_ngam_swordsman.svg",
-		"res://assets/art/darkworld_chars/dojo_ngam_shadow.svg"
+		"res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_npc_hoa_chat_mat_seo_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_npc_dap_thung_beo_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_npc_ky_thuat_cat_sat_idle.svg"
 	],
 	"song_bai": [
-		"res://assets/art/darkworld_chars/song_bai_suit.svg",
-		"res://assets/art/darkworld_chars/song_bai_roulette.svg"
+		"res://assets/art/darkworld_chars/song_bai_npc_bao_ve_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_npc_con_bac_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_npc_phuc_vu_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_npc_giang_ho_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_npc_vip_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_npc_quan_ly_idle.svg"
 	],
 	"ben_cang_den": [
-		"res://assets/art/darkworld_chars/ben_cang_docker.svg",
-		"res://assets/art/darkworld_chars/ben_cang_sniper.svg"
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_harbor_sniper_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_dock_brute_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_smuggler_dash_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_cargo_guard_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_toxic_loader_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_npc_port_captain_idle.svg"
 	],
 	"pho_bao_ke": [
-		"res://assets/art/darkworld_chars/pho_bao_ke_collector.svg",
-		"res://assets/art/darkworld_chars/pho_bao_ke_runner.svg"
-	],
-	"cho_dem_mafia": [
-		"res://assets/art/darkworld_chars/cho_dem_vendor.svg",
-		"res://assets/art/darkworld_chars/cho_dem_mask.svg"
-	],
-	"thanh_dia_yakuza": [
-		"res://assets/art/darkworld_chars/thanh_dia_ronin.svg",
-		"res://assets/art/darkworld_chars/thanh_dia_kunoichi.svg"
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_ga_do_te_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_ke_dien_duong_pho_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_linh_gac_dem_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_tay_dua_lieu_mang_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_sat_thu_bong_dem_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_ke_thu_no_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_npc_choang_dia_ban_idle.svg"
 	]
 }
 
 const MAP_BOSS_TEXTURES := {
-	"hem_neon": [
-		"res://assets/art/darkworld_chars/ngo_an_choi_boss_ba_tri_idle.svg",
-		"res://assets/art/darkworld_chars/ngo_an_choi_boss_anh_den_idle.svg"
+	"khu_tu_tri": [
+		"res://assets/art/darkworld_chars/khu_tu_tri_boss_ba_tri_idle.svg",
+		"res://assets/art/darkworld_chars/khu_tu_tri_boss_anh_den_idle.svg"
 	],
 	"kho_hang": [
-		"res://assets/art/darkworld_chars/boss_kho_hang_idle.png",
-		"res://assets/art/darkworld_chars/kho_hang_guard_idle.png"
-	],
-	"dojo_ngam": [
-		"res://assets/art/darkworld_chars/boss_dojo_master.svg",
-		"res://assets/art/darkworld_chars/dojo_ngam_shadow.svg"
+		"res://assets/art/darkworld_chars/kho_hang_boss_doi_truong_bao_ve_idle.svg",
+		"res://assets/art/darkworld_chars/kho_hang_boss_ong_trum_buon_lau_idle.svg"
 	],
 	"song_bai": [
-		"res://assets/art/darkworld_chars/boss_song_bai.svg",
-		"res://assets/art/darkworld_chars/song_bai_suit.svg"
+		"res://assets/art/darkworld_chars/song_bai_boss_casino_king_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_boss_debt_enforce_idle.svg",
+		"res://assets/art/darkworld_chars/song_bai_boss_dealer_idle.svg"
 	],
-	"ben_cang_den": ["res://assets/art/darkworld_chars/boss_ben_cang.svg"],
+	"ben_cang_den": [
+		"res://assets/art/darkworld_chars/ben_cang_den_boss_harbor_capt_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_boss_crane_chief_idle.svg",
+		"res://assets/art/darkworld_chars/ben_cang_den_boss_port_mafia_idle.svg"
+	],
 	"pho_bao_ke": [
-		"res://assets/art/darkworld_chars/boss_pho_bao_ke.svg",
-		"res://assets/art/darkworld_chars/pho_bao_ke_collector.svg"
-	],
-	"cho_dem_mafia": [
-		"res://assets/art/darkworld_chars/boss_cho_dem.svg",
-		"res://assets/art/darkworld_chars/cho_dem_mask.svg"
-	],
-	"thanh_dia_yakuza": [
-		"res://assets/art/darkworld_chars/thanh_dia_ronin.svg",
-		"res://assets/art/darkworld_chars/boss_yakuza_oyabun.svg"
+		"res://assets/art/darkworld_chars/pho_bao_ke_boss_lao_dai_tri_thuc_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_boss_ga_do_te_dien_idle.svg",
+		"res://assets/art/darkworld_chars/pho_bao_ke_boss_nu_trum_lanh_lung_idle.svg"
 	]
 }
 
 # Định nghĩa cá tính riêng cho từng boss theo map: role_id, skill, màu, kiểu animation, đánh xa/gần
 const MAP_BOSS_OVERRIDES := {
-	# Map 1 — Ngõ ăn chơi
-	"hem_neon": [
+	# Map 1 — Khu tu tri
+	"khu_tu_tri": [
 		{"role_id": "boss_overlord",    "skill": "frenzy",   "color": Color(0.98, 0.22, 0.14), "anim_style": "lean",   "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_pose_time": 0.18, "attack_vfx_tint": Color(1.0, 0.95, 0.78, 0.94), "attack_vfx_scale": 1.15},
 		{"role_id": "boss_shadow",      "skill": "frenzy",   "color": Color(0.86, 0.86, 0.92), "anim_style": "lean",   "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_pose_time": 0.18, "attack_vfx_tint": Color(0.98, 0.98, 0.98, 0.92), "attack_vfx_scale": 1.15},
 	],
 	# Map 2 — Kho Hàng: trùm tank canh kho + kẻ bắn độc từ xa
 	"kho_hang": [
-		{"role_id": "boss_smuggler",    "skill": "guard",    "color": Color(0.55, 0.78, 0.98), "anim_style": "charge", "is_ranged": false},
-		{"role_id": "boss_foreman",     "skill": "burst",    "color": Color(0.58, 0.92, 0.70), "anim_style": "pulse",  "is_ranged": true},
-	],
-	# Map 3 — Dojo Ngầm: võ sư kiếm đạo + sát thủ tàng hình
-	"dojo_ngam": [
-		{"role_id": "boss_dojo_master", "skill": "warlord",  "color": Color(0.92, 0.58, 0.36), "anim_style": "spin",   "is_ranged": false},
-		{"role_id": "boss_dojo_blade",  "skill": "shadow",   "color": Color(0.82, 0.55, 0.98), "anim_style": "float",  "is_ranged": false},
+		{"role_id": "boss_kho_captain", "skill": "frenzy",  "color": Color(0.62, 0.82, 0.96), "anim_style": "lean",   "is_ranged": false, "player_style": true, "player_melee_only": true,  "attack_pose_time": 0.20, "attack_vfx_tint": Color(0.9, 0.95, 1.0, 0.92), "attack_vfx_scale": 1.2},
+		{"role_id": "boss_kho_smuggler", "skill": "burst",  "color": Color(0.96, 0.72, 0.32), "anim_style": "sway",   "is_ranged": true,  "player_style": true, "player_melee_only": false, "attack_pose_time": 0.16, "attack_vfx_tint": Color(1.0, 0.88, 0.42, 0.96), "attack_vfx_scale": 1.08, "player_throw_color": Color(1.0, 0.86, 0.22, 0.98), "player_prefer_min_dist": 210.0, "player_prefer_max_dist": 330.0, "player_throw_min_dist": 180.0, "player_throw_max_dist": 420.0, "player_throw_interval": 1.55},
 	],
 	# Map 4 — Sòng Bài: ông trùm sòng bài bắn xa + tên đòi nợ cận chiến
 	"song_bai": [
-		{"role_id": "boss_casino_king", "skill": "overlord", "color": Color(0.98, 0.82, 0.34), "anim_style": "sway",   "is_ranged": true},
-		{"role_id": "boss_debt_enforce","skill": "stomp",    "color": Color(0.96, 0.38, 0.34), "anim_style": "charge", "is_ranged": false},
+		{"role_id": "boss_casino_king", "skill": "overlord", "color": Color(0.98, 0.82, 0.34), "anim_style": "sway",   "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_vfx_tint": Color(1.0, 0.84, 0.2, 0.94), "attack_pose_time": 0.16},
+		{"role_id": "boss_debt_enforce","skill": "stomp",    "color": Color(0.96, 0.38, 0.34), "anim_style": "charge", "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_vfx_tint": Color(1.0, 0.3, 0.3, 0.94), "attack_vfx_scale": 1.15, "attack_pose_time": 0.20},
+		{"role_id": "boss_casino_dealer","skill": "burst",   "color": Color(0.85, 0.22, 0.45), "anim_style": "pulse",  "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_vfx_tint": Color(0.95, 0.95, 0.95, 0.9), "player_throw_color": Color(0.95, 0.95, 0.95, 1.0), "player_throw_count": 3, "player_throw_spread_deg": 15.0, "attack_pose_time": 0.14, "player_prefer_min_dist": 200.0, "player_prefer_max_dist": 350.0, "player_throw_min_dist": 180.0, "player_throw_max_dist": 400.0, "player_throw_interval": 1.0, "player_dash_chance": 0.05}
 	],
 	# Map 5 — Bến Cảng Đen: thuyền trưởng bắn xa + đội trưởng cần cẩu cận chiến
 	"ben_cang_den": [
-		{"role_id": "boss_harbor_capt", "skill": "burst",    "color": Color(0.52, 0.76, 0.98), "anim_style": "orbit",  "is_ranged": true},
-		{"role_id": "boss_crane_chief", "skill": "stomp",    "color": Color(0.74, 0.92, 0.54), "anim_style": "lean",   "is_ranged": false},
+		{"role_id": "boss_harbor_capt", "skill": "burst", "color": Color(0.52, 0.76, 0.98), "anim_style": "sway", "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_pose_time": 0.15, "player_throw_color": Color(0.52, 0.76, 0.98), "player_throw_count": 3, "player_throw_interval": 0.8, "speed_mult": 1.7},
+		{"role_id": "boss_crane_chief", "skill": "stomp", "color": Color(0.74, 0.92, 0.54), "anim_style": "charge", "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_pose_time": 0.25, "player_dash_chance": 0.15, "player_dash_distance": 120.0, "speed_mult": 2.1},
+		{"role_id": "boss_port_mafia", "skill": "stomp", "color": Color(0.2, 0.2, 0.2), "anim_style": "sway", "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_pose_time": 0.12, "player_throw_count": 4, "player_throw_interval": 0.3, "speed_mult": 1.5}
 	],
-	# Map 6 — Phố Bảo Kê: trùm cận chiến tank + sát thủ đêm bắn xa blink
+	# Map 6 — Phố Bảo Kê: 3 boss chủ lực theo phong cách player_anh
 	"pho_bao_ke": [
-		{"role_id": "boss_protector",   "skill": "overlord", "color": Color(0.98, 0.50, 0.34), "anim_style": "charge", "is_ranged": false},
-		{"role_id": "boss_night_blade", "skill": "shadow",   "color": Color(0.70, 0.40, 0.98), "anim_style": "float",  "is_ranged": true},
-	],
-	# Map 7 — Chợ Đêm Mafia: chủ chợ bắn xa + trưởng sát thủ cận chiến
-	"cho_dem_mafia": [
-		{"role_id": "boss_market_lord", "skill": "burst",    "color": Color(0.86, 0.54, 0.98), "anim_style": "pulse",  "is_ranged": true},
-		{"role_id": "boss_shadow_chief","skill": "warlord",  "color": Color(0.30, 0.26, 0.98), "anim_style": "glitch", "is_ranged": false},
-	],
-	# Map 8 — Thánh Địa Yakuza: phó trưởng kiếm đạo + ông trùm oyabun (boss cuối)
-	"thanh_dia_yakuza": [
-		{"role_id": "boss_yakuza_sub",  "skill": "warlord",  "color": Color(0.96, 0.58, 0.36), "anim_style": "spin",   "is_ranged": false},
-		{"role_id": "boss_oyabun",      "skill": "overlord", "color": Color(0.99, 0.82, 0.38), "anim_style": "sway",   "is_ranged": false},
-	],
+		{"role_id": "boss_pho_lao_dai_tri_thuc", "skill": "burst", "color": Color(0.80, 0.84, 0.9), "anim_style": "sway", "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_pose_time": 0.14, "attack_vfx_tint": Color(0.96, 0.98, 1.0, 0.92), "attack_vfx_scale": 1.08, "player_throw_color": Color(0.84, 0.89, 0.97, 0.98), "player_prefer_min_dist": 240.0, "player_prefer_max_dist": 390.0, "player_throw_min_dist": 210.0, "player_throw_max_dist": 520.0, "player_throw_interval": 0.78, "player_throw_count": 2, "player_throw_spread_deg": 10.0, "player_dash_chance": 0.07, "player_dash_interval": 0.72, "player_dash_distance": 84.0, "player_dash_min_dist": 140.0, "player_dash_max_dist": 360.0, "boss_damage_min": 16.0, "boss_damage_max": 28.0, "speed_mult": 2.05},
+		{"role_id": "boss_pho_ga_do_te_dien", "skill": "frenzy", "color": Color(0.82, 0.64, 0.56), "anim_style": "charge", "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_pose_time": 0.16, "attack_vfx_tint": Color(1.0, 0.82, 0.62, 0.95), "attack_vfx_arc_deg": 76.0, "attack_vfx_scale": 1.2, "player_throw_color": Color(1.0, 0.82, 0.62, 0.98), "player_prefer_min_dist": 220.0, "player_prefer_max_dist": 360.0, "player_throw_min_dist": 190.0, "player_throw_max_dist": 500.0, "player_throw_interval": 0.70, "player_throw_count": 3, "player_throw_spread_deg": 16.0, "player_dash_chance": 0.09, "player_dash_interval": 0.66, "player_dash_distance": 90.0, "player_dash_min_dist": 130.0, "player_dash_max_dist": 340.0, "boss_damage_min": 18.0, "boss_damage_max": 31.0, "speed_mult": 2.18},
+		{"role_id": "boss_pho_nu_trum_lanh_lung", "skill": "shadow", "color": Color(0.86, 0.56, 0.62), "anim_style": "float", "is_ranged": true, "player_style": true, "player_melee_only": false, "attack_pose_time": 0.13, "attack_vfx_tint": Color(1.0, 0.84, 0.92, 0.94), "attack_vfx_scale": 1.08, "player_throw_color": Color(0.93, 0.82, 0.92, 0.98), "player_prefer_min_dist": 250.0, "player_prefer_max_dist": 410.0, "player_throw_min_dist": 220.0, "player_throw_max_dist": 560.0, "player_throw_interval": 0.64, "player_throw_count": 3, "player_throw_spread_deg": 14.0, "player_dash_chance": 0.12, "player_dash_interval": 0.58, "player_dash_distance": 96.0, "player_dash_min_dist": 120.0, "player_dash_max_dist": 350.0, "boss_damage_min": 19.0, "boss_damage_max": 33.0, "speed_mult": 2.28},
+	]
 }
 
 const MAP_BACKGROUND_TEXTURES := {
-	"hem_neon": "res://assets/art/darkworld_maps/hem_neon_bg.svg",
+	"khu_tu_tri": "res://assets/art/darkworld_maps/khu_tu_tri_bg.svg",
 	"kho_hang": "res://assets/art/darkworld_maps/kho_hang_bg.svg",
-	"dojo_ngam": "res://assets/art/darkworld_maps/dojo_ngam_bg.svg",
 	"song_bai": "res://assets/art/darkworld_maps/song_bai_bg.svg",
 	"ben_cang_den": "res://assets/art/darkworld_maps/ben_cang_den_bg.svg",
-	"pho_bao_ke": "res://assets/art/darkworld_maps/pho_bao_ke_bg.svg",
-	"cho_dem_mafia": "res://assets/art/darkworld_maps/cho_dem_mafia_bg.svg",
-	"thanh_dia_yakuza": "res://assets/art/darkworld_maps/thanh_dia_yakuza_bg.svg"
+	"pho_bao_ke": "res://assets/art/darkworld_maps/pho_bao_ke_bg.svg"
 }
 
 const MAP_GRID_STYLES := {
-	"hem_neon": {"cell": 88, "thickness": 1.0, "color": Color(0.52, 0.44, 0.35, 0.24)},
+	"khu_tu_tri": {"cell": 88, "thickness": 1.0, "color": Color(0.52, 0.44, 0.35, 0.24)},
 	"kho_hang": {"cell": 120, "thickness": 1.0, "color": Color(0.35, 0.38, 0.42, 0.24)},
-	"dojo_ngam": {"cell": 104, "thickness": 1.0, "color": Color(0.45, 0.3, 0.32, 0.24)},
 	"song_bai": {"cell": 96, "thickness": 1.0, "color": Color(0.42, 0.36, 0.24, 0.28)},
 	"ben_cang_den": {"cell": 128, "thickness": 1.0, "color": Color(0.22, 0.37, 0.48, 0.22)},
-	"pho_bao_ke": {"cell": 108, "thickness": 1.0, "color": Color(0.5, 0.29, 0.26, 0.24)},
-	"cho_dem_mafia": {"cell": 100, "thickness": 1.0, "color": Color(0.46, 0.34, 0.56, 0.26)},
-	"thanh_dia_yakuza": {"cell": 116, "thickness": 1.0, "color": Color(0.46, 0.36, 0.28, 0.24)}
+	"pho_bao_ke": {"cell": 108, "thickness": 1.0, "color": Color(0.5, 0.29, 0.26, 0.24)}
 }
 
 var _collision_root: Node2D
@@ -424,30 +339,17 @@ var _map_background_cache: Dictionary = {}
 var _prop_tex_cache: Dictionary = {}
 
 const _PROP_TEXTURES := {
-	"hem_neon":         "",
-	"kho_hang":         "res://assets/art/world/props/building_warehouse.svg",
-	"dojo_ngam":        "res://assets/art/world/props/building_dojo.svg",
-	"song_bai":         "res://assets/art/world/props/building_casino.svg",
-	"ben_cang_den":     "res://assets/art/world/props/building_dock_house.svg",
-	"pho_bao_ke":       "res://assets/art/world/props/building_slum.svg",
-	"cho_dem_mafia":    "res://assets/art/world/props/building_market.svg",
-	"thanh_dia_yakuza": "res://assets/art/world/props/building_shrine.svg"
+	"khu_tu_tri":         "",
+	"kho_hang":         "res://assets/art/world/props/building_warehouse.svg"
 }
 
-# Ảnh riêng cho từng ô vùng (4 vùng / map) – dùng tài nguyên có sẵn trong project
 const _ZONE_PROP_TEXTURES := {
-	"hem_neon": [],
+	"khu_tu_tri": [],
 	"kho_hang": [
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg"
-	],
-	"dojo_ngam": [
-		"res://assets/art/world/props/building_dojo.svg",
-		"res://assets/art/world/props/building_dojo.svg",
-		"res://assets/art/world/props/building_dojo.svg",
-		"res://assets/art/world/props/building_dojo.svg"
 	],
 	"song_bai": [
 		"res://assets/art/world/props/building_casino.svg",
@@ -462,46 +364,34 @@ const _ZONE_PROP_TEXTURES := {
 		"res://assets/art/world/props/building_dock_house.svg"
 	],
 	"pho_bao_ke": [
-		"res://assets/art/world/props/building_slum.svg",
-		"res://assets/art/world/props/building_market.svg",
-		"res://assets/art/world/props/building_slum.svg",
-		"res://assets/art/world/props/building_market.svg"
-	],
-	"cho_dem_mafia": [
-		"res://assets/art/world/props/building_market.svg",
-		"res://assets/art/world/props/building_market.svg",
-		"res://assets/art/world/props/building_market.svg",
-		"res://assets/art/world/props/building_market.svg"
-	],
-	"thanh_dia_yakuza": [
-		"res://assets/art/world/props/building_shrine.svg",
-		"res://assets/art/world/props/building_shrine.svg",
-		"res://assets/art/world/props/building_shrine.svg",
-		"res://assets/art/world/props/building_shrine.svg"
+		"res://assets/art/world/props/pho_bao_ke_prop_food_stall.svg",
+		"res://assets/art/world/props/pho_bao_ke_prop_weapon_shop.svg",
+		"res://assets/art/world/props/pho_bao_ke_prop_drink_stall.svg",
+		"res://assets/art/world/props/pho_bao_ke_prop_bike.svg"
 	]
 }
 
-const _NGO_AN_CHOI_CLUSTER_TEXTURES := [
-	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_quan_com.svg", "rect": Rect2(0, 156, 392, 1000)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_tiem_bida.svg", "rect": Rect2(592, 132, 522, 1024)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_tiem_cam_do.svg", "rect": Rect2(1328, 148, 492, 1008)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_nha_tro_trum.svg", "rect": Rect2(1928, 126, 472, 1032)}
+const _KHU_TU_TRI_CLUSTER_TEXTURES := [
+	{"path": "res://assets/art/world/props/khu_tu_tri_cluster_quan_com.svg", "rect": Rect2(0, 156, 392, 1000)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_cluster_tiem_bida.svg", "rect": Rect2(592, 132, 522, 1024)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_cluster_tiem_cam_do.svg", "rect": Rect2(1328, 148, 492, 1008)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_cluster_nha_tro_trum.svg", "rect": Rect2(1928, 126, 472, 1032)}
 ]
 
-const _NGO_AN_CHOI_VEHICLE_TEXTURES := [
-	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_van_do_hang.svg", "rect": Rect2(486, 720, 104, 60)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_mpv_gia_dinh.svg", "rect": Rect2(812, 722, 110, 62)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_xe_tai_cu.svg", "rect": Rect2(1308, 718, 112, 64)},
-	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_hatchback_reu.svg", "rect": Rect2(1638, 724, 104, 58)}
+const _KHU_TU_TRI_VEHICLE_TEXTURES := [
+	{"path": "res://assets/art/world/props/khu_tu_tri_vehicle_van_do_hang.svg", "rect": Rect2(486, 720, 104, 60)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_vehicle_mpv_gia_dinh.svg", "rect": Rect2(812, 722, 110, 62)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_vehicle_xe_tai_cu.svg", "rect": Rect2(1308, 718, 112, 64)},
+	{"path": "res://assets/art/world/props/khu_tu_tri_vehicle_hatchback_reu.svg", "rect": Rect2(1638, 724, 104, 58)}
 ]
 var _map_order: Array[String] = [
-	"hem_neon",
+	"khu_tu_tri",
 	"kho_hang",
 	"song_bai",
 	"ben_cang_den",
 	"pho_bao_ke"
 ]
-var _active_map_id: String = "hem_neon"
+var _active_map_id: String = "khu_tu_tri"
 
 
 func _ready() -> void:
@@ -603,21 +493,21 @@ func set_collision_enabled(enabled: bool) -> void:
 
 func _build_map_catalog() -> void:
 	_map_catalog = {
-		"hem_neon": {
-			"title": "Ngõ ăn chơi",
-			"theme": "Giang ho pho dem, dan anh chiem ngo hem.",
+		"khu_tu_tri": {
+			"title": "Khu tự trị",
+			"theme": "Khu hem do bang dang tu quan, nha tro va quan xa chen nhau.",
 			"tier": 1,
-			"zones": ["Ngo vao", "Khu ve si", "Khu thu phi", "San thu linh"],
+			"zones": ["Cong khu", "Khu ve si", "Khu thu phi", "San thu linh"],
 			"archetypes": ["Tay canh dao", "Trom xe", "Bao ke quan bar", "Canh gioi hem"],
-			"bosses": ["Dai ca Neon", "Sat thu den duong"]
+			"bosses": ["Dai ca tu tri", "Sat thu ao trang"]
 		},
 		"kho_hang": {
 			"title": "Kho Hàng",
 			"theme": "Tong kho buôn lậu có xe nâng, bãi container và đội gác vũ trang.",
 			"tier": 2,
 			"zones": ["Cổng quét thẻ", "Bãi container", "Kho lạnh số 9", "Tháp điều phối"],
-			"archetypes": ["Gác kho xe nâng", "Vác thuê buôn lậu", "Canh camera", "Tay súng bến", "Đội dỡ hàng", "Lính tuần ray"],
-			"bosses": ["Chu kho den", "Ke buon lau so 2"]
+			"archetypes": ["Vệ sĩ non cứng", "Bốc xếp tóc mohawk", "Tay súng kính đen", "Kẻ pha hóa chất", "Đập thùng lực điền", "Kỹ thuật cắt sắt"],
+			"bosses": ["Đội trưởng đội bảo vệ", "Ông chủ buôn lậu"]
 		},
 		"song_bai": {
 			"title": "Sòng Bài",
@@ -640,8 +530,8 @@ func _build_map_catalog() -> void:
 			"theme": "Phố bảo kê chia địa bàn, thu phí theo ngõ và phục kích ban đêm.",
 			"tier": 5,
 			"zones": ["Đầu phố đỏ", "Ngã tư thu phí", "Xóm nhà trọ", "Sân tập kết"],
-			"archetypes": ["Đầu gấu thu tô", "Đàn em gác ngõ", "Đội chặn xe", "Tay súng mái nhà", "Kẻ cận chiến", "Trinh sát hẻm", "Kẻ xiết nợ"],
-			"bosses": ["Trum bao ke", "Ke thu tien", "Sat thu pho dem"]
+			"archetypes": ["Gã đồ tể", "Kẻ điên đường phố", "Lính gác đêm", "Tay đua liều mạng", "Sát thủ bóng đêm", "Kẻ thu nợ", "Choang địa bàn"],
+			"bosses": ["Lão đại trí thức", "Gã đồ tể điên", "Nữ trùm lạnh lùng"]
 		}
 	}
 
@@ -666,29 +556,29 @@ func _generate_spawn_profiles() -> void:
 	var tier: int = int(map_data.get("tier", 1))
 
 	var base_positions: Array[Vector2] = []
-	var raw_spawn_points: Array = MAP_SPAWN_POINTS.get(_active_map_id, MAP_SPAWN_POINTS.get("hem_neon", [])) as Array
+	var raw_spawn_points: Array = MAP_SPAWN_POINTS.get(_active_map_id, MAP_SPAWN_POINTS.get("khu_tu_tri", [])) as Array
 	for spawn_value in raw_spawn_points:
 		if spawn_value is Vector2:
 			base_positions.append(spawn_value as Vector2)
 	if base_positions.is_empty():
-		var fallback_spawns: Array = MAP_SPAWN_POINTS.get("hem_neon", []) as Array
+		var fallback_spawns: Array = MAP_SPAWN_POINTS.get("khu_tu_tri", []) as Array
 		for spawn_value in fallback_spawns:
 			if spawn_value is Vector2:
 				base_positions.append(spawn_value as Vector2)
 
 	var role_templates: Array[Dictionary] = []
-	var raw_role_pool: Array = MAP_ROLE_POOLS.get(_active_map_id, MAP_ROLE_POOLS.get("hem_neon", [])) as Array
+	var raw_role_pool: Array = MAP_ROLE_POOLS.get(_active_map_id, MAP_ROLE_POOLS.get("khu_tu_tri", [])) as Array
 	for role_value in raw_role_pool:
 		if role_value is Dictionary:
 			role_templates.append(role_value as Dictionary)
 	if role_templates.is_empty():
-		var fallback_roles: Array = MAP_ROLE_POOLS.get("hem_neon", []) as Array
+		var fallback_roles: Array = MAP_ROLE_POOLS.get("khu_tu_tri", []) as Array
 		for role_value in fallback_roles:
 			if role_value is Dictionary:
 				role_templates.append(role_value as Dictionary)
 
 	var map_texture_pool: Array[String] = []
-	var raw_map_textures: Array = MAP_CHARACTER_TEXTURES.get(_active_map_id, MAP_CHARACTER_TEXTURES.get("hem_neon", [])) as Array
+	var raw_map_textures: Array = MAP_CHARACTER_TEXTURES.get(_active_map_id, MAP_CHARACTER_TEXTURES.get("khu_tu_tri", [])) as Array
 	for texture_value in raw_map_textures:
 		map_texture_pool.append(String(texture_value))
 
@@ -728,7 +618,7 @@ func _generate_spawn_profiles() -> void:
 		_spawn_profiles.append(profile)
 		_enemy_spawns.append(spawn_pos)
 
-	var boss_count: int = clampi((map_data.get("bosses", []) as Array).size(), 1, 2)
+	var boss_count: int = clampi((map_data.get("bosses", []) as Array).size(), 1, 3)
 	var boss_positions: Array[Vector2] = [Vector2(1940, 680), Vector2(2060, 1040), Vector2(2140, 430)]
 	var boss_templates: Array[Dictionary] = [
 		{"role_id": "boss_overlord", "skill": "overlord", "color": Color(1.0, 0.52, 0.42)},
@@ -737,7 +627,7 @@ func _generate_spawn_profiles() -> void:
 	]
 	var map_boss_overrides: Array = MAP_BOSS_OVERRIDES.get(_active_map_id, []) as Array
 	var boss_texture_pool: Array[String] = []
-	var raw_boss_textures: Array = MAP_BOSS_TEXTURES.get(_active_map_id, MAP_BOSS_TEXTURES.get("hem_neon", [])) as Array
+	var raw_boss_textures: Array = MAP_BOSS_TEXTURES.get(_active_map_id, MAP_BOSS_TEXTURES.get("khu_tu_tri", [])) as Array
 	for boss_texture_value in raw_boss_textures:
 		boss_texture_pool.append(String(boss_texture_value))
 	for boss_index in boss_count:
@@ -751,6 +641,8 @@ func _generate_spawn_profiles() -> void:
 			boss_texture_path = boss_texture_pool[boss_index % boss_texture_pool.size()]
 		var boss_damage_min: float = clampf(6.0 + float(tier - 1) * 1.0 + float(boss_index) * 1.3, 6.0, 18.0)
 		var boss_damage_max: float = clampf(10.0 + float(tier - 1) * 1.67 + float(boss_index) * 2.33, 10.0, 27.0)
+		boss_damage_min = float(boss_role.get("boss_damage_min", boss_damage_min))
+		boss_damage_max = float(boss_role.get("boss_damage_max", boss_damage_max))
 		var boss_profile := {
 			"position": boss_pos,
 			"name": boss_name,
@@ -766,6 +658,19 @@ func _generate_spawn_profiles() -> void:
 			"anim_style": String(boss_role.get("anim_style", "")),
 			"player_style": bool(boss_role.get("player_style", false)),
 			"player_melee_only": bool(boss_role.get("player_melee_only", false)),
+			"player_throw_color": boss_role.get("player_throw_color", Color(0.93, 0.93, 0.96, 0.95)),
+			"player_prefer_min_dist": float(boss_role.get("player_prefer_min_dist", 72.0)),
+			"player_prefer_max_dist": float(boss_role.get("player_prefer_max_dist", 140.0)),
+			"player_throw_min_dist": float(boss_role.get("player_throw_min_dist", 150.0)),
+			"player_throw_max_dist": float(boss_role.get("player_throw_max_dist", 340.0)),
+			"player_throw_interval": float(boss_role.get("player_throw_interval", 2.2)),
+			"player_throw_count": int(boss_role.get("player_throw_count", 1)),
+			"player_throw_spread_deg": float(boss_role.get("player_throw_spread_deg", 0.0)),
+			"player_dash_chance": float(boss_role.get("player_dash_chance", 0.03)),
+			"player_dash_interval": float(boss_role.get("player_dash_interval", 1.5)),
+			"player_dash_distance": float(boss_role.get("player_dash_distance", 72.0)),
+			"player_dash_min_dist": float(boss_role.get("player_dash_min_dist", 96.0)),
+			"player_dash_max_dist": float(boss_role.get("player_dash_max_dist", 240.0)),
 			"is_boss": true,
 			"boss_damage_min": boss_damage_min,
 			"boss_damage_max": maxf(boss_damage_min + 1.0, boss_damage_max),
@@ -773,7 +678,7 @@ func _generate_spawn_profiles() -> void:
 			"boss_chase_distance": 400.0 + float(tier) * 20.0 + float(boss_index) * 10.0,
 			"depth": 1.0,
 			"hp_mult": 0.5 + float(tier) * 0.83 + float(boss_index) * 0.5,
-			"speed_mult": 1.05 + float(tier) * 0.05,
+			"speed_mult": float(boss_role.get("speed_mult", 1.05 + float(tier) * 0.05)),
 			"damage_mult": 1.33 + float(tier) * 0.18 + float(boss_index) * 0.1,
 			"money_mult": 2.0 + float(tier) * 0.2,
 			"exp_drop": 34 + tier * 8 + boss_index * 6
@@ -998,7 +903,7 @@ func _draw_alley_wall(rect: Rect2, wall_color: Color, accent: Color) -> void:
 	draw_rect(rect, wall_color.lightened(0.15), false, 1.5)
 
 
-func _draw_hem_neon_facade(rect: Rect2, wall_color: Color, accent: Color, facade_type: String) -> void:
+func _draw_khu_tu_tri_facade(rect: Rect2, wall_color: Color, accent: Color, facade_type: String) -> void:
 	_draw_alley_wall(rect, wall_color, accent)
 
 	var rx := rect.position.x
@@ -1114,8 +1019,8 @@ func _draw_hem_neon_facade(rect: Rect2, wall_color: Color, accent: Color, facade
 			draw_rect(Rect2(rx + rw * 0.63, ry + rh - 150, rw * 0.12, 112), Color(0.3, 0.1, 0.16), true)
 
 
-func _draw_ngo_an_choi_cluster_sprites() -> void:
-	for entry in _NGO_AN_CHOI_CLUSTER_TEXTURES:
+func _draw_khu_tu_tri_cluster_sprites() -> void:
+	for entry in _KHU_TU_TRI_CLUSTER_TEXTURES:
 		if !(entry is Dictionary):
 			continue
 		var texture_path: String = String((entry as Dictionary).get("path", ""))
@@ -1129,8 +1034,8 @@ func _draw_ngo_an_choi_cluster_sprites() -> void:
 		draw_texture_rect(tex, target_rect, false, Color(1.0, 1.0, 1.0, 0.98))
 
 
-func _draw_ngo_an_choi_vehicle_sprites() -> void:
-	for entry in _NGO_AN_CHOI_VEHICLE_TEXTURES:
+func _draw_khu_tu_tri_vehicle_sprites() -> void:
+	for entry in _KHU_TU_TRI_VEHICLE_TEXTURES:
 		if !(entry is Dictionary):
 			continue
 		var texture_path: String = String((entry as Dictionary).get("path", ""))
@@ -1412,9 +1317,9 @@ func _draw_map_environment(palette: Dictionary) -> void:
 	match _active_map_id:
 
 		# ══════════════════════════════════════════════════════
-		# NGÕ ĂN CHƠI — hẻm sáng kiểu hub, nhà ống chen nhau và đồ đạc dân sinh
+		# KHU TU TRI — hẻm sáng kiểu hub, nhà ống chen nhau và đồ đạc dân sinh
 		# ══════════════════════════════════════════════════════
-		"hem_neon":
+		"khu_tu_tri":
 			# ── nền hẻm sáng ấm, nhấn cảm giác ngõ hẹp có ánh nắng lọt xuống ──
 			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.88, 0.83, 0.76), true)
 			_draw_street_with_sidewalk(694, 116, Color(0.45, 0.40, 0.35), Color(0.80, 0.72, 0.60), Color(0.92, 0.78, 0.52))
@@ -1437,8 +1342,8 @@ func _draw_map_environment(palette: Dictionary) -> void:
 				draw_circle(Vector2(lamp_x, 286), 6.0, Color(0.92, 0.76, 0.48))
 				draw_circle(Vector2(lamp_x, 286), 14.0, Color(0.92, 0.76, 0.48, 0.16))
 
-			# ── 4 mặt tiền riêng của ngõ: thấp hơn, có tầng trệt rõ ràng và không che hết màn hình ──
-			_draw_ngo_an_choi_cluster_sprites()
+			# ── 4 mặt tiền riêng của khu: thấp hơn, có tầng trệt rõ ràng và không che hết màn hình ──
+			_draw_khu_tu_tri_cluster_sprites()
 			_draw_alley_sign(Rect2(92, 572, 150, 38), Color(0.77, 0.43, 0.27), "COM BINH DAN", Color(0.99, 0.94, 0.84))
 			_draw_alley_sign(Rect2(744, 558, 156, 38), Color(0.26, 0.47, 0.42), "BIDA 24H", Color(0.92, 0.97, 0.92))
 			_draw_alley_sign(Rect2(1460, 566, 144, 38), Color(0.69, 0.31, 0.24), "CAM DO", Color(0.99, 0.93, 0.82))
@@ -1461,7 +1366,7 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_parked_scooter(Vector2(1498, 808), Color(0.30, 0.42, 0.56), Color(0.22, 0.20, 0.18), 1.0)
 
 			# ── xe đỗ ven lề, nhỏ hơn để không nuốt nhân vật ──
-			_draw_ngo_an_choi_vehicle_sprites()
+			_draw_khu_tu_tri_vehicle_sprites()
 
 			# ── vệt nắng, mảng bẩn và bóng đổ làm mặt đường bớt phẳng ──
 			for road_patch in [
@@ -1553,23 +1458,6 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# ══════════════════════════════════════════════════════
 		# DOJO NGẦM — sàn tập đối xứng, đèn đỏ, kiếm trên tường
 		# ══════════════════════════════════════════════════════
-		"dojo_ngam":
-			# nền đá đỏ sẫm
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.12, 0.08, 0.08), true)
-			# sàn gỗ trung tâm
-			draw_rect(Rect2(0, 540, world_size.x, 320), Color(0.21, 0.14, 0.12), true)
-			# vân gỗ
-			for lx in range(0, int(world_size.x), 80):
-				draw_line(Vector2(lx, 540), Vector2(lx, 860), Color(0.17, 0.11, 0.09, 0.4), 1.0)
-			# tòa nhà dojo 2 bên
-			_draw_building(Rect2(0, 0, 500, 420), Color(0.28, 0.17, 0.16), Color(0.42, 0.22, 0.2))
-			_draw_building(Rect2(500, 0, 500, 380), Color(0.26, 0.16, 0.15), Color(0.4, 0.21, 0.19))
-			_draw_building(Rect2(1400, 0, 500, 420), Color(0.28, 0.17, 0.16), Color(0.42, 0.22, 0.2))
-			_draw_building(Rect2(1900, 0, 500, 380), Color(0.26, 0.16, 0.15), Color(0.4, 0.21, 0.19))
-			_draw_building(Rect2(0, 860, 500, 540), Color(0.26, 0.16, 0.15), Color(0.38, 0.2, 0.18))
-			_draw_building(Rect2(1900, 860, 500, 540), Color(0.26, 0.16, 0.15), Color(0.38, 0.2, 0.18))
-			# cột trụ dọc hành lang
-			for cx in [480, 820, 1160, 1500, 1840]:
 				_draw_shrine_column(cx, 480, 420, Color(0.38, 0.22, 0.2))
 			# biểu ngữ dojo
 			_draw_dojo_banner(Rect2(200, 200, 32, 140), Color(0.82, 0.28, 0.26))
@@ -1730,105 +1618,6 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_npc_silhouette(Vector2(1100, 590), Color(0.78, 0.84, 0.93))
 			_draw_npc_silhouette(Vector2(1600, 590), Color(0.92, 0.76, 0.66))
 
-		# ══════════════════════════════════════════════════════
-		# CHỢ ĐÊM MAFIA — mê cung quầy hàng, đèn lồng, hàng cấm
-		# ══════════════════════════════════════════════════════
-		"cho_dem_mafia":
-			# nền chợ đêm tối
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.1, 0.08, 0.14), true)
-			# đường đi chính giữa chợ
-			draw_rect(Rect2(0, 570, world_size.x, 180), Color(0.13, 0.1, 0.18), true)
-			# hàng quầy chợ phía bắc (nhiều hàng)
-			_draw_market_row(0, 80, 6, Color(0.22, 0.16, 0.28), Color(0.66, 0.38, 0.88))
-			_draw_market_row(200, 200, 5, Color(0.2, 0.14, 0.26), Color(0.82, 0.44, 0.56))
-			_draw_market_row(100, 310, 5, Color(0.24, 0.16, 0.28), Color(0.56, 0.36, 0.86))
-			_draw_market_row(0, 420, 6, Color(0.2, 0.15, 0.26), Color(0.72, 0.48, 0.94))
-			# hàng quầy chợ phía nam
-			_draw_market_row(0, 760, 6, Color(0.22, 0.16, 0.28), Color(0.76, 0.42, 0.88))
-			_draw_market_row(200, 880, 5, Color(0.2, 0.14, 0.26), Color(0.64, 0.36, 0.82))
-			_draw_market_row(100, 1000, 5, Color(0.24, 0.16, 0.3), Color(0.82, 0.52, 0.52))
-			_draw_market_row(300, 1100, 4, Color(0.2, 0.14, 0.26), Color(0.72, 0.48, 0.96))
-			# nhà tổ chức sau cùng
-			_draw_building(Rect2(1660, 80, 740, 420), Color(0.2, 0.15, 0.28), Color(0.34, 0.2, 0.44))
-			# bảng hiệu chợ đêm
-			_draw_neon_arch(700, 540, 260, "CHO DEM", Color(0.82, 0.52, 0.98))
-			_draw_neon_arch(1200, 540, 240, "BLACK MKT", Color(0.96, 0.66, 0.28))
-			_draw_neon_sign(Rect2(1680, 300, 200, 48), "MAFIA HQ", Color(0.82, 0.56, 0.96))
-			_draw_neon_sign(Rect2(1900, 300, 200, 48), "BOSS ROOM", Color(0.96, 0.46, 0.38))
-			# đèn lồng chợ dày đặc
-			_draw_lantern_string(0, 1600, 560, Color(0.96, 0.3, 0.3))
-			_draw_lantern_string(0, 1600, 750, Color(0.96, 0.56, 0.22))
-			_draw_lantern_string(0, world_size.x, 480, Color(0.82, 0.26, 0.96))
-			# xe buôn
-			_draw_vehicle(Rect2(680, 612, 110, 46), Color(0.68, 0.3, 0.72))
-			_draw_vehicle(Rect2(1260, 612, 110, 46), Color(0.3, 0.56, 0.82))
-			_draw_vehicle(Rect2(1520, 612, 110, 46), Color(0.76, 0.38, 0.28))
-			# spotlight chợ
-			_draw_spotlight(Vector2(460, 560), Color(0.82, 0.52, 0.98))
-			_draw_spotlight(Vector2(1200, 560), Color(0.98, 0.68, 0.26))
-			_draw_spotlight(Vector2(1800, 560), Color(0.96, 0.36, 0.36))
-			# bóng người
-			_draw_npc_silhouette(Vector2(700, 590), Color(0.93, 0.82, 0.72))
-			_draw_npc_silhouette(Vector2(1160, 590), Color(0.78, 0.66, 0.96))
-			_draw_npc_silhouette(Vector2(1600, 590), Color(0.92, 0.82, 0.72))
-
-		# ══════════════════════════════════════════════════════
-		# THÁNH ĐỊA YAKUZA — đền thờ, vườn đá, cổng torii, trang nghiêm
-		# ══════════════════════════════════════════════════════
-		"thanh_dia_yakuza":
-			# nền đá đen
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.08, 0.07, 0.1), true)
-			# vân đá sàn điện thờ
-			for vy in range(0, int(world_size.y), 100):
-				draw_line(Vector2(0, vy), Vector2(world_size.x, vy), Color(0.11, 0.09, 0.14, 0.3), 1.0)
-			for vx in range(0, int(world_size.x), 100):
-				draw_line(Vector2(vx, 0), Vector2(vx, world_size.y), Color(0.11, 0.09, 0.14, 0.3), 1.0)
-			# sàn trung tâm (đường đi nghi lễ)
-			draw_rect(Rect2(0, 560, world_size.x, 200), Color(0.12, 0.1, 0.15), true)
-			# tòa điện chính 2 bên
-			_draw_building(Rect2(0, 0, 420, 480), Color(0.22, 0.18, 0.22), Color(0.5, 0.28, 0.24))
-			_draw_building(Rect2(420, 0, 400, 420), Color(0.2, 0.16, 0.2), Color(0.48, 0.26, 0.22))
-			_draw_building(Rect2(1380, 0, 420, 480), Color(0.22, 0.18, 0.22), Color(0.5, 0.28, 0.24))
-			_draw_building(Rect2(1800, 0, 300, 420), Color(0.2, 0.16, 0.2), Color(0.48, 0.26, 0.22))
-			_draw_building(Rect2(2100, 0, 300, 460), Color(0.22, 0.18, 0.22), Color(0.5, 0.28, 0.24))
-			_draw_building(Rect2(0, 860, 420, 540), Color(0.2, 0.16, 0.2), Color(0.46, 0.25, 0.22))
-			_draw_building(Rect2(420, 900, 400, 500), Color(0.18, 0.15, 0.18), Color(0.44, 0.24, 0.2))
-			_draw_building(Rect2(1380, 860, 420, 540), Color(0.2, 0.16, 0.2), Color(0.46, 0.25, 0.22))
-			_draw_building(Rect2(1800, 900, 600, 500), Color(0.18, 0.15, 0.18), Color(0.44, 0.24, 0.2))
-			# cổng torii nhiều lớp
-			_draw_torii_gate(Rect2(760, 440, 280, 220), Color(0.78, 0.2, 0.2), Color(0.22, 0.14, 0.12))
-			_draw_torii_gate(Rect2(1000, 420, 300, 240), Color(0.72, 0.18, 0.18), Color(0.2, 0.12, 0.1))
-			_draw_torii_gate(Rect2(1360, 440, 280, 220), Color(0.78, 0.2, 0.2), Color(0.22, 0.14, 0.12))
-			# cổng torii nhỏ phía dưới
-			_draw_torii_gate(Rect2(820, 740, 240, 180), Color(0.74, 0.18, 0.18), Color(0.2, 0.12, 0.1))
-			_draw_torii_gate(Rect2(1340, 740, 240, 180), Color(0.74, 0.18, 0.18), Color(0.2, 0.12, 0.1))
-			# vườn đá thiền
-			_draw_stone_garden(Rect2(820, 300, 260, 140), Color(0.18, 0.16, 0.2), Color(0.68, 0.64, 0.56))
-			_draw_stone_garden(Rect2(1320, 300, 240, 130), Color(0.18, 0.16, 0.2), Color(0.66, 0.62, 0.54))
-			_draw_stone_garden(Rect2(820, 860, 240, 130), Color(0.18, 0.16, 0.2), Color(0.66, 0.62, 0.54))
-			_draw_stone_garden(Rect2(1340, 860, 240, 130), Color(0.18, 0.16, 0.2), Color(0.66, 0.62, 0.54))
-			# cột trụ điện thờ
-			for cx in [420, 760, 1100, 1380, 1720, 2060]:
-				_draw_shrine_column(cx, 480, 280, Color(0.44, 0.28, 0.22))
-			# biểu ngữ đền
-			_draw_dojo_banner(Rect2(200, 180, 36, 160), Color(0.78, 0.2, 0.2))
-			_draw_dojo_banner(Rect2(480, 180, 36, 160), Color(0.78, 0.2, 0.2))
-			_draw_dojo_banner(Rect2(1700, 180, 36, 160), Color(0.78, 0.2, 0.2))
-			_draw_dojo_banner(Rect2(1980, 180, 36, 160), Color(0.78, 0.2, 0.2))
-			_draw_dojo_banner(Rect2(2260, 180, 36, 160), Color(0.78, 0.2, 0.2))
-			# đèn thần đạo vàng cam
-			for lx in [200, 580, 960, 1200, 1540, 1880, 2200]:
-				_draw_lamp(Vector2(lx, 556), Color(0.98, 0.76, 0.44))
-				_draw_lamp(Vector2(lx, 760), Color(0.96, 0.72, 0.4))
-			# đèn lồng đỏ nghi lễ
-			_draw_lantern_string(0, world_size.x, 540, Color(0.88, 0.2, 0.2))
-			_draw_lantern_string(0, world_size.x, 760, Color(0.86, 0.18, 0.18))
-			# spotlight thiêng liêng
-			for sx in [420, 840, 1200, 1560, 1960]:
-				_draw_spotlight(Vector2(sx, 480), Color(0.96, 0.72, 0.38))
-			# bóng người canh gác
-			_draw_npc_silhouette(Vector2(680, 590), Color(0.92, 0.86, 0.78))
-			_draw_npc_silhouette(Vector2(1200, 590), Color(0.76, 0.66, 0.96))
 			_draw_npc_silhouette(Vector2(1720, 590), Color(0.92, 0.86, 0.78))
 		_:
 			_draw_street_with_sidewalk(620, 120, Color(0.14, 0.11, 0.18), Color(0.66, 0.36, 0.82), Color(0.95, 0.42, 0.98))
@@ -2059,7 +1848,7 @@ func _get_map_background_texture(map_id: String) -> Texture2D:
 
 
 func _draw_map_grid() -> void:
-	var grid_style: Dictionary = MAP_GRID_STYLES.get(_active_map_id, MAP_GRID_STYLES.get("hem_neon", {}))
+	var grid_style: Dictionary = MAP_GRID_STYLES.get(_active_map_id, MAP_GRID_STYLES.get("khu_tu_tri", {}))
 	var cell_size: int = int(grid_style.get("cell", 100))
 	var line_thickness: float = float(grid_style.get("thickness", 1.0))
 	var line_color: Color = grid_style.get("color", Color(0.2, 0.2, 0.25, 0.22))
@@ -2174,9 +1963,9 @@ func _draw_stone_garden(rect: Rect2, soil_color: Color, stone_color: Color) -> v
 
 
 func _draw() -> void:
-	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
+	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("khu_tu_tri", {}))
 	var bg_color: Color = palette.get("bg", Color(0.1, 0.08, 0.14))
-	var uses_bespoke_background: bool = ["hem_neon", "kho_hang"].has(_active_map_id)
+	var uses_bespoke_background: bool = ["khu_tu_tri", "kho_hang"].has(_active_map_id)
 	draw_rect(Rect2(Vector2.ZERO, world_size), bg_color, true)
 	var background_texture: Texture2D = _get_map_background_texture(_active_map_id)
 	if background_texture != null:
@@ -2245,14 +2034,11 @@ func _draw_prop_sprites() -> void:
 
 	# Vi trí 2 tòa nhà đặc trưng (bắc-trái và bắc-phải) cho mỗi map
 	var positions_sizes: Array = {
-		"hem_neon":         [Rect2(450, 70, 220, 300),  Rect2(1310, 70, 220, 300)],
+		"khu_tu_tri":         [Rect2(450, 70, 220, 300),  Rect2(1310, 70, 220, 300)],
 		"kho_hang":         [Rect2(4, 54,  220, 240),   Rect2(1460, 100, 220, 240)],
-		"dojo_ngam":        [Rect2(510, 128, 220, 280),  Rect2(1460, 128, 220, 280)],
 		"song_bai":         [Rect2(510, 148, 230, 290),  Rect2(1490, 148, 230, 290)],
 		"ben_cang_den":     [Rect2(0, 296,  190, 240),   Rect2(920, 316, 190, 240)],
 		"pho_bao_ke":       [Rect2(484, 164, 210, 260),  Rect2(1430, 184, 210, 260)],
-		"cho_dem_mafia":    [Rect2(464, 104, 210, 270),  Rect2(1368, 104, 210, 270)],
-		"thanh_dia_yakuza": [Rect2(426, 84,  230, 310),  Rect2(1408, 84,  230, 310)]
 	}.get(_active_map_id, []) as Array
 
 	for slot_rect in positions_sizes:
@@ -2265,7 +2051,7 @@ func _draw_prop_sprites() -> void:
 
 
 func _draw_zone(rect: Rect2, title: String, zone_tex: Texture2D = null) -> void:
-	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
+	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("khu_tu_tri", {}))
 	var fill_color: Color = palette.get("fill", Color(0.22, 0.12, 0.28))
 	var border_color: Color = palette.get("border", Color(0.7, 0.3, 0.9))
 

@@ -1,0 +1,47 @@
+<svg width="128" height="128" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="245" rx="60" ry="12" fill="url(#shadow)" />
+
+  <!-- Back Leg -->
+  <path d="M140,175 L120,220" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M110,230 L140,235 L125,245 Z" fill="#111111"/>
+
+  <!-- Back Arm -->
+  <path d="M150,115 L170,140 L180,145" fill="none" stroke="#f1c27d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="180" cy="145" r="6" fill="#f1c27d" />
+
+  <!-- Body -->
+  <path d="M100,105 Q128,95 156,105 L160,180 Q128,195 96,180 Z" fill="#f0f0f0" stroke="#111" stroke-width="3"/>
+  <path d="M100,105 Q128,95 156,105 L156,140 Q128,150 100,140 Z" fill="#111111" />
+
+  <!-- Front Leg -->
+  <path d="M115,175 L135,225" fill="none" stroke="#1a1a1a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120,235 L160,240 L140,250 Z" fill="#111111"/>
+
+  <!-- Head -->
+  <circle cx="128" cy="70" r="32" fill="#f1c27d" stroke="#222" stroke-width="2"/>
+  
+  <!-- Hair -->
+  <path d="M96,70 Q128,20 160,70 Q165,100 150,110 Q145,90 128,95 Q110,90 106,110 Q91,100 96,70 Z" fill="#660066" />
+
+  <!-- Eyes -->
+  <path d="M110,65 Q115,60 120,65 L120,68 Q115,72 110,68 Z" fill="#fff" />
+  <circle cx="115" cy="66" r="2" fill="#000" />
+  <path d="M136,65 Q141,60 146,65 L146,68 Q141,72 136,68 Z" fill="#fff" />
+  <circle cx="141" cy="66" r="2" fill="#000" />
+
+  <!-- Front Arm -->
+  <path d="M105,115 L90,140 L80,135" fill="none" stroke="#f1c27d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="135" r="7" fill="#f1c27d" />
+
+  <!-- Weapon -->
+  
+  <rect x="70" y="130" width="12" height="20" fill="#fff" stroke="#d00" stroke-width="1" transform="rotate(-15 76 140)" />
+  <rect x="80" y="125" width="12" height="20" fill="#fff" stroke="#000" stroke-width="1" transform="rotate(10 86 135)" />
+
+  </svg>

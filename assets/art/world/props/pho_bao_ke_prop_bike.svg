@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150">
+    <!-- Shadow -->
+    <ellipse cx="100" cy="140" rx="80" ry="10" fill="#000" opacity="0.5"/>
+    <!-- Wheels -->
+    <circle cx="50" cy="110" r="30" fill="#111" stroke="#333" stroke-width="8"/>
+    <circle cx="150" cy="110" r="30" fill="#111" stroke="#333" stroke-width="8"/>
+    <!-- Body -->
+    <path d="M50,110 L80,60 L140,60 L150,110 Z" fill="#05d9e8" stroke="#111" stroke-width="3"/>
+    <!-- Seat -->
+    <rect x="85" y="50" width="60" height="15" fill="#111" rx="5"/>
+    <!-- Handles -->
+    <path d="M140,60 L160,30 L170,30" stroke="#aaa" stroke-width="6" fill="none"/>
+    <circle cx="170" cy="30" r="5" fill="#ff2a6d"/>
+  </svg>

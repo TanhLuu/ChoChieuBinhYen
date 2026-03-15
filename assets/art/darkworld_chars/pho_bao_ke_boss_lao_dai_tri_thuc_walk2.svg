@@ -1,0 +1,44 @@
+<svg width="128" height="128" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="245" rx="55" ry="10" fill="url(#shadow)" />
+
+  <!-- Back Leg -->
+  <path d="M145,175 L125,220" fill="none" stroke="#7f8c8d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115,230 L145,235 L130,245 Z" fill="#111"/>
+
+  <!-- Back Arm -->
+  <path d="M151,115 L155,132.5 L160,150" fill="none" stroke="#2c3e50" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="160" cy="150" r="6" fill="#f1c27d" />
+
+  <!-- Body -->
+  <path d="M100,105 Q128,95 156,105 L160,180 Q128,195 96,180 Z" fill="#2c3e50" stroke="#222" stroke-width="3"/>
+  <path d="M100,105 Q128,95 156,105 L156,140 Q128,150 100,140 Z" fill="#1a252f" />
+  
+  <!-- Accessory -->
+  <path d="M124,105 L128,140 L132,105 Z" fill="#e74c3c" />
+
+  <!-- Front Leg -->
+  <path d="M110,175 L135,225" fill="none" stroke="#7f8c8d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120,235 L160,240 L140,250 Z" fill="#111"/>
+
+  <!-- Head -->
+  <circle cx="128" cy="70" r="32" fill="#f1c27d" stroke="#222" stroke-width="2"/>
+  
+  <!-- Hair -->
+  <path d="M96,70 Q128,30 160,70 Q145,50 128,50 Q110,50 96,70 Z" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="1"/>
+
+  <!-- Eyes / Face -->
+  <rect x="105" y="60" width="16" height="10" rx="3" fill="#fff" stroke="#e67e22" stroke-width="2"/> <circle cx="113" cy="65" r="3" fill="#111"/> <rect x="135" y="60" width="16" height="10" rx="3" fill="#fff" stroke="#e67e22" stroke-width="2"/> <circle cx="143" cy="65" r="3" fill="#111"/> <path d="M121,65 L135,65" stroke="#e67e22" stroke-width="2"/> <path d="M128,72 L125,78 L128,78" fill="none" stroke="#222" stroke-width="1.5"/>
+
+  <!-- Front Arm -->
+  <path d="M105,115 L100,127.5 L90,140" fill="none" stroke="#2c3e50" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="90" cy="140" r="7" fill="#f1c27d" />
+
+  <!-- Held Item -->
+  <path d="M90,140 L60,130 L55,120 Z" fill="#95a5a6" stroke="#2c3e50" stroke-width="2"/>
+  </svg>

@@ -1,0 +1,47 @@
+<svg width="128" height="128" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="245" rx="55" ry="10" fill="url(#shadow)" />
+
+  <!-- Back Leg -->
+  <path d="M145,175 L125,220" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115,230 L145,235 L130,245 Z" fill="#0a0a0a"/>
+
+  <!-- Back Arm -->
+  <path d="M151,115 L155,120 L170,125" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="170" cy="125" r="6" fill="#ffcc99" />
+
+  <!-- Body -->
+  <path d="M100,105 Q128,95 156,105 L160,180 Q128,195 96,180 Z" fill="#ffffff" stroke="#222" stroke-width="3"/>
+  <path d="M100,105 Q128,95 156,105 L156,140 Q128,150 100,140 Z" fill="#e0e0e0" />
+  
+  <!-- Accessory (Vest/Tie/etc) -->
+  <path d="M110,105 L115,145 L141,145 L146,105 Z" fill="#111" opacity="0.9"/> <path d="M124,110 L128,115 L132,110 L128,105 Z" fill="#d00" />
+
+  <!-- Front Leg -->
+  <path d="M110,175 L135,225" fill="none" stroke="#1a1a1a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120,235 L160,240 L140,250 Z" fill="#0a0a0a"/>
+
+  <!-- Head -->
+  <circle cx="128" cy="70" r="32" fill="#ffcc99" stroke="#222" stroke-width="2"/>
+  
+  <!-- Hair -->
+  <path d="M92,60 C92,30 164,30 164,60 C164,75 144,45 128,45 C112,45 92,75 92,60 Z" fill="#1a1a1a" />
+
+  <!-- Eyes / Face -->
+  
+    <circle cx="115" cy="65" r="3" fill="#111" />
+    <circle cx="141" cy="65" r="3" fill="#111" />
+  
+
+  <!-- Front Arm -->
+  <path d="M105,115 L100,120 L80,125" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="80" cy="125" r="7" fill="#ffcc99" />
+
+  <!-- Held Item -->
+  <rect x="65" y="120" width="30" height="4" fill="#a0a0a0" /> <circle cx="80" cy="110" r="8" fill="#4fc3f7" opacity="0.8" />
+  </svg>

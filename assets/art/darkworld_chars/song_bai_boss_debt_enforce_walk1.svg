@@ -1,0 +1,44 @@
+<svg width="128" height="128" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="245" rx="60" ry="12" fill="url(#shadow)" />
+
+  <!-- Back Leg -->
+  <path d="M145,175 L160,225" fill="none" stroke="#1a1a24" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M150,235 L180,240 L165,250 Z" fill="#442222"/>
+
+  <!-- Back Arm -->
+  <path d="M155,115 L140,140 L130,160" fill="none" stroke="#d99058" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="130" cy="160" r="6" fill="#d99058" />
+
+  <!-- Body -->
+  <path d="M100,105 Q128,95 156,105 L160,180 Q128,195 96,180 Z" fill="#333333" stroke="#111" stroke-width="3"/>
+  <path d="M100,105 Q128,95 156,105 L156,140 Q128,150 100,140 Z" fill="#1c1c1c" />
+
+  <!-- Front Leg -->
+  <path d="M110,175 L90,220" fill="none" stroke="#1a1a24" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M75,230 L115,235 L95,245 Z" fill="#442222"/>
+
+  <!-- Head -->
+  <circle cx="128" cy="70" r="32" fill="#d99058" stroke="#222" stroke-width="2"/>
+  
+  <!-- Hair -->
+  <path d="M110,38 Q128,15 146,38 L140,50 L115,50 Z" fill="#cc0000" />
+
+  <!-- Eyes -->
+  <path d="M110,65 Q115,60 120,65 L120,68 Q115,72 110,68 Z" fill="#fff" />
+  <circle cx="115" cy="66" r="2" fill="#000" />
+  <path d="M136,65 Q141,60 146,65 L146,68 Q141,72 136,68 Z" fill="#fff" />
+  <circle cx="141" cy="66" r="2" fill="#000" />
+
+  <!-- Front Arm -->
+  <path d="M100,115 L90,135 L85,145" fill="none" stroke="#d99058" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="85" cy="145" r="7" fill="#d99058" />
+
+  <!-- Weapon -->
+  <path d="M95,150 L60,110 L50,115 L85,155 Z" fill="#999999" stroke="#333" stroke-width="2" /> <!-- Iron Pipe -->
+  </svg>

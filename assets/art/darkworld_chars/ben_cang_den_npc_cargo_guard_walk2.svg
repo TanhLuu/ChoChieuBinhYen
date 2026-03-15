@@ -1,0 +1,44 @@
+<svg width="128" height="128" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="128" cy="245" rx="55" ry="10" fill="url(#shadow)" />
+
+  <!-- Back Leg -->
+  <path d="M145,175 L125,220" fill="none" stroke="#2980b9" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115,230 L145,235 L130,245 Z" fill="#34495e"/>
+
+  <!-- Back Arm -->
+  <path d="M151,115 L155,132.5 L160,150" fill="none" stroke="#f1c40f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="160" cy="150" r="6" fill="#ebc096" />
+
+  <!-- Body -->
+  <path d="M100,105 Q128,95 156,105 L160,180 Q128,195 96,180 Z" fill="#f1c40f" stroke="#222" stroke-width="3"/>
+  <path d="M100,105 Q128,95 156,105 L156,140 Q128,150 100,140 Z" fill="#d4ac0d" />
+  
+  <!-- Accessory -->
+  <path d="M105,105 L110,170 M151,105 L146,170" fill="none" stroke="#e67e22" stroke-width="6"/> <!-- reflective vest stripes -->
+
+  <!-- Front Leg -->
+  <path d="M110,175 L135,225" fill="none" stroke="#2980b9" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M120,235 L160,240 L140,250 Z" fill="#34495e"/>
+
+  <!-- Head -->
+  <circle cx="128" cy="70" r="32" fill="#ebc096" stroke="#222" stroke-width="2"/>
+  
+  <!-- Hair / Hat -->
+  <path d="M100,55 L156,55 L156,60 L100,60 Z" fill="#e74c3c" /> <path d="M156,55 C156,35 100,35 100,55" fill="#e74c3c" /> <path d="M140,55 L170,55 L165,60 L140,60 Z" fill="#e74c3c" />
+
+  <!-- Eyes / Face -->
+  <circle cx="115" cy="65" r="4" fill="#fff" stroke="#111" stroke-width="1"/><circle cx="115" cy="65" r="2" fill="#222"/><circle cx="141" cy="65" r="4" fill="#fff" stroke="#111" stroke-width="1"/><circle cx="141" cy="65" r="2" fill="#222"/>
+
+  <!-- Front Arm -->
+  <path d="M105,115 L100,127.5 L90,140" fill="none" stroke="#f1c40f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="90" cy="140" r="7" fill="#ebc096" />
+
+  <!-- Held Item -->
+  <path d="M90,140 L70,130 L74,124 L94,134 Z" fill="#34495e" /> <!-- baton -->
+  </svg>

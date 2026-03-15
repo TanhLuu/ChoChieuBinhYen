@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="220" viewBox="0 0 340 220">
+    <rect x="20" y="50" width="300" height="170" fill="#2e2b2c" stroke="#111" stroke-width="5"/>
+    <rect x="30" y="60" width="280" height="70" fill="#1c1a1b"/>
+    <!-- Weapons on display -->
+    <path d="M50,110 L100,70" stroke="#aaa" stroke-width="4"/>
+    <path d="M50,70 L100,110" stroke="#aaa" stroke-width="4"/>
+    <path d="M150,120 L150,70 M140,80 L160,80" stroke="#ff4444" stroke-width="5"/>
+    <rect x="220" y="80" width="60" height="20" fill="#444"/>
+    <rect x="260" y="100" width="20" height="20" fill="#444"/>
+    <!-- Counter -->
+    <rect x="10" y="140" width="320" height="30" fill="#5c5356"/>
+    <!-- Glowing Sign -->
+    <rect x="70" y="10" width="200" height="40" fill="#111" stroke="#ff2a6d" stroke-width="3"/>
+    <text x="170" y="40" font-family="Arial" font-size="24" font-weight="bold" fill="#ff2a6d" text-anchor="middle">VŨ KHÍ TỰ VỆ</text>
+  </svg>

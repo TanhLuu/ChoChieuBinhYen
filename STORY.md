@@ -1,4 +1,4 @@
-# Chợ Chiều Bình Yên — Cốt Truyện & Thế Giới Quan
+﻿# Chợ Chiều Bình Yên — Cốt Truyện & Thế Giới Quan
 
 > *"Ở cái chợ này, mỗi bình minh là một cú lừa mới. Còn mỗi chiều tối — là phút sòng phẳng duy nhất bọn tao có."*
 > — Lời của Bảy Lé, trùm sạp thịt Chợ Chiều
@@ -57,12 +57,12 @@ Mỗi khe nứt dẫn đến một **vùng Địa bàn băng đảng** khác nha
 
 ---
 
-### 1. Ngõ ăn chơi *(Hem_Neon)*
+### 1. Khu tự trị *(khu_tu_tri)*
 
-**Bối cảnh thực:** Một khu bar và câu lạc bộ đêm bị kiểm soát bởi băng nhóm cổ cồn trắng — những kẻ bán đêm và ảo tưởng.
+**Bối cảnh thực:** Một khu hẻm do băng đảng tự quản, nơi nhà trọ, quán bida, tiệm cầm đồ và quán cơm đều nằm dưới luật của đàn anh địa bàn.
 
 **Địa bàn băng đảng phản chiếu:**
-Đèn neon bị kéo dài thành những sợi ánh sáng độc hại lơ lửng trong không khí. Âm nhạc biến thành sóng âm gây mất phương hướng. Quái vật ở đây là những **bóng người bảo vệ** — từng là người thật, bị Địa bàn băng đảng đồng hóa thành thực thể phản xạ ánh sáng, hành động theo tiếng nhạc và tấn công bất kỳ ai phá vỡ nhịp điệu của chúng.
+Những con hẻm bị kéo giãn thành mê cung lãnh địa, nơi mỗi mái hiên, dây điện và căn phòng cho thuê đều như có mắt theo dõi. Quái vật ở đây là những **bóng người bảo vệ** và tay sai địa bàn — từng là người thật, bị Địa bàn băng đảng đồng hóa thành thực thể chỉ biết giữ khu, thu phí và tấn công bất kỳ ai bước qua ranh giới vô hình của chúng.
 
 **Boss khu vực:** DJ Bóng Tối — một thực thể kiểm soát toàn bộ cường độ ánh sáng trong vùng, tấn công theo nhịp xung và triệu hồi thêm quái khi âm lượng đạt ngưỡng nhất định.
 

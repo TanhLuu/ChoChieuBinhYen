@@ -2,8 +2,8 @@ class_name DarkWorld
 extends Node2D
 
 @export var world_size: Vector2 = Vector2(2400, 1400)
-@export var entry_point: Vector2 = Vector2(250, 700)
-@export var return_gate_point: Vector2 = Vector2(2220, 700)
+@export var entry_point: Vector2 = Vector2(250, 950)
+@export var return_gate_point: Vector2 = Vector2(2220, 950)
 
 const DEFAULT_ZONE_RECTS: Array[Rect2] = [
 	Rect2(640, 250, 220, 220),
@@ -81,9 +81,16 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(-50, 0, 50, 1400),
 		# Right end wall
 		Rect2(2360, 0, 40, 1400),
-		# Some minor obstacles (electrical boxes, etc.)
-		Rect2(400, 1050, 60, 40),
-		Rect2(1400, 1050, 60, 40)
+		# Supercars (Top side) - Matching position (300, 750), (900, 760), (1600, 745), (2200, 755)
+		Rect2(200, 700, 200, 60),
+		Rect2(800, 710, 200, 60),
+		Rect2(1500, 695, 200, 60),
+		Rect2(2100, 705, 200, 60),
+		# Supercars (Bottom side) - Matching position (600, 1160), (1250, 1180), (1900, 1150), (2500, 1170)
+		Rect2(500, 1150, 200, 60),
+		Rect2(1150, 1160, 200, 60),
+		Rect2(1800, 1130, 200, 60),
+		Rect2(2400, 1150, 200, 60)
 	],
 	"kho_hang": [
 		Rect2(10, 54, 210, 240),     # Tòa nhà trái - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
@@ -115,12 +122,11 @@ const MAP_ZONE_COLORS := {
 }
 
 const MAP_SPAWN_POINTS := {
-	# Ngõ ăn chơi: dọc theo hẻm zigzag, canh chốt 2 bên
+	# Ngõ ăn chơi: spawn ở lòng đường rộng để tránh đè lên siêu xe
 	"hem_neon": [
-		Vector2(370, 700), Vector2(580, 560), Vector2(650, 860),
-		Vector2(800, 700), Vector2(1020, 560), Vector2(1100, 840),
-		Vector2(1200, 690), Vector2(1440, 570), Vector2(1540, 860),
-		Vector2(1680, 700), Vector2(1900, 540), Vector2(2000, 860)
+		Vector2(100, 1000), Vector2(500, 950), Vector2(800, 1000),
+		Vector2(1100, 950), Vector2(1400, 1000), Vector2(1700, 950),
+		Vector2(2000, 1000)
 	],
 	# Kho Hàng: phân tán theo làn container
 	"kho_hang": [

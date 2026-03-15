@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2btnqgteit3f"
-path="res://.godot/imported/building_neon_club.svg-0c6db1560a324a9de70c03acbd61cc37.ctex"
+uid="uid://bye6mtb180x7y"
+path="res://.godot/imported/hem_neon_cluster_boss.png-c7018677c7a5c3aa8db60c76c54a5ba5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/world/props/building_neon_club.svg"
-dest_files=["res://.godot/imported/building_neon_club.svg-0c6db1560a324a9de70c03acbd61cc37.ctex"]
+source_file="res://assets/art/world/props/hem_neon_cluster_boss.png"
+dest_files=["res://.godot/imported/hem_neon_cluster_boss.png-c7018677c7a5c3aa8db60c76c54a5ba5.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

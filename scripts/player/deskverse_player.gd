@@ -22,6 +22,8 @@ const _TEX_WALK1: Texture2D = preload("res://assets/art/player_anh_walk1.svg")
 const _TEX_WALK2: Texture2D = preload("res://assets/art/player_anh_walk2.svg")
 const _TEX_ATTACK: Texture2D = preload("res://assets/art/player_anh_attack.svg")
 const _WALK_INTERVAL: float = 0.13  # seconds per walk frame (~7-8 FPS)
+const _BASE_SPRITE_Y: float = -6.0
+const _BASE_SPRITE_SCALE: Vector2 = Vector2(1.15, 1.15)
 
 var hp: float = 100.0
 var stamina: float = 100.0
@@ -227,15 +229,36 @@ func _regen_stamina(delta: float) -> void:
 
 
 func _update_visual() -> void:
+	var moving: bool = velocity.length_squared() > 1.0
+	var time_s: float = float(Time.get_ticks_msec()) * 0.001
+	var bob_y: float = _BASE_SPRITE_Y
+	var scale_xy: Vector2 = _BASE_SPRITE_SCALE
+	var extra_rotation: float = 0.0
+
 	sprite.rotation = facing.angle() * 0.05
 	sprite.flip_h = facing.x < 0.0
 	
 	if _attack_cooldown > 0.0:
 		sprite.texture = _TEX_ATTACK
-	elif velocity.length_squared() > 1.0:
+		var attack_phase: float = 1.0 - clampf(_attack_cooldown / 0.18, 0.0, 1.0)
+		bob_y = _BASE_SPRITE_Y - 4.0 - sin(attack_phase * PI) * 2.0
+		scale_xy = Vector2(1.22, 1.08)
+		extra_rotation = 0.08 * signf(facing.x if absf(facing.x) > 0.01 else 1.0)
+	elif moving:
 		sprite.texture = _TEX_WALK1 if _walk_frame == 0 else _TEX_WALK2
+		bob_y = _BASE_SPRITE_Y + (-2.0 if _walk_frame == 0 else 1.5)
+		scale_xy = Vector2(1.08, 1.22) if _walk_frame == 0 else Vector2(1.20, 1.08)
+		extra_rotation = sin(time_s * 12.0) * 0.03
 	else:
 		sprite.texture = _TEX_IDLE
+		var breathe: float = sin(time_s * 3.4)
+		bob_y = _BASE_SPRITE_Y + breathe * 1.4
+		scale_xy = Vector2(1.13 - breathe * 0.01, 1.15 + breathe * 0.025)
+		extra_rotation = sin(time_s * 1.7) * 0.02
+
+	sprite.position = Vector2(0.0, bob_y)
+	sprite.scale = scale_xy
+	sprite.rotation += extra_rotation
 
 
 func set_upgrade_modifiers(damage_bonus: float, crit_bonus: float, damage_reduction: float) -> void:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://froufmjpmsk1"
-path="res://.godot/imported/hem_neon_blade.svg-9fa7d2a387c29db7fd1c4e19c5fd207b.ctex"
+uid="uid://ce10jcc1s30h"
+path="res://.godot/imported/boss_neon_shadow_walk1.png-48d59e2225b51b8262ac2f9e53f9f0f8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/darkworld_chars/hem_neon_blade.svg"
-dest_files=["res://.godot/imported/hem_neon_blade.svg-9fa7d2a387c29db7fd1c4e19c5fd207b.ctex"]
+source_file="res://assets/art/darkworld_chars/boss_neon_shadow_walk1.png"
+dest_files=["res://.godot/imported/boss_neon_shadow_walk1.png-48d59e2225b51b8262ac2f9e53f9f0f8.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

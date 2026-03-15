@@ -71,6 +71,31 @@ const MAP_ZONE_LAYOUTS := {
 	]
 }
 
+const MAP_CUSTOM_COLLIDERS := {
+	"hem_neon": [
+		Rect2(18, 20, 208, 480),
+		Rect2(238, 56, 116, 444),
+		Rect2(20, 898, 172, 482),
+		Rect2(206, 934, 154, 446),
+		Rect2(656, 42, 250, 448),
+		Rect2(924, 20, 126, 470),
+		Rect2(656, 926, 220, 454),
+		Rect2(894, 962, 160, 418),
+		Rect2(1384, 24, 182, 470),
+		Rect2(1580, 58, 186, 436),
+		Rect2(1384, 898, 200, 482),
+		Rect2(1598, 936, 178, 444),
+		Rect2(1986, 26, 250, 474),
+		Rect2(2254, 56, 116, 444),
+		Rect2(1992, 918, 214, 462),
+		Rect2(2222, 954, 148, 426),
+		Rect2(518, 648, 108, 56),
+		Rect2(836, 650, 114, 56),
+		Rect2(1328, 648, 112, 56),
+		Rect2(1654, 650, 114, 56)
+	]
+}
+
 const MAP_ZONE_COLORS := {
 	"hem_neon": {"bg": Color(0.1, 0.08, 0.14), "fill": Color(0.26, 0.12, 0.34), "border": Color(0.89, 0.34, 0.95), "grid": Color(0.19, 0.14, 0.24)},
 	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
@@ -206,8 +231,8 @@ const MAP_ROLE_POOLS := {
 
 const MAP_CHARACTER_TEXTURES := {
 	"hem_neon": [
-		"res://assets/art/darkworld_chars/hem_neon_street.svg",
-		"res://assets/art/darkworld_chars/hem_neon_blade.svg"
+		"res://assets/art/darkworld_chars/hem_neon_street_idle.png",
+		"res://assets/art/darkworld_chars/hem_neon_blade_idle.png"
 	],
 	"kho_hang": [
 		"res://assets/art/darkworld_chars/kho_hang_guard.svg",
@@ -241,8 +266,8 @@ const MAP_CHARACTER_TEXTURES := {
 
 const MAP_BOSS_TEXTURES := {
 	"hem_neon": [
-		"res://assets/art/darkworld_chars/boss_neon_overlord.svg",
-		"res://assets/art/darkworld_chars/boss_pho_bao_ke.svg"
+		"res://assets/art/darkworld_chars/boss_neon_overlord_idle.png",
+		"res://assets/art/darkworld_chars/boss_neon_shadow_idle.png"
 	],
 	"kho_hang": [
 		"res://assets/art/darkworld_chars/boss_kho_hang.svg",
@@ -348,7 +373,7 @@ var _map_background_cache: Dictionary = {}
 var _prop_tex_cache: Dictionary = {}
 
 const _PROP_TEXTURES := {
-	"hem_neon":         "res://assets/art/world/props/building_neon_club.svg",
+	"hem_neon":         "",
 	"kho_hang":         "res://assets/art/world/props/building_warehouse.svg",
 	"dojo_ngam":        "res://assets/art/world/props/building_dojo.svg",
 	"song_bai":         "res://assets/art/world/props/building_casino.svg",
@@ -360,12 +385,7 @@ const _PROP_TEXTURES := {
 
 # Ảnh riêng cho từng ô vùng (4 vùng / map) – dùng tài nguyên có sẵn trong project
 const _ZONE_PROP_TEXTURES := {
-	"hem_neon": [
-		"res://assets/art/world/props/building_neon_club.svg",
-		"res://assets/art/world/props/building_slum.svg",
-		"res://assets/art/world/props/building_neon_club.svg",
-		"res://assets/art/world/props/building_slum.svg"
-	],
+	"hem_neon": [],
 	"kho_hang": [
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg",
@@ -409,6 +429,20 @@ const _ZONE_PROP_TEXTURES := {
 		"res://assets/art/world/props/building_shrine.svg"
 	]
 }
+
+const _HEM_NEON_CLUSTER_TEXTURES := [
+	{"path": "res://assets/art/world/props/hem_neon_cluster_eatery.png", "rect": Rect2(0, 0, 380, 1400)},
+	{"path": "res://assets/art/world/props/hem_neon_cluster_karaoke.png", "rect": Rect2(620, 0, 480, 1400)},
+	{"path": "res://assets/art/world/props/hem_neon_cluster_pawn.png", "rect": Rect2(1360, 0, 440, 1400)},
+	{"path": "res://assets/art/world/props/hem_neon_cluster_boss.png", "rect": Rect2(1960, 0, 440, 1400)}
+]
+
+const _HEM_NEON_VEHICLE_TEXTURES := [
+	{"path": "res://assets/art/world/props/hem_neon_vehicle_red_van.svg", "rect": Rect2(512, 638, 120, 72)},
+	{"path": "res://assets/art/world/props/hem_neon_vehicle_blue_mpv.svg", "rect": Rect2(830, 640, 126, 72)},
+	{"path": "res://assets/art/world/props/hem_neon_vehicle_rust_truck.svg", "rect": Rect2(1322, 638, 124, 72)},
+	{"path": "res://assets/art/world/props/hem_neon_vehicle_green_hatch.svg", "rect": Rect2(1648, 640, 126, 72)}
+]
 var _map_order: Array[String] = [
 	"hem_neon",
 	"kho_hang",
@@ -562,6 +596,9 @@ func _build_map_catalog() -> void:
 
 
 func _set_active_map_internal(map_id: String) -> void:
+	# Làm mới cache art để các SVG/PNG vừa sửa được nạp lại khi đổi hoặc vào lại map.
+	_prop_tex_cache.clear()
+	_map_background_cache.clear()
 	_active_map_id = map_id
 	_generate_spawn_profiles()
 
@@ -698,7 +735,16 @@ func _build_colliders() -> void:
 	_add_wall(Rect2(-wall, 0.0, wall, world_size.y))
 	_add_wall(Rect2(world_size.x, 0.0, wall, world_size.y))
 
-	for zone_rect in get_active_zone_rects():
+	var collision_rects: Array[Rect2] = []
+	if MAP_CUSTOM_COLLIDERS.has(_active_map_id):
+		var custom_rects: Array = MAP_CUSTOM_COLLIDERS[_active_map_id] as Array
+		for rect_value in custom_rects:
+			if rect_value is Rect2:
+				collision_rects.append(rect_value as Rect2)
+	else:
+		collision_rects = get_active_zone_rects()
+
+	for zone_rect in collision_rects:
 		_add_wall(zone_rect)
 
 
@@ -720,78 +766,320 @@ func _add_wall(rect: Rect2) -> void:
 
 ## Vẽ tường hẻm với ô cửa sổ và vết graffiti
 func _draw_alley_wall(rect: Rect2, wall_color: Color, accent: Color) -> void:
-	# Đổ bóng của tòa nhà ra nền
-	draw_rect(Rect2(rect.position + Vector2(10, 10), rect.size), Color(0, 0, 0, 0.55), true)
-	# Thân tường gradient
+	var rx := rect.position.x
+	var ry := rect.position.y
+	var rw := rect.size.x
+	var rh := rect.size.y
+
+	# === BÓNG ĐỔ TÒA NHÀ ===
+	draw_rect(Rect2(rx + 12, ry + 12, rw, rh), Color(0, 0, 0, 0.55), true)
+
+	# === THÂN TƯỜNG — 3 LỚP ĐỘ SÂU ===
 	draw_rect(rect, wall_color, true)
-	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, rect.size.y * 0.4), wall_color.darkened(0.15), true)
-	
-	# Viền dưới và trên
-	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 14), wall_color.darkened(0.3), true)
-	draw_rect(Rect2(rect.position.x, rect.end.y - 12, rect.size.x, 12), wall_color.darkened(0.4), true)
-	
-	# Kẻ các rãnh gạch/tôn xước
-	var lines_cnt: int = int(rect.size.x / 50.0)
-	for i in range(1, lines_cnt):
-		var lx: float = rect.position.x + i * 50.0
-		draw_line(Vector2(lx, rect.position.y), Vector2(lx, rect.end.y), wall_color.darkened(0.2), 2.0)
+	draw_rect(Rect2(rx, ry, rw, rh * 0.36), wall_color.darkened(0.18), true)
+	draw_rect(Rect2(rx, ry + rh * 0.73, rw, rh * 0.27), wall_color.darkened(0.30), true)
 
-	# Đường ống nước gỉ sét
-	var pipe_x: float = rect.position.x + rect.size.x * 0.15
-	draw_rect(Rect2(pipe_x, rect.position.y, 8, rect.size.y), Color(0.25, 0.28, 0.3), true)
-	# Các đai nẹp đường ống gắn vào tường
-	var pipe_segs: int = int(rect.size.y / 60)
-	for i in range(1, pipe_segs):
-		draw_rect(Rect2(pipe_x - 3, rect.position.y + i * 60, 14, 5), Color(0.12, 0.12, 0.12), true)
-		
-	# Cáp điện treo loằng ngoằng
-	draw_line(Vector2(rect.position.x, rect.position.y + rect.size.y * 0.10), Vector2(rect.end.x, rect.position.y + rect.size.y * 0.16), Color(0.08, 0.08, 0.08), 3.0)
-	draw_line(Vector2(rect.position.x, rect.position.y + rect.size.y * 0.13), Vector2(rect.end.x, rect.position.y + rect.size.y * 0.11), Color(0.08, 0.08, 0.08), 2.0)
-	
-	# Cục nóng điều hoà (AC units) giả lập cyberpunk
-	var ac_x: float = rect.position.x + rect.size.x * 0.70
-	var ac_y: float = rect.position.y + rect.size.y * 0.40
-	# Đổ bóng cục AC
-	draw_rect(Rect2(ac_x + 6, ac_y + 6, 44, 34), Color(0, 0, 0, 0.6), true)
-	draw_rect(Rect2(ac_x, ac_y, 44, 34), Color(0.7, 0.75, 0.8), true)
-	draw_rect(Rect2(ac_x, ac_y, 44, 34), Color(0.15, 0.15, 0.15), false, 2.0)
-	draw_circle(Vector2(ac_x + 15, ac_y + 17), 11.0, Color(0.2, 0.2, 0.2)) # quạt
-	draw_line(Vector2(ac_x + 30, ac_y + 8), Vector2(ac_x + 40, ac_y + 8), Color(0.2, 0.2, 0.2), 2.0)
-	draw_line(Vector2(ac_x + 30, ac_y + 15), Vector2(ac_x + 40, ac_y + 15), Color(0.2, 0.2, 0.2), 2.0)
-	draw_line(Vector2(ac_x + 30, ac_y + 22), Vector2(ac_x + 40, ac_y + 22), Color(0.2, 0.2, 0.2), 2.0)
-	draw_circle(Vector2(ac_x + 35, ac_y + 30), 2.0, Color(0.9, 0.2, 0.2)) # đèn báo nhỏ
-	
-	# Cửa sổ ngẫu nhiên (sáng lên)
-	var cols: int = maxi(2, int(rect.size.x / 90))
-	for c in cols:
-		var wx: float = rect.position.x + 40.0 + float(c) * ((rect.size.x - 50.0) / float(cols))
-		var wy: float = rect.position.y + rect.size.y * 0.22
-		# Khung cửa
-		draw_rect(Rect2(wx - 4, wy - 4, 32, 40), wall_color.darkened(0.4), true)
-		# Halo sáng mờ phát ra
-		draw_rect(Rect2(wx - 10, wy - 10, 44, 52), Color(0.1, 0.9, 0.8, 0.08), true)
-		# Kính
-		draw_rect(Rect2(wx, wy, 10, 14), Color(0.85, 0.98, 0.92, 0.9), true)
-		draw_rect(Rect2(wx + 14, wy, 10, 14), Color(0.85, 0.98, 0.92, 0.9), true)
-		draw_rect(Rect2(wx, wy + 18, 10, 14), accent.lightened(0.4), true)
-		draw_rect(Rect2(wx + 14, wy + 18, 10, 14), Color(0.4, 0.95, 0.8, 0.9), true)
-		# Phản chiếu chéo trên kính
-		draw_line(Vector2(wx + 2, wy + 2), Vector2(wx + 8, wy + 8), Color(1,1,1,0.5), 2.0)
-		draw_line(Vector2(wx + 2, wy + 20), Vector2(wx + 8, wy + 26), Color(1,1,1,0.5), 2.0)
-		# Viền ngoài cửa 
-		draw_rect(Rect2(wx - 4, wy - 4, 32, 40), Color(0.1, 0.1, 0.1), false, 2.0)
+	# === KẾT CẤU GẠCH NGANG — hàng lệch nhau ===
+	var brick_h  := 13.0
+	var brick_w  := 50.0
+	var brick_y  := ry
+	var brick_row := 0
+	while brick_y < ry + rh:
+		var offset := 0.0 if brick_row % 2 == 0 else brick_w * 0.5
+		var bkx := rx + offset
+		while bkx < rx + rw:
+			var bkw := minf(brick_w - 3.0, rx + rw - bkx)
+			if bkw > 4.0:
+				draw_rect(Rect2(bkx, brick_y, bkw, brick_h - 2), Color(wall_color.r, wall_color.g * 0.88, wall_color.b * 0.82, 0.20), false, 0.8)
+			bkx += brick_w
+		brick_y  += brick_h
+		brick_row += 1
 
-	# Graffiti rực rỡ (mô phỏng chữ xịt sơn neon phát sáng)
-	var gx: float = rect.position.x + rect.size.x * 0.45
-	var gy: float = rect.position.y + rect.size.y * 0.75
-	# Vòng sáng hào quang
-	draw_circle(Vector2(gx + 15, gy + 5), 28.0, Color(accent.r, accent.g, accent.b, 0.15))
-	# Nét graffiti
-	draw_line(Vector2(gx, gy), Vector2(gx + 25, gy - 12), accent, 4.5)
-	draw_line(Vector2(gx + 5, gy - 10), Vector2(gx + 20, gy + 15), accent.lightened(0.3), 3.5)
-	draw_line(Vector2(gx + 12, gy + 2), Vector2(gx + 40, gy + 6), accent.lightened(0.5), 2.5)
-	draw_line(Vector2(gx + 22, gy - 6), Vector2(gx + 32, gy - 16), accent, 3.5)
-	draw_circle(Vector2(gx + 45, gy - 2), 4.0, accent.lightened(0.2))
+	# === CORNICE / VIỀN TRÊN DƯỚI ===
+	draw_rect(Rect2(rx - 4, ry, rw + 8, 9), wall_color.darkened(0.48), true)
+	draw_rect(Rect2(rx, ry, rw, 16), wall_color.darkened(0.32), true)
+	draw_rect(Rect2(rx, ry + rh - 14, rw, 14), wall_color.darkened(0.44), true)
+
+	# === VẾT Ố NƯỚC — nước mưa chảy dọc ===
+	for si in 3:
+		var sx := rx + rw * (0.16 + float(si) * 0.30)
+		draw_rect(Rect2(sx,     ry + rh * 0.38, 5, rh * 0.34), Color(0.04, 0.04, 0.03, 0.22), true)
+		draw_rect(Rect2(sx + 2, ry + rh * 0.43, 2, rh * 0.26), Color(0.06, 0.05, 0.04, 0.16), true)
+
+	# === CỬA CUỐN TẦNG TRỆT (shutter/grate) ===
+	var shutter_cnt := maxi(1, int(rw / 170.0))
+	for sh in shutter_cnt:
+		var shx := rx + 18.0 + float(sh) * (rw - 36.0) / float(shutter_cnt)
+		var shy := ry + rh - 98.0
+		var shw := minf(115.0, (rw - 36.0) / float(shutter_cnt) - 12.0)
+		draw_rect(Rect2(shx - 4, shy - 4, shw + 8, 102), Color(0.07, 0.07, 0.09), true)
+		for sl in 6:
+			var sly := shy + float(sl) * 14.0
+			var scol := Color(0.30, 0.30, 0.33) if sl % 2 == 0 else Color(0.22, 0.22, 0.26)
+			draw_rect(Rect2(shx, sly, shw, 12), scol, true)
+			draw_line(Vector2(shx, sly + 11), Vector2(shx + shw, sly + 11), Color(0.12, 0.12, 0.14), 1.5)
+		# Khóa cửa
+		draw_circle(Vector2(shx + shw * 0.5, shy + 86), 5.0, Color(0.48, 0.44, 0.36))
+		draw_circle(Vector2(shx + shw * 0.5, shy + 86), 2.5, Color(0.14, 0.14, 0.14))
+	# === ĐƯỜNG ỐNG NƯỚC (2 ống) ===
+	var p1x := rx + rw * 0.14
+	draw_rect(Rect2(p1x, ry, 8, rh), Color(0.22, 0.25, 0.27), true)
+	draw_rect(Rect2(p1x + 2, ry, 3, rh), Color(0.30, 0.34, 0.36), true)
+	for pi in int(rh / 55.0) + 1:
+		draw_rect(Rect2(p1x - 4, ry + float(pi) * 55.0 + 10, 16, 6), Color(0.11, 0.11, 0.13), true)
+	var p2x := rx + rw * 0.87
+	draw_rect(Rect2(p2x, ry, 5, rh * 0.62), Color(0.24, 0.22, 0.20), true)
+	draw_rect(Rect2(p2x + 1, ry, 2, rh * 0.62), Color(0.30, 0.27, 0.23), true)
+
+	# === CÁP ĐIỆN CHẰNG CHỊT ===
+	draw_line(Vector2(rx, ry + rh * 0.09), Vector2(rx + rw, ry + rh * 0.15), Color(0.07, 0.07, 0.07), 3.5)
+	draw_line(Vector2(rx, ry + rh * 0.12), Vector2(rx + rw, ry + rh * 0.10), Color(0.07, 0.07, 0.07), 2.5)
+	draw_line(Vector2(rx, ry + rh * 0.14), Vector2(rx + rw, ry + rh * 0.13), Color(0.09, 0.09, 0.09), 1.5)
+
+	# === CỬA SỔ — 2 TẦNG ===
+	var cols := maxi(2, int(rw / 96.0))
+	for row in 2:
+		var wy_row := ry + rh * (0.22 + float(row) * 0.31)
+		for c in cols:
+			var cwx := rx + 38.0 + float(c) * ((rw - 50.0) / float(cols))
+			# Hào quang ngoài
+			draw_rect(Rect2(cwx - 10, wy_row - 10, 50, 58), Color(accent.r, accent.g, accent.b, 0.08), true)
+			# Khung bê tông
+			draw_rect(Rect2(cwx - 5, wy_row - 5, 38, 46), wall_color.darkened(0.42), true)
+			# Chớp cửa sổ (3 lá)
+			for sl in 3:
+				var slim_y := wy_row + float(sl) * 10.0
+				draw_rect(Rect2(cwx,      slim_y, 14, 8), Color(0.44, 0.40, 0.32), true)
+				draw_rect(Rect2(cwx + 16, slim_y, 14, 8), Color(0.44, 0.40, 0.32), true)
+				draw_line(Vector2(cwx,      slim_y + 7), Vector2(cwx + 14,      slim_y + 7), Color(0.24, 0.20, 0.16), 1.0)
+				draw_line(Vector2(cwx + 16, slim_y + 7), Vector2(cwx + 30, slim_y + 7), Color(0.24, 0.20, 0.16), 1.0)
+			# Ánh neon rò qua chớp (cửa hé)
+			if c % 2 == row % 2:
+				for sl in 3:
+					var slim_y := wy_row + float(sl) * 10.0 + 6
+					draw_rect(Rect2(cwx,      slim_y, 14, 2), Color(accent.r, accent.g, accent.b, 0.65), true)
+					draw_rect(Rect2(cwx + 16, slim_y, 14, 2), Color(accent.r, accent.g, accent.b, 0.65), true)
+			# Viền cửa sổ
+			draw_rect(Rect2(cwx - 5, wy_row - 5, 38, 46), Color(0.07, 0.07, 0.09), false, 2.0)
+
+	# === BAN CÔNG TẦNG 2 ===
+	var bal_y := ry + rh * 0.42
+	draw_rect(Rect2(rx + rw * 0.28, bal_y, rw * 0.46, 8), wall_color.darkened(0.52), true)
+	draw_rect(Rect2(rx + rw * 0.26, bal_y, rw * 0.50, 5), Color(0.48, 0.44, 0.38), true)
+	var rail_x0 := rx + rw * 0.28
+	var rail_w  := rw * 0.46
+	var bar_cnt := int(rail_w / 13.0)
+	for bi in bar_cnt + 1:
+		var bar_x := rail_x0 + float(bi) * (rail_w / float(bar_cnt))
+		draw_rect(Rect2(bar_x, bal_y + 5, 3, 26), Color(0.40, 0.36, 0.30), true)
+	draw_rect(Rect2(rail_x0, bal_y + 28, rail_w, 4), Color(0.42, 0.38, 0.32), true)
+
+	# === DÂY PHƠI ĐỒ ===
+	var lry := ry + rh * 0.17
+	draw_line(Vector2(rx + rw * 0.08, lry), Vector2(rx + rw * 0.76, lry + 8), Color(0.20, 0.20, 0.20), 2.0)
+	for li in 5:
+		var lox := rx + rw * (0.12 + float(li) * 0.12)
+		var loy := lry + float(li % 3) * 3.0
+		var lc  := Color(0.68 + float(li % 3) * 0.10, 0.30 + float(li % 2) * 0.38, 0.24 + float(li % 4) * 0.16)
+		draw_rect(Rect2(lox,     loy + 4, 12, 16), lc, true)
+		draw_rect(Rect2(lox - 4, loy + 4,  4, 10), lc.darkened(0.20), true)
+		draw_rect(Rect2(lox + 12, loy + 4, 4, 10), lc.darkened(0.20), true)
+		draw_rect(Rect2(lox + 3, loy + 2,  6,  4), lc.lightened(0.22), true)
+
+	# === CỤC LẠNH ĐIỀU HÒA ===
+	var acx := rx + rw * 0.68
+	var acy := ry + rh * 0.36
+	draw_rect(Rect2(acx + 6, acy + 6, 50, 38), Color(0, 0, 0, 0.55), true)
+	draw_rect(Rect2(acx, acy, 50, 38), Color(0.62, 0.66, 0.70), true)
+	draw_rect(Rect2(acx, acy, 50,  8), Color(0.52, 0.56, 0.60), true)
+	draw_rect(Rect2(acx, acy, 50, 38), Color(0.11, 0.11, 0.11), false, 1.5)
+	draw_circle(Vector2(acx + 17, acy + 24), 13.0, Color(0.17, 0.17, 0.17))
+	draw_circle(Vector2(acx + 17, acy + 24),  9.0, Color(0.23, 0.23, 0.25))
+	draw_circle(Vector2(acx + 17, acy + 24),  4.0, Color(0.32, 0.32, 0.34))
+	for fi in 4:
+		var fa := float(fi) * PI * 0.5
+		draw_line(Vector2(acx + 17, acy + 24), Vector2(acx + 17 + cos(fa) * 9, acy + 24 + sin(fa) * 9), Color(0.30, 0.30, 0.32), 2.0)
+	for gi in 4:
+		draw_line(Vector2(acx + 32 + float(gi) * 5, acy + 10), Vector2(acx + 32 + float(gi) * 5, acy + 32), Color(0.17, 0.17, 0.19), 1.5)
+	draw_circle(Vector2(acx + 43, acy + 34), 2.5, Color(0.0, 0.88, 0.18, 0.90))
+
+	# === GRAFFITI NEON (layer sáng + tối) ===
+	var gx := rx + rw * 0.42
+	var gy := ry + rh * 0.73
+	draw_circle(Vector2(gx + 22, gy + 10), 42.0, Color(accent.r, accent.g, accent.b, 0.11))
+	# Shadow spray
+	draw_line(Vector2(gx,      gy + 2), Vector2(gx + 28,   gy - 10), accent.darkened(0.40), 6.5)
+	draw_line(Vector2(gx + 6,  gy - 8), Vector2(gx + 22,   gy + 18), accent.darkened(0.30), 5.5)
+	draw_line(Vector2(gx + 14, gy + 4), Vector2(gx + 44,   gy + 8),  accent.darkened(0.30), 4.5)
+	# Neon bright spray trên
+	draw_line(Vector2(gx,      gy + 2), Vector2(gx + 28,   gy - 10), accent, 3.5)
+	draw_line(Vector2(gx + 6,  gy - 8), Vector2(gx + 22,   gy + 18), accent.lightened(0.25), 2.5)
+	draw_line(Vector2(gx + 14, gy + 4), Vector2(gx + 44,   gy + 8),  accent.lightened(0.45), 1.8)
+	draw_line(Vector2(gx + 24, gy - 4), Vector2(gx + 36,  gy - 16),  accent, 3.0)
+	draw_circle(Vector2(gx + 50, gy),     5.0, accent.lightened(0.30))
+	draw_circle(Vector2(gx + 50, gy),     2.5, Color(1, 1, 1, 0.80))
+
+	# === BẢNG HIỆU NHỎ TREO TƯỜNG ===
+	var sx := rx + rw * 0.52
+	var sy := ry + rh * 0.09
+	var sw := minf(66.0, rw * 0.38)
+	draw_rect(Rect2(sx + 4, sy + 4, sw, 22), Color(0, 0, 0, 0.50), true)
+	draw_rect(Rect2(sx, sy, sw, 22), Color(0.05, 0.04, 0.05), true)
+	draw_rect(Rect2(sx, sy, sw, 22), accent, false, 2.0)
+	draw_rect(Rect2(sx - 4, sy - 4, sw + 8, 30), Color(accent.r, accent.g, accent.b, 0.17), true)
+	for di in 3:
+		var dcx := sx + 12.0 + float(di) * 16.0
+		draw_circle(Vector2(dcx, sy + 11), 6.0, accent.lightened(0.40))
+		draw_circle(Vector2(dcx, sy + 11), 3.5, Color(1, 1, 1, 0.75))
+
+	# === VIỀN NGOÀI TÒA NHÀ ===
+	draw_rect(rect, wall_color.lightened(0.15), false, 1.5)
+
+
+func _draw_hem_neon_facade(rect: Rect2, wall_color: Color, accent: Color, facade_type: String) -> void:
+	_draw_alley_wall(rect, wall_color, accent)
+
+	var rx := rect.position.x
+	var ry := rect.position.y
+	var rw := rect.size.x
+	var rh := rect.size.y
+
+	match facade_type:
+		"eatery_house":
+			draw_rect(Rect2(rx + rw * 0.06, ry + 30, rw * 0.88, 18), Color(0.72, 0.42, 0.18), true)
+			draw_rect(Rect2(rx + rw * 0.08, ry + 48, rw * 0.84, 34), Color(0.92, 0.58, 0.26), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.17, ry + 71), "COM TAM", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.96, 0.84))
+			draw_rect(Rect2(rx + rw * 0.68, ry + 96, 32, 170), Color(0.58, 0.78, 0.28), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.70, ry + 140), "TRA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.14, 0.18, 0.08))
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.70, ry + 170), "DA", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.14, 0.18, 0.08))
+			for wx in [rx + 56, rx + 164, rx + 272]:
+				draw_rect(Rect2(wx, ry + 170, 42, 54), Color(0.2, 0.13, 0.1), true)
+				draw_rect(Rect2(wx + 5, ry + 175, 14, 18), Color(0.95, 0.78, 0.54, 0.75), true)
+				draw_rect(Rect2(wx + 23, ry + 175, 14, 18), Color(0.95, 0.78, 0.54, 0.75), true)
+				draw_rect(Rect2(wx + 5, ry + 198, 14, 18), Color(0.72, 0.34, 0.22, 0.88), true)
+				draw_rect(Rect2(wx + 23, ry + 198, 14, 18), Color(0.72, 0.34, 0.22, 0.88), true)
+
+		"karaoke_tower":
+			draw_rect(Rect2(rx + rw * 0.76, ry + 24, 42, rh * 0.46), Color(0.24, 0.72, 0.82), true)
+			draw_rect(Rect2(rx + rw * 0.75, ry + 16, 54, 10), Color(0.52, 0.94, 1.0), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.79, ry + 68), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(0.98, 0.99, 1.0))
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.79, ry + 106), "T", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(0.98, 0.99, 1.0))
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.79, ry + 144), "V", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(0.98, 0.99, 1.0))
+			draw_rect(Rect2(rx + 54, ry + 84, rw * 0.34, rh * 0.46), Color(0.14, 0.12, 0.2), true)
+			draw_rect(Rect2(rx + 60, ry + 90, rw * 0.30, rh * 0.42), Color(0.18, 0.26, 0.34), true)
+			for gy in [ry + 110, ry + 154, ry + 198]:
+				draw_rect(Rect2(rx + 70, gy, rw * 0.22, 18), Color(0.56, 0.92, 1.0, 0.36), true)
+			draw_rect(Rect2(rx + 88, ry + rh - 108, rw * 0.42, 28), Color(0.42, 0.12, 0.26), true)
+			draw_rect(Rect2(rx + 88, ry + rh - 80, rw * 0.42, 18), Color(0.88, 0.22, 0.48), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 122, ry + rh - 88), "LOUNGE 88", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.9, 0.96))
+
+		"pawn_shop":
+			draw_rect(Rect2(rx + rw * 0.74, ry + 18, 44, rh * 0.48), Color(0.96, 0.74, 0.22), true)
+			for i in range(3):
+				draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.775, ry + 62 + float(i) * 36.0), ["CAM", "DO", "24H"][i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.28, 0.18, 0.06))
+			draw_rect(Rect2(rx + 58, ry + 112, rw * 0.34, 26), Color(0.54, 0.4, 0.14), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 82, ry + 130), "SUA XE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.95, 0.82))
+			draw_rect(Rect2(rx + 38, ry + rh - 126, 128, 112), Color(0.08, 0.08, 0.1), true)
+			for sy in range(7):
+				draw_rect(Rect2(rx + 42, ry + rh - 120 + float(sy) * 14.0, 120, 10), Color(0.36, 0.36, 0.4) if sy % 2 == 0 else Color(0.28, 0.28, 0.32), true)
+			draw_rect(Rect2(rx + 208, ry + rh - 146, 54, 132), Color(0.16, 0.12, 0.12), true)
+			draw_rect(Rect2(rx + 216, ry + rh - 136, 38, 54), Color(0.22, 0.16, 0.14), true)
+			draw_rect(Rect2(rx + 222, ry + rh - 128, 10, 18), Color(0.94, 0.8, 0.58, 0.65), true)
+			draw_rect(Rect2(rx + 238, ry + rh - 128, 10, 18), Color(0.94, 0.8, 0.58, 0.65), true)
+
+		"boss_club":
+			draw_rect(Rect2(rx + 54, ry + 34, rw * 0.54, 30), Color(0.58, 0.12, 0.22), true)
+			draw_rect(Rect2(rx + 54, ry + 64, rw * 0.54, 14), Color(0.96, 0.28, 0.42), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 90, ry + 57), "NIGHT BOSS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.9, 0.96))
+			draw_circle(Vector2(rx + rw * 0.79, ry + 44), 16.0, Color(0.96, 0.72, 0.22))
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.77, ry + 50), "B", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.18, 0.12, 0.06))
+			draw_rect(Rect2(rx + 92, ry + 124, rw * 0.48, rh * 0.36), Color(0.12, 0.08, 0.12), true)
+			draw_rect(Rect2(rx + 104, ry + 136, rw * 0.38, rh * 0.26), Color(0.18, 0.1, 0.16), true)
+			draw_rect(Rect2(rx + 122, ry + rh - 150, rw * 0.22, 140), Color(0.22, 0.08, 0.12), true)
+			draw_rect(Rect2(rx + 130, ry + rh - 142, rw * 0.16, 114), Color(0.44, 0.08, 0.14), true)
+			for sy in [ry + 178, ry + 242]:
+				draw_rect(Rect2(rx + 58, sy, 44, 54), Color(0.16, 0.12, 0.12), true)
+				draw_rect(Rect2(rx + 302, sy, 44, 54), Color(0.16, 0.12, 0.12), true)
+			draw_rect(Rect2(rx + 124, ry + rh - 166, rw * 0.18, 10), Color(0.98, 0.18, 0.26, 0.55), true)
+
+		"hostel_block":
+			draw_rect(Rect2(rx + 24, ry + 40, rw * 0.32, 22), Color(0.6, 0.32, 0.18), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 42, ry + 56), "NHA TRO", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.92, 0.82))
+			for col in range(3):
+				var wx := rx + 52.0 + float(col) * 90.0
+				for row in range(2):
+					var wy := ry + 136.0 + float(row) * 130.0
+					draw_rect(Rect2(wx, wy, 40, 60), Color(0.18, 0.12, 0.1), true)
+					draw_rect(Rect2(wx + 4, wy + 4, 14, 20), Color(0.96, 0.82, 0.58, 0.72), true)
+					draw_rect(Rect2(wx + 22, wy + 4, 14, 20), Color(0.96, 0.82, 0.58, 0.72), true)
+			draw_line(Vector2(rx + 40, ry + 94), Vector2(rx + rw - 50, ry + 102), Color(0.18, 0.18, 0.18), 2.0)
+
+		"garage_row":
+			draw_rect(Rect2(rx + 34, ry + 120, rw * 0.56, 28), Color(0.46, 0.34, 0.14), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 54, ry + 139), "SUA XE DEM", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.95, 0.82))
+			for bay in range(2):
+				var bx := rx + 42.0 + float(bay) * 140.0
+				draw_rect(Rect2(bx, ry + rh - 132, 118, 118), Color(0.08, 0.08, 0.1), true)
+				for sl in range(7):
+					draw_rect(Rect2(bx + 4, ry + rh - 126 + float(sl) * 14.0, 110, 10), Color(0.34, 0.34, 0.38) if sl % 2 == 0 else Color(0.26, 0.26, 0.30), true)
+			draw_rect(Rect2(rx + rw * 0.72, ry + 60, 36, 126), Color(0.96, 0.68, 0.18), true)
+
+		"tattoo_bar":
+			draw_rect(Rect2(rx + 38, ry + 46, rw * 0.48, 24), Color(0.32, 0.1, 0.2), true)
+			draw_rect(Rect2(rx + 38, ry + 70, rw * 0.48, 12), Color(0.82, 0.2, 0.42), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + 72, ry + 63), "TATTOO", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.9, 0.96))
+			draw_circle(Vector2(rx + rw * 0.72, ry + rh * 0.58), 44.0, Color(accent.r, accent.g, accent.b, 0.12))
+			draw_line(Vector2(rx + rw * 0.64, ry + rh * 0.60), Vector2(rx + rw * 0.77, ry + rh * 0.53), accent, 5.0)
+			draw_line(Vector2(rx + rw * 0.66, ry + rh * 0.54), Vector2(rx + rw * 0.74, ry + rh * 0.66), accent.lightened(0.25), 4.0)
+			for wx in [rx + 56, rx + 144, rx + 232, rx + 320]:
+				draw_rect(Rect2(wx, ry + 166, 44, 58), Color(0.16, 0.12, 0.12), true)
+				draw_rect(Rect2(wx + 6, ry + 174, 14, 20), Color(accent.r, accent.g, accent.b, 0.62), true)
+				draw_rect(Rect2(wx + 24, ry + 174, 14, 20), Color(0.92, 0.84, 0.62, 0.7), true)
+
+		"boss_office":
+			draw_rect(Rect2(rx + rw * 0.68, ry + 24, 40, rh * 0.38), Color(0.28, 0.1, 0.14), true)
+			draw_rect(Rect2(rx + rw * 0.12, ry + 48, rw * 0.42, 24), Color(0.54, 0.12, 0.2), true)
+			draw_rect(Rect2(rx + rw * 0.12, ry + 72, rw * 0.42, 12), Color(0.96, 0.3, 0.42), true)
+			draw_string(ThemeDB.fallback_font, Vector2(rx + rw * 0.20, ry + 66), "THU PHI", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.9, 0.96))
+			for row in range(2):
+				for col in range(4):
+					var wx := rx + 46.0 + float(col) * 82.0
+					var wy := ry + 144.0 + float(row) * 126.0
+					draw_rect(Rect2(wx, wy, 40, 54), Color(0.18, 0.12, 0.14), true)
+					draw_rect(Rect2(wx + 5, wy + 6, 13, 18), Color(0.94, 0.82, 0.6, 0.72), true)
+					draw_rect(Rect2(wx + 22, wy + 6, 13, 18), Color(accent.r, accent.g, accent.b, 0.58), true)
+			draw_rect(Rect2(rx + rw * 0.60, ry + rh - 156, rw * 0.18, 142), Color(0.18, 0.08, 0.12), true)
+			draw_rect(Rect2(rx + rw * 0.63, ry + rh - 150, rw * 0.12, 112), Color(0.3, 0.1, 0.16), true)
+
+
+func _draw_hem_neon_cluster_sprites() -> void:
+	for entry in _HEM_NEON_CLUSTER_TEXTURES:
+		if !(entry is Dictionary):
+			continue
+		var texture_path: String = String((entry as Dictionary).get("path", ""))
+		var draw_rect_value: Variant = (entry as Dictionary).get("rect", Rect2())
+		if texture_path.is_empty() or !(draw_rect_value is Rect2):
+			continue
+		var tex: Texture2D = _get_prop_tex(texture_path)
+		if tex == null:
+			continue
+		var target_rect: Rect2 = draw_rect_value as Rect2
+		draw_texture_rect(tex, target_rect, false, Color(1.0, 1.0, 1.0, 0.98))
+
+
+func _draw_hem_neon_vehicle_sprites() -> void:
+	for entry in _HEM_NEON_VEHICLE_TEXTURES:
+		if !(entry is Dictionary):
+			continue
+		var texture_path: String = String((entry as Dictionary).get("path", ""))
+		var draw_rect_value: Variant = (entry as Dictionary).get("rect", Rect2())
+		if texture_path.is_empty() or !(draw_rect_value is Rect2):
+			continue
+		var tex: Texture2D = _get_prop_tex(texture_path)
+		if tex == null:
+			continue
+		draw_texture_rect(tex, draw_rect_value as Rect2, false, Color.WHITE)
+
 
 ## Vẽ cổng neon vòm trên cao
 func _draw_neon_arch(center_x: float, y_top: float, width: float, text: String, col: Color) -> void:
@@ -822,19 +1110,19 @@ func _draw_neon_arch(center_x: float, y_top: float, width: float, text: String, 
 	draw_rect(Rect2(center_x - half + 2, y_top + 3, width - 4, 4), Color(1, 1, 1, 0.8), true)
 	
 	# Bảng Tên Neon
-	# Nền bảng mờ
-	var text_w := 140.0
+	# Nền bảng mờ, tự nới theo độ dài chuỗi để chữ không bị lệch
+	var text_w := maxf(112.0, 28.0 + float(text.length()) * 12.0)
 	var text_h := 36.0
 	var bg_rect := Rect2(center_x - text_w*0.5, y_top + 22, text_w, text_h)
 	draw_rect(bg_rect, Color(0.05, 0.05, 0.05, 0.8), true)
 	draw_rect(bg_rect, col, false, 2.0)
 	
 	# Halo chữ
-	draw_string(ThemeDB.fallback_font, Vector2(center_x - text_w*0.5 + 24, y_top + 48), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(col.r, col.g, col.b, 0.4))
+	draw_string(ThemeDB.fallback_font, Vector2(bg_rect.position.x, y_top + 48), text,
+			HORIZONTAL_ALIGNMENT_CENTER, text_w, 22, Color(col.r, col.g, col.b, 0.4))
 	# Chữ chính
-	draw_string(ThemeDB.fallback_font, Vector2(center_x - text_w*0.5 + 24, y_top + 48), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col.lightened(0.5))
+	draw_string(ThemeDB.fallback_font, Vector2(bg_rect.position.x, y_top + 48), text,
+			HORIZONTAL_ALIGNMENT_CENTER, text_w, 22, col.lightened(0.5))
 
 ## Vẽ hàng rào điện/kẽm gai
 func _draw_electric_fence(from_x: float, to_x: float, y: float, col: Color) -> void:
@@ -1022,29 +1310,16 @@ func _draw_map_environment(palette: Dictionary) -> void:
 				draw_rect(Rect2(float(_px), 632.0, 88.0, 14.0), Color(0.97, 0.70, 0.28, 0.13), true)
 				draw_rect(Rect2(float(_px) + 8, 642.0, 68.0, 6.0), Color(0.96, 0.42, 0.78, 0.07), true)
 
-			# ── tường / nhà hai bên hẻm — gạch đỏ nâu ──
-			_draw_alley_wall(Rect2(0,    0, 380, 520), Color(0.23, 0.12, 0.10), Color(0.96, 0.44, 0.22))
-			_draw_alley_wall(Rect2(620,  0, 480, 490), Color(0.21, 0.11, 0.13), Color(0.90, 0.26, 0.36))
-			_draw_alley_wall(Rect2(1360, 0, 440, 505), Color(0.22, 0.12, 0.10), Color(0.94, 0.60, 0.22))
-			_draw_alley_wall(Rect2(1960, 0, 440, 510), Color(0.20, 0.11, 0.12), Color(0.88, 0.30, 0.30))
-			_draw_alley_wall(Rect2(0,    878, 380, 522), Color(0.24, 0.13, 0.10), Color(0.94, 0.42, 0.20))
-			_draw_alley_wall(Rect2(578,  896, 500, 504), Color(0.21, 0.12, 0.13), Color(0.88, 0.28, 0.36))
-			_draw_alley_wall(Rect2(1340, 878, 440, 522), Color(0.22, 0.12, 0.10), Color(0.92, 0.58, 0.22))
-			_draw_alley_wall(Rect2(1920, 896, 480, 504), Color(0.21, 0.12, 0.12), Color(0.88, 0.32, 0.28))
+			# ── 4 cụm mặt tiền SVG riêng của hẻm neon ──
+			_draw_hem_neon_cluster_sprites()
 
 			# ── cổng neon đầu hẻm ──
-			_draw_neon_arch(740,  528, 220, "HEM 22",   Color(0.98, 0.48, 0.22))
-			_draw_neon_arch(1200, 528, 240, "CANH BAO", Color(0.22, 0.88, 0.94))
-			_draw_neon_arch(1740, 528, 220, "BOSS",     Color(0.98, 0.18, 0.28))
+			_draw_neon_arch(500,  528, 180, "HEM 22",   Color(0.98, 0.48, 0.22))
+			_draw_neon_arch(1230, 528, 220, "CANH BAO", Color(0.22, 0.88, 0.94))
+			_draw_neon_arch(1880, 528, 140, "BOSS",     Color(0.98, 0.18, 0.28))
 
-			# ── bảng hiệu ──
-			_draw_neon_sign(Rect2(80,   376, 162, 46), "QUAN AN",  Color(0.98, 0.56, 0.22))
-			_draw_neon_sign(Rect2(740,  358, 174, 46), "KAR4OKE",  Color(0.22, 0.88, 0.96))
-			_draw_neon_sign(Rect2(1260, 378, 152, 46), "POOL BAR", Color(0.96, 0.22, 0.46))
-			_draw_neon_sign(Rect2(1840, 378, 164, 46), "VIP ONLY", Color(0.90, 0.76, 0.22))
-
-			# ── thùng phuy lửa — ánh cam đỏ ──
-			for _bx in [460.0, 730.0, 1050.0, 1390.0, 1690.0, 1990.0]:
+			# ── thùng phuy lửa — ánh cam đỏ (giảm còn 3) ──
+			for _bx in [730.0, 1200.0, 1690.0]:
 				draw_rect(Rect2(_bx, 696.0, 28.0, 36.0), Color(0.24, 0.20, 0.16), true)
 				draw_rect(Rect2(_bx, 694.0, 28.0,  6.0), Color(0.38, 0.28, 0.20), true)
 				draw_rect(Rect2(_bx + 4, 672.0, 20.0, 28.0), Color(0.98, 0.46, 0.12, 0.76), true)
@@ -1052,17 +1327,14 @@ func _draw_map_environment(palette: Dictionary) -> void:
 				draw_rect(Rect2(_bx + 10, 654.0, 8.0, 12.0), Color(1.0, 0.97, 0.74, 0.55), true)
 				draw_rect(Rect2(_bx - 10, 638.0, 48.0, 76.0), Color(0.98, 0.52, 0.14, 0.09), true)
 
-			# ── thùng rác góc tường ──
-			for _rx in [170.0, 490.0, 940.0, 1420.0, 1760.0, 2090.0]:
+			# ── thùng rác góc tường (giảm còn 3) ──
+			for _rx in [170.0, 940.0, 1760.0]:
 				draw_rect(Rect2(_rx, 746.0, 32.0, 38.0), Color(0.28, 0.22, 0.18), true)
 				draw_rect(Rect2(_rx - 2, 742.0, 36.0, 8.0), Color(0.38, 0.30, 0.22), true)
 				draw_rect(Rect2(_rx - 10, 778.0, 52.0, 8.0), Color(0.20, 0.18, 0.16, 0.7), true)
 
-			# ── xe máy hỏng dọc hẻm ──
-			_draw_vehicle(Rect2(520,  646, 112, 52), Color(0.76, 0.24, 0.20))
-			_draw_vehicle(Rect2(840,  650, 112, 52), Color(0.24, 0.42, 0.82))
-			_draw_vehicle(Rect2(1330, 646, 112, 52), Color(0.56, 0.20, 0.20))
-			_draw_vehicle(Rect2(1660, 650, 112, 52), Color(0.20, 0.50, 0.44))
+			# ── xe cộ đậu ven hẻm, dùng sprite 2D cùng style mặt tiền ──
+			_draw_hem_neon_vehicle_sprites()
 
 			# ── dây đèn lồng đỏ + cam treo dọc hẻm ──
 			_draw_lantern_string(0.0, world_size.x, 548.0, Color(0.98, 0.20, 0.18))
@@ -1485,42 +1757,93 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 
 
 func _draw_vehicle(rect: Rect2, body_color: Color) -> void:
-	# Bóng đổ xe dưới mặt đường
-	draw_rect(Rect2(rect.position.x - 5, rect.end.y - 4, rect.size.x + 10, 12), Color(0, 0, 0, 0.45), true)
-	
-	# Phần thân dưới (Gầm xe)
-	draw_rect(rect, body_color.darkened(0.15), true)
-	# Phần thiết kế nhô ra ở giữa
-	draw_rect(Rect2(rect.position.x, rect.position.y + rect.size.y * 0.4, rect.size.x, rect.size.y * 0.4), body_color, true)
-	
-	# Mui xe (vuốt tròn giả lập)
-	var roof_rect := Rect2(rect.position.x + rect.size.x * 0.15, rect.position.y - rect.size.y * 0.25, rect.size.x * 0.55, rect.size.y * 0.35)
-	draw_rect(roof_rect, body_color.darkened(0.2), true)
-	
-	# Kính xe tối đen, có xước/sáng mờ
-	var glass_rect := Rect2(roof_rect.position.x + 4, roof_rect.position.y + 4, roof_rect.size.x - 8, roof_rect.size.y - 4)
-	draw_rect(glass_rect, Color(0.1, 0.1, 0.1), true)
-	draw_line(Vector2(glass_rect.position.x + 2, glass_rect.end.y - 2), Vector2(glass_rect.end.x - 2, glass_rect.position.y + 2), Color(1, 1, 1, 0.3), 1.5)
-	
-	# Dải đèn xe phía sau hoặc trước
-	var bright := body_color.lightened(0.6)
-	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 4, 6, 8), bright, true)
-	draw_rect(Rect2(rect.end.x - 8, rect.position.y + 4, 6, 8), bright, true)
-	# Hào quang đèn xe
-	draw_rect(Rect2(rect.position.x - 6, rect.position.y, 22, 16), Color(bright.r, bright.g, bright.b, 0.2), true)
-	draw_rect(Rect2(rect.end.x - 16, rect.position.y, 22, 16), Color(bright.r, bright.g, bright.b, 0.2), true)
-	
-	# Vết bẩn/Gỉ sét thân xe
-	draw_rect(Rect2(rect.position.x + 10, rect.position.y + rect.size.y * 0.6, rect.size.x * 0.4, 6), Color(0.2, 0.18, 0.15, 0.6), true)
-	
-	# Bánh xe xẹp/chi tiết lốp
-	var r_wheel := 10.0
-	# Bánh trước
-	draw_circle(Vector2(rect.position.x + 22.0, rect.end.y), r_wheel, Color(0.08, 0.08, 0.09))
-	draw_circle(Vector2(rect.position.x + 22.0, rect.end.y), r_wheel - 4, Color(0.25, 0.25, 0.28))
-	# Bánh sau
-	draw_circle(Vector2(rect.end.x - 22.0, rect.end.y), r_wheel, Color(0.08, 0.08, 0.09))
-	draw_circle(Vector2(rect.end.x - 22.0, rect.end.y), r_wheel - 4, Color(0.25, 0.25, 0.28))
+	var bx  := rect.position.x
+	var by  := rect.position.y
+	var bw  := rect.size.x
+	var bh  := rect.size.y
+	var col_bright := body_color.lightened(0.55)
+	var col_dark   := body_color.darkened(0.35)
+
+	# === BÓNG ĐỔ + NEON UNDERGLOW ===
+	draw_rect(Rect2(bx - 8, by + bh - 2, bw + 16, 18), Color(0, 0, 0, 0.50), true)
+	draw_rect(Rect2(bx + 14, by + bh + 2, bw - 28, 8), Color(col_bright.r, col_bright.g, col_bright.b, 0.30), true)
+
+	# === THÂN XE ===
+	# Gầm tối
+	draw_rect(Rect2(bx, by + bh * 0.70, bw, bh * 0.30), col_dark, true)
+	# Thân chính
+	draw_rect(Rect2(bx, by, bw, bh * 0.70), body_color, true)
+	# Dải highlight ngang thân xe
+	draw_rect(Rect2(bx + 8, by + bh * 0.10, bw - 16, 5), Color(1, 1, 1, 0.16), true)
+	# Đường chia cửa
+	draw_rect(Rect2(bx + bw * 0.50 - 1, by + bh * 0.10, 2, bh * 0.58), col_dark, true)
+	# Gờ skirt dưới thân
+	draw_rect(Rect2(bx + 6, by + bh * 0.66, bw - 12, 6),  col_dark.darkened(0.15), true)
+	draw_rect(Rect2(bx + 6, by + bh * 0.66, bw - 12, 2), Color(col_bright.r, col_bright.g, col_bright.b, 0.50), true)
+
+	# === MUI XE ===
+	var rx  := bx + bw * 0.18
+	var ry  := by - bh * 0.28
+	var rw  := bw * 0.50
+	var rh  := bh * 0.36
+	draw_rect(Rect2(rx, ry, rw, rh), body_color.darkened(0.20), true)
+	# Viền chrome mui
+	draw_rect(Rect2(rx, ry, rw, rh), Color(0.55, 0.55, 0.58, 0.50), false, 1.5)
+
+	# === KÍNH XE (tối, phản chiếu mờ) ===
+	var gx := rx + 5
+	var gy := ry + 5
+	var gw := rw - 10
+	var gh := rh - 6
+	draw_rect(Rect2(gx, gy, gw, gh), Color(0.04, 0.04, 0.08, 0.92), true)
+	# Cột giữa kính (A-pillar)
+	draw_rect(Rect2(gx + gw * 0.46, gy, 3, gh), body_color.darkened(0.28), true)
+	# Phản chiếu chéo
+	draw_line(Vector2(gx + 4, gy + 4),    Vector2(gx + gw * 0.28, gy + 3),  Color(1, 1, 1, 0.20), 2.5)
+	draw_line(Vector2(gx + gw * 0.54, gy + 5), Vector2(gx + gw - 4, gy + 4), Color(1, 1, 1, 0.16), 1.5)
+
+	# === ĐÈN ĐẦU (neon màu thân) ===
+	draw_rect(Rect2(bx,      by + 6,  10, 10), col_bright, true)
+	draw_rect(Rect2(bx - 6,  by + 4,  18, 14), Color(col_bright.r, col_bright.g, col_bright.b, 0.26), true)
+	draw_rect(Rect2(bx + 2,  by + 8,   6,  6), Color(1, 1, 1, 0.75), true)
+
+	# === ĐÈN HẬU đỏ ===
+	draw_rect(Rect2(bx + bw - 10, by + 6,  10, 10), Color(0.90, 0.08, 0.08), true)
+	draw_rect(Rect2(bx + bw - 16, by + 4,  18, 14), Color(0.95, 0.10, 0.10, 0.22), true)
+	draw_rect(Rect2(bx + bw -  8, by + 8,   6,  6), Color(1.0,  0.50, 0.50, 0.70), true)
+
+	# === GƯƠNG CHIẾU HẬU ===
+	draw_rect(Rect2(bx + bw * 0.20 - 4, by - 2, 8, 5), body_color.darkened(0.30), true)
+	draw_rect(Rect2(bx + bw * 0.76 - 4, by - 2, 8, 5), body_color.darkened(0.30), true)
+
+	# === SPOILER SAU ===
+	draw_rect(Rect2(rx + rw - 4, ry - 4, 10, 4), col_dark, true)
+	draw_rect(Rect2(rx + rw - 2, ry - 8,  6, 4), Color(0.26, 0.26, 0.30), true)
+
+	# === VẾT GỈ / BẢN THÂN MẢNG ===
+	draw_rect(Rect2(bx + bw * 0.34, by + bh * 0.54, bw * 0.22, 4), Color(0.22, 0.14, 0.10, 0.50), true)
+
+	# === BÁNH XE CHI TIẾT ===
+	var tire_r := 11.0
+	for wx2 in [bx + 22.0, bx + bw - 22.0]:
+		# Lốp
+		draw_circle(Vector2(wx2, by + bh), tire_r, Color(0.08, 0.08, 0.09))
+		# Vành chrome
+		draw_circle(Vector2(wx2, by + bh), tire_r - 3, Color(0.58, 0.58, 0.62))
+		# Nan hoa
+		for si in 5:
+			var sa := float(si) * TAU / 5.0
+			draw_line(
+				Vector2(wx2, by + bh),
+				Vector2(wx2 + cos(sa) * (tire_r - 3.5), (by + bh) + sin(sa) * (tire_r - 3.5)),
+				Color(0.28, 0.28, 0.30), 1.5
+			)
+		# Hub neon nhỏ
+		draw_circle(Vector2(wx2, by + bh), 3.5, Color(col_bright.r, col_bright.g, col_bright.b, 0.80))
+		draw_circle(Vector2(wx2, by + bh), 2.0, Color(1, 1, 1, 0.90))
+
+	# === VIỀN NGOÀI XE ===
+	draw_rect(Rect2(bx, by, bw, bh), col_dark, false, 1.5)
 
 
 func _draw_market_stall(rect: Rect2, body_color: Color, canopy_color: Color) -> void:
@@ -1664,14 +1987,16 @@ func _draw_stone_garden(rect: Rect2, soil_color: Color, stone_color: Color) -> v
 func _draw() -> void:
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
 	var bg_color: Color = palette.get("bg", Color(0.1, 0.08, 0.14))
+	var uses_bespoke_background: bool = _active_map_id == "hem_neon"
 	draw_rect(Rect2(Vector2.ZERO, world_size), bg_color, true)
 	var background_texture: Texture2D = _get_map_background_texture(_active_map_id)
 	if background_texture != null:
 		draw_texture_rect(background_texture, Rect2(Vector2.ZERO, world_size), false)
-	_draw_map_grid()
-
+	if !uses_bespoke_background:
+		_draw_map_grid()
 	_draw_map_environment(palette)
-	_draw_prop_sprites()
+	if !uses_bespoke_background:
+		_draw_prop_sprites()
 
 	var map_title: String = get_active_map_name()
 	var zone_titles: Array[String] = ["Zone 1", "Zone 2", "Zone 3", "Zone 4"]
@@ -1688,15 +2013,16 @@ func _draw() -> void:
 
 	var zone_rects: Array[Rect2] = get_active_zone_rects()
 	var zone_textures_raw: Array = _ZONE_PROP_TEXTURES.get(_active_map_id, []) as Array
-	for zone_index in zone_rects.size():
-		var zone_title: String = "Zone %d" % (zone_index + 1)
-		if zone_index < zone_titles.size():
-			zone_title = String(zone_titles[zone_index])
-		var zone_tex: Texture2D = null
-		if zone_index < zone_textures_raw.size():
-			var tex_path: String = zone_textures_raw[zone_index] as String
-			zone_tex = _get_prop_tex(tex_path)
-		_draw_zone(zone_rects[zone_index], zone_title, zone_tex)
+	if !uses_bespoke_background:
+		for zone_index in zone_rects.size():
+			var zone_title: String = "Zone %d" % (zone_index + 1)
+			if zone_index < zone_titles.size():
+				zone_title = String(zone_titles[zone_index])
+			var zone_tex: Texture2D = null
+			if zone_index < zone_textures_raw.size():
+				var tex_path: String = zone_textures_raw[zone_index] as String
+				zone_tex = _get_prop_tex(tex_path)
+			_draw_zone(zone_rects[zone_index], zone_title, zone_tex)
 
 	draw_rect(Rect2(return_gate_point - Vector2(40, 75), Vector2(80, 150)), Color(0.25, 0.7, 1.0), false, 4.0)
 	draw_string(ThemeDB.fallback_font, return_gate_point + Vector2(-90, 95), "Rut lui ve Hub [R]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.85, 0.95, 1.0))

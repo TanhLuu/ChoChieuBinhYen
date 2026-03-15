@@ -1,65 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="192" viewBox="0 0 128 192">
-  <!-- cracked sidewalk base -->
-  <rect x="0" y="168" width="128" height="24" fill="#1e1414"/>
-  <!-- crack lines -->
-  <line x1="20" y1="168" x2="28" y2="180" stroke="#161010" stroke-width="1.5"/>
-  <line x1="80" y1="172" x2="70" y2="185" stroke="#161010" stroke-width="1"/>
-  <!-- main 4-floor tenement -->
-  <rect x="6" y="14" width="116" height="158" fill="#2e1e1a"/>
-  <!-- left wall darker -->
-  <rect x="6" y="14" width="12" height="158" fill="#241614"/>
-  <!-- paint peel texture columns -->
-  <rect x="62" y="14" width="4" height="158" fill="#261816"/>
-  <!-- floor dividers -->
-  <rect x="6" y="52" width="116" height="5" fill="#221410" rx="1"/>
-  <rect x="6" y="95" width="116" height="5" fill="#221410" rx="1"/>
-  <rect x="6" y="137" width="116" height="5" fill="#221410" rx="1"/>
-  <!-- fire escape right side -->
-  <rect x="98" y="14" width="4" height="158" fill="#1c1210"/>
-  <rect x="98" y="57" width="24" height="3" fill="#221614" rx="1"/>
-  <rect x="98" y="100" width="24" height="3" fill="#221614" rx="1"/>
-  <rect x="98" y="142" width="24" height="3" fill="#221614" rx="1"/>
-  <!-- fire escape ladder -->
-  <rect x="118" y="57" width="4" height="89" fill="#1c1210"/>
-  <line x1="118" y1="67" x2="122" y2="67" stroke="#1c1210" stroke-width="2"/>
-  <line x1="118" y1="77" x2="122" y2="77" stroke="#1c1210" stroke-width="2"/>
-  <line x1="118" y1="87" x2="122" y2="87" stroke="#1c1210" stroke-width="2"/>
-  <line x1="118" y1="107" x2="122" y2="107" stroke="#1c1210" stroke-width="2"/>
-  <line x1="118" y1="118" x2="122" y2="118" stroke="#1c1210" stroke-width="2"/>
-  <line x1="118" y1="129" x2="122" y2="129" stroke="#1c1210" stroke-width="2"/>
-  <!-- laundry lines -->
-  <line x1="18" y1="60" x2="90" y2="56" stroke="#2a1e1a" stroke-width="1.5"/>
-  <line x1="18" y1="103" x2="86" y2="99" stroke="#2e2018" stroke-width="1.5"/>
-  <!-- laundry items -->
-  <rect x="25" y="56" width="10" height="12" fill="#4a3a8a" opacity="0.6" rx="1"/>
-  <rect x="42" y="57" width="8" height="10" fill="#8a3a22" opacity="0.6" rx="1"/>
-  <rect x="57" y="55" width="12" height="13" fill="#22608a" opacity="0.6" rx="1"/>
-  <rect x="75" y="57" width="8" height="11" fill="#4a8a22" opacity="0.6" rx="1"/>
-  <rect x="24" y="99" width="10" height="12" fill="#7a6a22" opacity="0.55" rx="1"/>
-  <rect x="45" y="100" width="8" height="10" fill="#3a3a8a" opacity="0.55" rx="1"/>
-  <!-- windows floor 1 -->
-  <rect x="20" y="22" width="18" height="22" fill="#441a14" rx="1"/>
-  <line x1="29" y1="22" x2="29" y2="44" stroke="#2a1210" stroke-width="1"/>
-  <rect x="50" y="22" width="18" height="22" fill="#3a1612" rx="1"/>
-  <line x1="59" y1="22" x2="59" y2="44" stroke="#2a1210" stroke-width="1"/>
-  <rect x="74" y="22" width="18" height="22" fill="#441a14" rx="1"/>
-  <line x1="83" y1="22" x2="83" y2="44" stroke="#2a1210" stroke-width="1"/>
-  <!-- windows floor 2 -->
-  <rect x="20" y="62" width="18" height="22" fill="#3e1612" rx="1"/>
-  <rect x="50" y="62" width="18" height="22" fill="#441a14" rx="1"/>
-  <rect x="74" y="62" width="18" height="22" fill="#3a1612" rx="1"/>
-  <!-- windows floor 3 -->
-  <rect x="20" y="104" width="18" height="22" fill="#441a14" rx="1"/>
-  <rect x="50" y="104" width="18" height="22" fill="#3e1612" rx="1"/>
-  <rect x="74" y="104" width="18" height="22" fill="#441a14" rx="1"/>
-  <!-- lit window -->
-  <rect x="50" y="22" width="18" height="22" fill="#8a5c1a" opacity="0.4" rx="1"/>
-  <!-- graffiti tag on wall -->
-  <path d="M14 140 Q18 132 22 140 Q26 132 30 140" fill="none" stroke="#884422" stroke-width="2.5" opacity="0.7"/>
-  <text x="34" y="154" font-family="sans-serif" font-size="9" fill="#aa3322" opacity="0.55" transform="rotate(-4,34,154)">GANG</text>
-  <!-- main entrance -->
-  <rect x="46" y="148" width="36" height="24" fill="#1a100e" rx="2"/>
-  <rect x="48" y="150" width="2" height="22" fill="#221412"/>
-  <rect x="78" y="150" width="2" height="22" fill="#221412"/>
-  <circle cx="78" cy="162" r="2" fill="#664422"/>
+  <defs>
+    <linearGradient id="wall" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6B5160"/>
+      <stop offset="100%" stop-color="#3D2E3B"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B8BAC8"/>
+      <stop offset="50%" stop-color="#E6E8ED"/>
+      <stop offset="100%" stop-color="#8A8FA0"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#130D16" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <style>
+    .outline { stroke: #241A24; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .thin { stroke: #241A24; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  </style>
+
+  <rect x="0" y="166" width="128" height="26" fill="#2A2228"/>
+  <rect x="8" y="12" width="112" height="154" rx="8" fill="url(#wall)" class="outline" filter="url(#shadow)"/>
+
+  <rect x="0" y="24" width="128" height="10" rx="4" fill="#7A6475" class="outline"/>
+  <rect x="98" y="16" width="10" height="150" fill="#2D222B"/>
+  <rect x="98" y="50" width="24" height="6" rx="3" fill="#413240" class="outline"/>
+  <rect x="98" y="88" width="24" height="6" rx="3" fill="#413240" class="outline"/>
+  <rect x="98" y="126" width="24" height="6" rx="3" fill="#413240" class="outline"/>
+  <path d="M 118 56 L 118 132 M 118 66 L 122 66 M 118 76 L 122 76 M 118 86 L 122 86 M 118 104 L 122 104 M 118 114 L 122 114 M 118 124 L 122 124"
+    class="thin"/>
+
+  <rect x="20" y="30" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="52" y="30" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="20" y="68" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="52" y="68" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="20" y="106" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="52" y="106" width="22" height="28" rx="4" fill="#4A3A48" class="outline"/>
+  <rect x="56" y="34" width="14" height="10" rx="3" fill="#FFD78C" opacity="0.32"/>
+
+  <path d="M 18 66 L 88 62" class="thin"/>
+  <path d="M 18 104 L 86 100" class="thin"/>
+  <rect x="28" y="61" width="10" height="12" rx="2" fill="#4464A2" opacity="0.55"/>
+  <rect x="48" y="60" width="9" height="12" rx="2" fill="#8E4C58" opacity="0.55"/>
+  <rect x="66" y="61" width="10" height="12" rx="2" fill="#547D4E" opacity="0.55"/>
+  <rect x="26" y="100" width="10" height="12" rx="2" fill="#936B3F" opacity="0.55"/>
+  <rect x="46" y="99" width="9" height="12" rx="2" fill="#4C5D9A" opacity="0.55"/>
+
+  <rect x="16" y="132" width="64" height="16" rx="8" fill="#FF6B94" opacity="0.52" class="outline"/>
+  <text x="48" y="144" text-anchor="middle" font-family="'Arial Rounded MT Bold', sans-serif" font-size="10" font-weight="700" fill="#FFF0F5">CAM DO</text>
+  <rect x="18" y="148" width="18" height="12" rx="4" fill="url(#metal)" class="outline"/>
+  <path d="M 20 154 L 34 154" class="thin" opacity="0.45"/>
+
+  <rect x="42" y="146" width="34" height="20" rx="4" fill="#1C151B" class="outline"/>
+  <rect x="44" y="116" width="40" height="14" rx="5" fill="#E5B76E" class="outline"/>
+  <text x="64" y="126" text-anchor="middle" font-family="'Arial Rounded MT Bold', sans-serif" font-size="7" font-weight="700" fill="#51361C">24H</text>
+
+  <path d="M 88 144 L 96 144" class="thin"/>
+  <ellipse cx="92" cy="154" rx="7" ry="10" fill="#D74B53" class="outline"/>
+  <ellipse cx="92" cy="154" rx="4" ry="6" fill="#F57B64"/>
+
+  <path d="M 16 160 Q 24 152 32 160 Q 40 152 48 160" class="thin" opacity="0.45"/>
+  <path d="M 84 34 L 92 34 L 92 132 L 84 132 Z" fill="#2E212C"/>
+  <rect x="80" y="46" width="18" height="48" rx="8" fill="#FFC94D" opacity="0.85" class="outline"/>
+  <text x="89" y="61" text-anchor="middle" font-family="'Arial Rounded MT Bold', sans-serif" font-size="6" font-weight="700" fill="#53350E">TIN</text>
+  <text x="89" y="71" text-anchor="middle" font-family="'Arial Rounded MT Bold', sans-serif" font-size="6" font-weight="700" fill="#53350E">DUNG</text>
+  <text x="89" y="81" text-anchor="middle" font-family="'Arial Rounded MT Bold', sans-serif" font-size="6" font-weight="700" fill="#53350E">NHANH</text>
 </svg>

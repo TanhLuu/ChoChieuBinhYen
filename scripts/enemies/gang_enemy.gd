@@ -33,7 +33,12 @@ var boss_keep_distance: float = 96.0
 var boss_chase_distance: float = 220.0
 var _skill_flash_tween: Tween
 var _walk_tween: Tween
+var _ambient_tween: Tween
 var _last_moving: bool = false
+var _walk_frame: int = 0
+var _walk_timer: float = 0.0
+var _idle_texture: Texture2D
+var _walk_textures: Array[Texture2D] = []
 var _name_tag: Label
 var _vfx_particles: CPUParticles2D
 var profile_texture: Texture2D
@@ -47,15 +52,19 @@ func _ready() -> void:
 	_ensure_name_tag()
 	_ensure_skill_particles()
 	_apply_profile_visuals()
+	if !(self is BossEnemy):
+		_start_idle_animation()
 
 
 func _physics_process(delta: float) -> void:
 	if target == null:
+		_update_sprite_frame(delta)
 		return
 
 	if Time.get_unix_time_from_system() < _stun_until:
 		velocity = Vector2.ZERO
 		move_and_slide()
+		_update_sprite_frame(delta)
 		return
 
 	_frenzy_timer = maxf(0.0, _frenzy_timer - delta)
@@ -106,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	sprite.flip_h = velocity.x < 0.0
 	_update_walk_animation()
+	_update_sprite_frame(delta)
 
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	var attack_range: float = 48.0 if is_boss else 36.0
@@ -127,11 +137,16 @@ func configure_profile(profile: Dictionary) -> void:
 	role_id = String(profile.get("role_id", role_id))
 	skill_id = String(profile.get("skill", skill_id))
 	profile_texture = null
+	_idle_texture = null
+	_walk_textures.clear()
+	_walk_frame = 0
+	_walk_timer = 0.0
 	var texture_path: String = String(profile.get("texture_path", ""))
 	if !texture_path.is_empty() and ResourceLoader.exists(texture_path):
 		var loaded_resource: Resource = load(texture_path)
 		if loaded_resource is Texture2D:
 			profile_texture = loaded_resource as Texture2D
+		_load_motion_textures(texture_path)
 	is_boss = bool(profile.get("is_boss", false))
 	boss_damage_min = float(profile.get("boss_damage_min", boss_damage_min))
 	boss_damage_max = maxf(boss_damage_min, float(profile.get("boss_damage_max", boss_damage_max)))
@@ -146,6 +161,12 @@ func configure_profile(profile: Dictionary) -> void:
 			remove_from_group("boss_enemy")
 	if is_inside_tree():
 		_apply_profile_visuals()
+		_update_sprite_frame(0.0)
+		if !(self is BossEnemy):
+			if _last_moving:
+				_start_walk_animation()
+			else:
+				_start_idle_animation()
 
 
 func take_damage(amount: float) -> void:
@@ -282,22 +303,71 @@ func _update_walk_animation() -> void:
 func _start_walk_animation() -> void:
 	if sprite == null:
 		return
+	if _ambient_tween != null:
+		_ambient_tween.kill()
+		_ambient_tween = null
 	if _walk_tween != null:
 		_walk_tween.kill()
 	var bs := Vector2.ONE * 0.98
 	sprite.scale = bs
-	sprite.position.y = 0.0
+	sprite.position = Vector2(0.0, 0.0)
+	sprite.rotation = 0.0
 	_walk_tween = create_tween()
 	_walk_tween.set_loops()
-	# Squish khi chân giậm, stretch khi bước lên — tạo cảm giác nặng nề
-	_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.86, bs.y * 1.18), 0.13)
-	_walk_tween.parallel().tween_property(sprite, "position:y", -7.0, 0.13)
-	_walk_tween.tween_property(sprite, "scale", bs, 0.09)
-	_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
-	_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.12, bs.y * 0.86), 0.11)
-	_walk_tween.parallel().tween_property(sprite, "position:y", 4.0, 0.11)
-	_walk_tween.tween_property(sprite, "scale", bs, 0.09)
-	_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
+	match _get_motion_style():
+		"blade":
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.82, bs.y * 1.22), 0.10)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -9.0, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.12, 0.10)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.10, bs.y * 0.92), 0.09)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 2.0, 0.09)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.10, 0.09)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
+		"gunner":
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.92, bs.y * 1.10), 0.14)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -5.0, 0.14)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.05, 0.14)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.06, bs.y * 0.95), 0.12)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 2.0, 0.12)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.12)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
+		"chemist":
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.90, bs.y * 1.14), 0.16)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -6.0, 0.16)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.08, 0.16)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.08, bs.y * 0.90), 0.13)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 3.0, 0.13)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.07, 0.13)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.10)
+		"heavy":
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.86, bs.y * 1.18), 0.13)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -7.0, 0.13)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.04, 0.13)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.09)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.09)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.12, bs.y * 0.86), 0.11)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 4.0, 0.11)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.11)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.09)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.09)
+		_:
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.90, bs.y * 1.14), 0.12)
+			_walk_tween.parallel().tween_property(sprite, "position:y", -6.0, 0.12)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.12)
+			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.08, bs.y * 0.92), 0.10)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 3.0, 0.10)
+			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.10)
+			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
+			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
 
 
 func _stop_walk_animation() -> void:
@@ -309,6 +379,59 @@ func _stop_walk_animation() -> void:
 	var rt := create_tween()
 	rt.tween_property(sprite, "scale", Vector2.ONE * 0.98, 0.08)
 	rt.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
+	rt.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
+	rt.finished.connect(func() -> void:
+		if is_instance_valid(self) and !_last_moving and !(self is BossEnemy):
+			_start_idle_animation()
+	)
+
+
+func _start_idle_animation() -> void:
+	if sprite == null or (self is BossEnemy):
+		return
+	if _ambient_tween != null:
+		_ambient_tween.kill()
+		_ambient_tween = null
+	var bs := Vector2.ONE * 0.98
+	sprite.scale = bs
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
+	_ambient_tween = create_tween()
+	_ambient_tween.set_loops()
+	match _get_motion_style():
+		"blade":
+			_ambient_tween.tween_property(sprite, "rotation", 0.08, 0.42).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "position:y", -3.0, 0.42).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.02, bs.y * 0.99), 0.42).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.tween_property(sprite, "rotation", -0.07, 0.52).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "position:y", -1.0, 0.52).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.52).set_trans(Tween.TRANS_SINE)
+		"gunner":
+			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.58).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.04, 0.58).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.01, bs.y * 1.02), 0.58).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.64).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.03, 0.64).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.64).set_trans(Tween.TRANS_SINE)
+		"chemist":
+			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.44).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.44).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 0.99, bs.y * 1.03), 0.44).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.tween_property(sprite, "position:y", 1.0, 0.54).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.54).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.54).set_trans(Tween.TRANS_SINE)
+		"heavy":
+			_ambient_tween.tween_property(sprite, "position:y", -1.0, 0.75).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.02, bs.y * 0.98), 0.75).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.80).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.80).set_trans(Tween.TRANS_SINE)
+		_:
+			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.60).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.03, 0.60).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.01, bs.y * 1.02), 0.60).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.66).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.03, 0.66).set_trans(Tween.TRANS_SINE)
+			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.66).set_trans(Tween.TRANS_SINE)
 
 
 func _apply_profile_visuals() -> void:
@@ -316,7 +439,7 @@ func _apply_profile_visuals() -> void:
 		var tex: Texture2D = _resolve_role_texture()
 		if tex != null:
 			sprite.texture = tex
-		sprite.modulate = skill_color
+		sprite.modulate = Color.WHITE if profile_texture != null else skill_color
 		sprite.scale = Vector2.ONE * (0.98 if !is_boss else 1.32)
 	if _name_tag != null:
 		_name_tag.text = enemy_name if !is_boss else "👑 %s" % enemy_name
@@ -324,6 +447,64 @@ func _apply_profile_visuals() -> void:
 	if _vfx_particles != null:
 		_vfx_particles.color = skill_color.lightened(0.15)
 		_vfx_particles.amount = 10 if !is_boss else 16
+
+
+func _update_sprite_frame(delta: float) -> void:
+	if sprite == null:
+		return
+	if _idle_texture == null and profile_texture != null:
+		_idle_texture = profile_texture
+	if _walk_textures.is_empty():
+		if _idle_texture != null:
+			sprite.texture = _idle_texture
+		return
+	var moving: bool = velocity.length_squared() > 300.0
+	if moving:
+		_walk_timer -= delta
+		if _walk_timer <= 0.0:
+			_walk_frame = (_walk_frame + 1) % _walk_textures.size()
+			_walk_timer = 0.13
+		sprite.texture = _walk_textures[_walk_frame]
+	else:
+		_walk_frame = 0
+		_walk_timer = 0.0
+		if _idle_texture != null:
+			sprite.texture = _idle_texture
+
+
+func _load_motion_textures(texture_path: String) -> void:
+	if texture_path.is_empty():
+		return
+	var dot_idx: int = texture_path.rfind(".")
+	if dot_idx == -1:
+		return
+	var stem: String = texture_path.substr(0, dot_idx)
+	var ext: String = texture_path.substr(dot_idx)
+	var base_stem: String = stem
+	if stem.ends_with("_idle"):
+		base_stem = stem.left(stem.length() - 5)
+	var walk_paths := [
+		"%s_walk1%s" % [base_stem, ext],
+		"%s_walk2%s" % [base_stem, ext]
+	]
+	for walk_path in walk_paths:
+		if !ResourceLoader.exists(walk_path):
+			continue
+		var walk_res: Resource = load(walk_path)
+		if walk_res is Texture2D:
+			_walk_textures.append(walk_res as Texture2D)
+
+
+func _get_motion_style() -> String:
+	if role_id.find("assassin") != -1 or role_id.find("shadow") != -1 or role_id.find("blade") != -1 or role_id.find("katana") != -1 or role_id.find("ronin") != -1:
+		return "blade"
+	if role_id.find("gunner") != -1 or role_id.find("sniper") != -1 or role_id.find("shooter") != -1:
+		return "gunner"
+	if role_id.find("chemist") != -1 or role_id.find("venom") != -1 or role_id.find("toxic") != -1:
+		return "chemist"
+	if role_id.find("brute") != -1 or role_id.find("enforcer") != -1 or role_id.find("brawler") != -1 or role_id.find("stomp") != -1:
+		return "heavy"
+	return "street"
 
 
 func _play_attack_vfx() -> void:

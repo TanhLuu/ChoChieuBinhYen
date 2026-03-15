@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvf2hemrgro6o"
-path="res://.godot/imported/hem_neon_street.svg-cd3afe062bc2e20d03a5684e3a49f82e.ctex"
+uid="uid://c5e26j13w4jkt"
+path="res://.godot/imported/hem_neon_vehicle_blue_mpv.svg-560428dfef07cc14ec2183e1cc8fba20.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/darkworld_chars/hem_neon_street.svg"
-dest_files=["res://.godot/imported/hem_neon_street.svg-cd3afe062bc2e20d03a5684e3a49f82e.ctex"]
+source_file="res://assets/art/world/props/hem_neon_vehicle_blue_mpv.svg"
+dest_files=["res://.godot/imported/hem_neon_vehicle_blue_mpv.svg-560428dfef07cc14ec2183e1cc8fba20.ctex"]
 
 [params]
 

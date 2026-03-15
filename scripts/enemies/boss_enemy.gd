@@ -10,6 +10,10 @@ var _is_ranged: bool = false
 var _anim_style: String = ""
 
 
+func _get_boss_base_modulate() -> Color:
+	return Color.WHITE if profile_texture != null else Color(1.2, 0.92, 1.35, 1.0)
+
+
 func _ready() -> void:
 	super._ready()
 	_apply_boss_visual_profile()
@@ -66,6 +70,7 @@ func _physics_ranged(delta: float) -> void:
 	move_and_slide()
 	sprite.flip_h = velocity.x < 0.0
 	_update_walk_animation()
+	_update_sprite_frame(delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	if dist < 350.0 and _attack_cd <= 0.0:
 		_do_ranged_attack()
@@ -93,7 +98,7 @@ func _apply_boss_visual_profile() -> void:
 				sprite.texture = BOSS_TEX_OVERLORD
 
 	sprite.scale = Vector2.ONE * 1.16
-	sprite.modulate = Color(1.2, 0.92, 1.35, 1.0)
+	sprite.modulate = _get_boss_base_modulate()
 	_configure_boss_aura()
 
 
@@ -106,7 +111,7 @@ func _start_idle_boss_animation() -> void:
 	sprite.scale = bs
 	sprite.rotation = 0.0
 	sprite.position = Vector2.ZERO
-	sprite.modulate = Color(1.2, 0.92, 1.35, 1.0)
+	sprite.modulate = _get_boss_base_modulate()
 	_idle_tween = create_tween()
 	_idle_tween.set_loops()
 	match _anim_style:
@@ -282,7 +287,7 @@ func _stop_walk_animation() -> void:
 		sprite.scale = Vector2.ONE * 1.16
 		sprite.position = Vector2.ZERO
 		sprite.rotation = 0.0
-		sprite.modulate = Color(1.2, 0.92, 1.35, 1.0)
+		sprite.modulate = _get_boss_base_modulate()
 	_start_idle_boss_animation()
 
 

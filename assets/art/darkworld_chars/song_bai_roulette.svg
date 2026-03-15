@@ -1,0 +1,65 @@
+<svg width="48" height="64" viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skinDealer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efc7a8"/>
+      <stop offset="1" stop-color="#dca989"/>
+    </linearGradient>
+    <linearGradient id="vestDealer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d2f3d"/>
+      <stop offset="1" stop-color="#1e202a"/>
+    </linearGradient>
+    <linearGradient id="shirtDealer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f2ea"/>
+      <stop offset="1" stop-color="#d9d5ca"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="24" cy="61" rx="10.5" ry="2.8" fill="#000" opacity="0.24"/>
+
+  <path d="M16 9 C17 4, 31 4, 32 9 L32 12 L16 12 Z" fill="#1b0f09"/>
+  <rect x="13" y="8.5" width="22" height="4" rx="1.8" fill="#225f35"/>
+  <rect x="14" y="9.3" width="20" height="2" rx="1" fill="#2a7c46" opacity="0.75"/>
+
+  <circle cx="24" cy="15" r="8.1" fill="url(#skinDealer)"/>
+  <path d="M16.8 15.4 C19.8 13.8, 28.2 13.8, 31.2 15.4" fill="#cf9a7c" opacity="0.55"/>
+  <rect x="17.7" y="11.8" width="4.6" height="1" rx="0.5" fill="#402417"/>
+  <rect x="25.6" y="11.8" width="4.6" height="1" rx="0.5" fill="#402417"/>
+  <ellipse cx="20.1" cy="14.3" rx="1.1" ry="1" fill="#1c1a1d"/>
+  <ellipse cx="27.9" cy="14.3" rx="1.1" ry="1" fill="#1c1a1d"/>
+  <circle cx="20.3" cy="14" r="0.3" fill="#fff"/>
+  <circle cx="28.1" cy="14" r="0.3" fill="#fff"/>
+  <path d="M20.7 19.4 C22.3 20.2, 25.6 20.2, 27.2 19.3" fill="none" stroke="#8a483d" stroke-width="0.9" stroke-linecap="round"/>
+
+  <rect x="21.5" y="22" width="5" height="3" rx="1" fill="url(#skinDealer)"/>
+
+  <path d="M11 26 C13.5 23.6, 18.2 22.7, 24 22.7 C29.8 22.7, 34.5 23.6, 37 26 L37 42 L11 42 Z" fill="url(#shirtDealer)"/>
+  <path d="M14 26 C17 24, 31 24, 34 26 L34 42 L14 42 Z" fill="url(#vestDealer)"/>
+  <rect x="22" y="24" width="4" height="18" fill="url(#shirtDealer)"/>
+  <rect x="17" y="24" width="2" height="18" fill="#b28f4d"/>
+  <rect x="29" y="24" width="2" height="18" fill="#b28f4d"/>
+  <path d="M21.2 25.5 L24 28.3 L26.8 25.5" fill="none" stroke="#b02a3a" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="24" cy="30" r="0.8" fill="#bdb9ae"/>
+  <circle cx="24" cy="34" r="0.8" fill="#bdb9ae"/>
+  <circle cx="24" cy="38" r="0.8" fill="#bdb9ae"/>
+
+  <path d="M11.2 28 L4.4 30.5 L4.4 41.2 L11.2 39.5 Z" fill="#f0ede4"/>
+  <path d="M36.8 28 L43.6 30.5 L43.6 41.2 L36.8 39.5 Z" fill="#f0ede4"/>
+  <rect x="4" y="39.4" width="7" height="3" rx="1" fill="url(#skinDealer)"/>
+  <rect x="37" y="39.4" width="7" height="3" rx="1" fill="url(#skinDealer)"/>
+  <rect x="4.2" y="39" width="6.5" height="1" fill="#d6b26c"/>
+  <rect x="37.2" y="39" width="6.5" height="1" fill="#d6b26c"/>
+
+  <rect x="0.8" y="37.5" width="4.4" height="9" rx="0.8" fill="#f6f5f2"/>
+  <rect x="3.4" y="36.8" width="4.4" height="9" rx="0.8" fill="#f1efea"/>
+  <rect x="6.0" y="36.2" width="4.4" height="9" rx="0.8" fill="#eceae3"/>
+  <path d="M1.8 41.2 L3.3 42.7 L1.8 44.2 L0.9 43.3 Z" fill="#b72d3f" opacity="0.8"/>
+
+  <rect x="13" y="42" width="9" height="16" rx="2" fill="#20222d"/>
+  <rect x="26" y="42" width="9" height="16" rx="2" fill="#20222d"/>
+  <rect x="14" y="42" width="1" height="16" fill="#333648" opacity="0.7"/>
+  <rect x="27" y="42" width="1" height="16" fill="#333648" opacity="0.7"/>
+
+  <rect x="12" y="57" width="11" height="4.7" rx="2.1" fill="#10131b"/>
+  <rect x="25" y="57" width="11" height="4.7" rx="2.1" fill="#10131b"/>
+  <rect x="12.9" y="57.5" width="7.8" height="1" fill="#272b3b" opacity="0.8"/>
+</svg>

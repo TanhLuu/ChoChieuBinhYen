@@ -235,8 +235,8 @@ const MAP_CHARACTER_TEXTURES := {
 		"res://assets/art/darkworld_chars/hem_neon_blade_idle.png"
 	],
 	"kho_hang": [
-		"res://assets/art/darkworld_chars/kho_hang_guard.svg",
-		"res://assets/art/darkworld_chars/kho_hang_loader.svg"
+		"res://assets/art/darkworld_chars/kho_hang_guard_idle.png",
+		"res://assets/art/darkworld_chars/kho_hang_loader_idle.png"
 	],
 	"dojo_ngam": [
 		"res://assets/art/darkworld_chars/dojo_ngam_swordsman.svg",
@@ -270,8 +270,8 @@ const MAP_BOSS_TEXTURES := {
 		"res://assets/art/darkworld_chars/boss_neon_shadow_idle.png"
 	],
 	"kho_hang": [
-		"res://assets/art/darkworld_chars/boss_kho_hang.svg",
-		"res://assets/art/darkworld_chars/kho_hang_guard.svg"
+		"res://assets/art/darkworld_chars/boss_kho_hang_idle.png",
+		"res://assets/art/darkworld_chars/kho_hang_guard_idle.png"
 	],
 	"dojo_ngam": [
 		"res://assets/art/darkworld_chars/boss_dojo_master.svg",

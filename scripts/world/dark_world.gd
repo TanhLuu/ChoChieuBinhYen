@@ -52,26 +52,19 @@ const MAP_ZONE_LAYOUTS := {
 
 const MAP_CUSTOM_COLLIDERS := {
 	"khu_tu_tri": [
-		Rect2(18, 20, 208, 480),
-		Rect2(238, 56, 116, 444),
-		Rect2(20, 898, 172, 482),
-		Rect2(206, 934, 154, 446),
-		Rect2(656, 42, 250, 448),
-		Rect2(924, 20, 126, 470),
-		Rect2(656, 926, 220, 454),
-		Rect2(894, 962, 160, 418),
-		Rect2(1384, 24, 182, 470),
-		Rect2(1580, 58, 186, 436),
-		Rect2(1384, 898, 200, 482),
-		Rect2(1598, 936, 178, 444),
-		Rect2(1986, 26, 250, 474),
-		Rect2(2254, 56, 116, 444),
-		Rect2(1992, 918, 214, 462),
-		Rect2(2222, 954, 148, 426),
-		Rect2(518, 648, 108, 56),
-		Rect2(836, 650, 114, 56),
-		Rect2(1328, 648, 112, 56),
-		Rect2(1654, 650, 114, 56)
+		# --- Building Barriers (Block the whole row) ---
+		Rect2(0, 0, 2400, 710),      # Top Building Row
+		Rect2(0, 1210, 2400, 200),   # Bottom Building Row
+		# --- Supercars Top Side ---
+		Rect2(300-100, 750-30, 200, 60),
+		Rect2(900-100, 750-30, 200, 60),
+		Rect2(1600-100, 750-30, 200, 60),
+		Rect2(2200-100, 750-30, 200, 60),
+		# --- Supercars Bottom Side ---
+		Rect2(600-100, 1160-30, 200, 60),
+		Rect2(1250-100, 1160-30, 200, 60),
+		Rect2(1900-100, 1160-30, 200, 60),
+		Rect2(2500-100, 1160-30, 200, 60)
 	],
 		"kho_hang": [
 		Rect2(10, 54, 210, 240),     # Tòa nhà trái - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
@@ -92,7 +85,7 @@ const MAP_CUSTOM_COLLIDERS := {
 }
 
 const MAP_ZONE_COLORS := {
-	"khu_tu_tri": {"bg": Color(0.83, 0.80, 0.71), "fill": Color(0.71, 0.61, 0.49), "border": Color(0.93, 0.72, 0.48), "grid": Color(0.53, 0.44, 0.34)},
+	"khu_tu_tri": {"bg": Color(0.06, 0.05, 0.08), "fill": Color(0.12, 0.1, 0.15), "border": Color(0.4, 0.35, 0.5), "grid": Color(0.1, 0.08, 0.12)},
 	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
 	"dojo_ngam": {"bg": Color(0.11, 0.08, 0.11), "fill": Color(0.23, 0.14, 0.22), "border": Color(0.82, 0.52, 0.72), "grid": Color(0.17, 0.11, 0.19)},
 	"song_bai": {"bg": Color(0.12, 0.09, 0.1), "fill": Color(0.26, 0.18, 0.2), "border": Color(0.78, 0.6, 0.34), "grid": Color(0.2, 0.16, 0.15)},
@@ -103,10 +96,10 @@ const MAP_ZONE_COLORS := {
 const MAP_SPAWN_POINTS := {
 	# Khu tu tri: dọc theo hẻm zigzag, canh chốt 2 bên
 	"khu_tu_tri": [
-		Vector2(370, 700), Vector2(580, 560), Vector2(650, 860),
-		Vector2(800, 700), Vector2(1020, 560), Vector2(1100, 840),
-		Vector2(1200, 690), Vector2(1440, 570), Vector2(1540, 860),
-		Vector2(1680, 700), Vector2(1900, 540), Vector2(2000, 860)
+		Vector2(370, 800), Vector2(580, 950), Vector2(650, 1050),
+		Vector2(800, 820), Vector2(1020, 960), Vector2(1100, 1080),
+		Vector2(1200, 840), Vector2(1440, 980), Vector2(1540, 1120),
+		Vector2(1680, 850), Vector2(1900, 1000), Vector2(2000, 1140)
 	],
 		"kho_hang": [
 		Vector2(360, 700), Vector2(560, 540), Vector2(640, 880),
@@ -1088,17 +1081,26 @@ func _draw_vietnam_tube_houses_background() -> void:
 			b_x = current_x
 
 		# 2. Vẽ nhà ống
-		var colors: Array[Color] = [Color(0.88, 0.82, 0.55), Color(0.5, 0.6, 0.55), Color(0.85, 0.85, 0.8), Color(0.7, 0.75, 0.8), Color(0.8, 0.5, 0.4)]
+		# 2. Vẽ nhà ống - Tông màu trầm/cũ kỹ (Nighttime)
+		var colors: Array[Color] = [Color(0.24, 0.22, 0.20), Color(0.18, 0.2, 0.18), Color(0.25, 0.25, 0.22), Color(0.2, 0.22, 0.24), Color(0.22, 0.18, 0.16)]
 		var col: Color = colors[i % colors.size()]
 		var b_rect := Rect2(b_x, base_y - h, b_w, h)
 		draw_rect(b_rect, col, true)
-		draw_rect(b_rect, col.darkened(0.25), false, 1.5)
+		draw_rect(b_rect, col.darkened(0.5), false, 1.5)
+		
+		# Weathering: Vết rêu/ố nước
+		draw_rect(Rect2(b_x, base_y - h, 8, h * 0.4), Color(0, 0, 0, 0.15), true)
+		draw_rect(Rect2(b_x + b_w - 8, base_y - h + 20, 8, h * 0.3), Color(0, 0, 0, 0.1), true)
 		
 		for f in range(floors):
 			var fy := base_y - (f + 1) * 180.0
 			if f > 0:
 				var win_rect := Rect2(b_x + 25, fy + 40, b_w - 50, 80)
-				draw_rect(win_rect, Color(0.08, 0.08, 0.1), true)
+				# Ánh đèn hắt ra từ cửa sổ (Bật đèn ban đêm)
+				var light_col := Color(0.95, 0.85, 0.5, 0.8) if (i + f) % 2 == 0 else Color(0.1, 0.1, 0.15)
+				draw_rect(win_rect, light_col, true)
+				if light_col.a > 0.5:
+					draw_rect(win_rect, Color(light_col.r, light_col.g, light_col.b, 0.15), false, 6.0) # Glow
 				draw_rect(win_rect, Color(0.3, 0.3, 0.35), false, 2.0)
 				# Lan can hoa văn sắt
 				draw_rect(Rect2(b_x + 15, fy + 110, b_w - 30, 30), Color(0.15, 0.15, 0.18), true)
@@ -1108,10 +1110,10 @@ func _draw_vietnam_tube_houses_background() -> void:
 					draw_rect(door_rect, Color(0.75, 0.75, 0.8), true)
 					for dy in range(int(door_rect.position.y) + 6, int(door_rect.end.y), 8):
 						draw_line(Vector2(door_rect.position.x, dy), Vector2(door_rect.end.x, dy), Color(0.5, 0.5, 0.55), 1.0)
-				else: # Cửa sắt 4 cánh
-					draw_rect(door_rect, Color(0.2, 0.2, 0.22), true)
+				else: # Cửa sắt 4 cánh (Đã đổi màu để tránh trùng với vỉa hè)
+					draw_rect(door_rect, Color(0.1, 0.1, 0.12), true)
 					for dx in range(int(door_rect.position.x), int(door_rect.end.x) + 1, int(door_rect.size.x / 4)):
-						draw_line(Vector2(dx, door_rect.position.y), Vector2(dx, door_rect.end.y), Color(0.4, 0.4, 0.4), 1.5)
+						draw_line(Vector2(dx, door_rect.position.y), Vector2(dx, door_rect.end.y), Color(0.35, 0.35, 0.4), 1.5)
 
 		# Cục nóng điều hoà (AC unit) bên hông
 		if i % 3 == 0:
@@ -1137,28 +1139,29 @@ func _draw_vietnam_foreground_bases() -> void:
 		var b_x := current_x
 		var type := style_idx % 3 # 3 style khác nhau
 		
-		# 1. Thân nhà & Màu sắc
-		var colors: Array[Color] = [Color(0.85, 0.8, 0.5), Color(0.4, 0.55, 0.6), Color(0.7, 0.4, 0.4)]
+		# 1. Thân nhà & Màu sắc (Muted/Darkened for Night)
+		var colors: Array[Color] = [Color(0.24, 0.22, 0.26), Color(0.18, 0.22, 0.24), Color(0.22, 0.16, 0.14)]
 		var col: Color = colors[type]
 		var wall_h := world_size.y - body_start_y
 		draw_rect(Rect2(b_x, body_start_y, b_w, wall_h), col, true)
-		draw_rect(Rect2(b_x, body_start_y, b_w, wall_h), col.darkened(0.2), false, 2.0)
+		draw_rect(Rect2(b_x, body_start_y, b_w, wall_h), col.darkened(0.5), false, 2.0)
 		
 		match type:
 			0: # Kiểu hiện đại (Cafe/Bar)
-				draw_rect(Rect2(b_x + 20, body_start_y + 30, b_w - 40, 80), Color(0.05, 0.05, 0.1, 0.8), true) # Kính lớn
-				draw_rect(Rect2(b_x + 20, body_start_y + 30, b_w - 40, 80), Color.WHITE, false, 1.0)
-				_draw_alley_sign(Rect2(b_x + 50, body_start_y - 20, b_w - 100, 35), Color(0.1, 0.1, 0.1), "MODERN PUB", Color.YELLOW)
+				# Kính lớn hắt sáng xanh mờ
+				draw_rect(Rect2(b_x + 20, body_start_y + 30, b_w - 40, 80), Color(0.1, 0.2, 0.4, 0.8), true) 
+				draw_rect(Rect2(b_x + 20, body_start_y + 30, b_w - 40, 80), Color(0.6, 0.8, 1.0, 0.3), false, 1.5)
+				_draw_alley_sign(Rect2(b_x + 50, body_start_y - 20, b_w - 100, 35), Color(0.05, 0.05, 0.1), "CYBER BAR", Color.CYAN)
 			1: # Kiểu cũ (Tầng trệt nhà ống)
 				for wx in range(3):
-					draw_rect(Rect2(b_x + 40 + wx*100, body_start_y + 40, 60, 70), Color(0.1, 0.1, 0.1), true) # Cửa sổ nhỏ
-					draw_rect(Rect2(b_x + 40 + wx*100, body_start_y + 40, 60, 70), Color(0.4, 0.4, 0.4), false, 2.0)
-				_draw_alley_sign(Rect2(b_x + 60, body_start_y - 30, b_w - 120, 30), Color(0.4, 0.1, 0.1), "SUA XE QUYEN", Color.WHITE)
+					draw_rect(Rect2(b_x + 40 + wx*100, body_start_y + 40, 60, 70), Color(0.04, 0.04, 0.06), true) # Cửa sổ tối
+					draw_rect(Rect2(b_x + 40 + wx*100, body_start_y + 40, 60, 70), Color(0.3, 0.3, 0.35), false, 2.0)
+				_draw_alley_sign(Rect2(b_x + 60, body_start_y - 30, b_w - 120, 30), Color(0.4, 0.1, 0.1), "SUA XE OTO", Color.WHITE)
 			2: # Kiểu nhà phố VN (Cửa cuốn / Mái hiên lớn)
 				var awning_y := body_start_y + 10.0
-				draw_rect(Rect2(b_x - 10, awning_y, b_w + 20, 100), Color(0.2, 0.4, 0.7), true) # Mái tôn xanh
+				draw_rect(Rect2(b_x - 10, awning_y, b_w + 20, 100), Color(0.1, 0.2, 0.35), true) # Mái tôn xanh tối
 				for l in range(0, int(b_w + 20), 12):
-					draw_line(Vector2(b_x - 10 + l, awning_y), Vector2(b_x - 10 + l, awning_y + 100), Color(0.1, 0.2, 0.4), 1.0)
+					draw_line(Vector2(b_x - 10 + l, awning_y), Vector2(b_x - 10 + l, awning_y + 100), Color(0.05, 0.1, 0.2), 1.0)
 				_draw_hanging_sign(Vector2(b_x + b_w - 20, body_start_y + 50), style_idx)
 
 		current_x += b_w + 80.0
@@ -1260,14 +1263,7 @@ func _draw_supercar(pos: Vector2, color: Color, neon_col: Color, flip: bool) -> 
 	])
 	draw_colored_polygon(glass_pts, Color(0.02, 0.02, 0.05, 0.95))
 	
-	# 4. CHÓA ĐÈN PHÁ (Headlights)
-	var head_x := -car_w*0.48 * dir
-	draw_rect(Rect2(pos.x + head_x - 5, pos.y - 18, 15, 6), Color.WHITE, true)
-	
-	# 5. CÁNH GIÓ (Spoiler)
-	var spoiler_x := car_w*0.42 * dir
-	draw_line(pos + Vector2(spoiler_x, -car_h*0.3), pos + Vector2(spoiler_x, -car_h*0.7), Color(0.05, 0.05, 0.05), 2.5)
-	draw_line(pos + Vector2(spoiler_x - 10*dir, -car_h*0.7), pos + Vector2(spoiler_x + 30*dir, -car_h*0.75), Color(0.05, 0.05, 0.05), 4.0)
+	# (Removed blocky headlights and spoiler for a cleaner look)
 
 	# 6. BÁNH XE
 	for wx in [-car_w*0.3, car_w*0.3]:
@@ -1736,61 +1732,26 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# KHU TU TRI — hẻm sáng kiểu hub, nhà ống chen nhau và đồ đạc dân sinh
 		# ══════════════════════════════════════════════════════
 		"khu_tu_tri":
-			# ── nền hẻm sáng ấm, nhấn cảm giác ngõ hẹp có ánh nắng lọt xuống ──
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.88, 0.83, 0.76), true)
-			_draw_street_with_sidewalk(694, 116, Color(0.45, 0.40, 0.35), Color(0.80, 0.72, 0.60), Color(0.92, 0.78, 0.52))
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(420, 0), Vector2(1000, 0), Vector2(840, 560), Vector2(520, 560)
-			]), Color(1.0, 0.95, 0.82, 0.12))
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(1520, 0), Vector2(2100, 0), Vector2(1880, 520), Vector2(1610, 520)
-			]), Color(0.45, 0.28, 0.18, 0.08))
-			# ── 4 mặt tiền riêng của khu: thấp hơn, có tầng trệt rõ ràng và không che hết màn hình ──
-			_draw_khu_tu_tri_cluster_sprites()
-			_draw_alley_sign(Rect2(92, 572, 150, 38), Color(0.77, 0.43, 0.27), "COM BINH DAN", Color(0.99, 0.94, 0.84))
-			_draw_alley_sign(Rect2(744, 558, 156, 38), Color(0.26, 0.47, 0.42), "BIDA 24H", Color(0.92, 0.97, 0.92))
-			_draw_alley_sign(Rect2(1460, 566, 144, 38), Color(0.69, 0.31, 0.24), "CAM DO", Color(0.99, 0.93, 0.82))
-			_draw_alley_sign(Rect2(2064, 552, 168, 38), Color(0.33, 0.29, 0.27), "NHA TRO", Color(0.97, 0.91, 0.84))
-
-			# ── chi tiết dân sinh sát mặt đường để nhân vật có đúng tỉ lệ ──
-			for banner in [
-				PackedVector2Array([Vector2(480, 420), Vector2(680, 420), Vector2(656, 470), Vector2(500, 468)]),
-				PackedVector2Array([Vector2(1180, 432), Vector2(1414, 432), Vector2(1384, 486), Vector2(1204, 482)]),
-				PackedVector2Array([Vector2(1768, 414), Vector2(1960, 414), Vector2(1940, 462), Vector2(1786, 458)])
-			]:
-				draw_colored_polygon(banner, Color(0.95, 0.90, 0.78, 0.55))
-			for box in [Rect2(332, 748, 34, 28), Rect2(1088, 748, 38, 28), Rect2(1864, 748, 36, 30)]:
-				draw_rect(box, Color(0.50, 0.38, 0.26), true)
-				draw_rect(Rect2(box.position.x + 4, box.position.y + 4, box.size.x - 8, 4), Color(0.66, 0.52, 0.38), true)
-			_draw_potted_plant(Vector2(274, 792), 1.0, Color(0.70, 0.48, 0.34), Color(0.38, 0.57, 0.32))
-			_draw_potted_plant(Vector2(962, 792), 0.96, Color(0.64, 0.42, 0.30), Color(0.42, 0.60, 0.34))
-			_draw_potted_plant(Vector2(1716, 790), 1.04, Color(0.72, 0.50, 0.36), Color(0.34, 0.55, 0.30))
-			_draw_parked_scooter(Vector2(428, 806), Color(0.74, 0.49, 0.30), Color(0.22, 0.20, 0.18), -1.0)
-			_draw_parked_scooter(Vector2(1498, 808), Color(0.30, 0.42, 0.56), Color(0.22, 0.20, 0.18), 1.0)
-
-			# ── xe đỗ ven lề, nhỏ hơn để không nuốt nhân vật ──
-			_draw_khu_tu_tri_vehicle_sprites()
-
-		# ── Nền hẻm (Sáng nắng nhẹ) ──
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.9, 0.88, 0.84), true)
+			# ── Nền tối ban đêm ──
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.05, 0.05, 0.08), true)
 			
-			# 0. Biển hiệu treo đầu hẻm (To và nổi bật)
-			_draw_alley_sign(Rect2(60, 120, 300, 80), Color(0.8, 0.1, 0.1), "NGÕ ĂN CHƠI", Color.WHITE)
+			# 0. Biển hiệu treo đầu hẻm (To và rực rỡ trong đêm)
+			_draw_alley_sign(Rect2(60, 120, 300, 80), Color(0.8, 0.1, 0.1), "KHU TU TRI", Color.WHITE)
 
-			# 1. Vẽ dãy NHÀ ỐNG phong cách VN ở phía sau (TOP)
+			# 1. Vẽ dãy NHÀ ỐNG (TOP) - Muted nighttime houses
 			_draw_vietnam_tube_houses_background()
 			
-			# 2. LÒNG ĐƯỜNG RỘNG (Middle) - Phố phường VN
+			# 2. LÒNG ĐƯỜNG & VỈA HÈ
 			var street_y := 750.0
 			var street_h := 400.0
-			_draw_detailed_road(Rect2(0, street_y, world_size.x, street_h), Color(0.35, 0.35, 0.38), Color(0.8, 0.8, 0.6, 0.4), Color(0.9, 0.8, 0.5))
+			# Đường nhựa ẩm ướt phản chiếu
+			_draw_detailed_road(Rect2(0, street_y, world_size.x, street_h), Color(0.12, 0.12, 0.15), Color(0.3, 0.3, 0.4, 0.2), Color(0.8, 0.7, 0.5))
 			
-			# Vỉa hè trên & dưới
-			draw_rect(Rect2(0, street_y - 40, world_size.x, 40), Color(0.6, 0.6, 0.62), true)
-			draw_rect(Rect2(0, street_y + street_h, world_size.x, 60), Color(0.55, 0.55, 0.57), true)
+			# Vỉa hè tối
+			draw_rect(Rect2(0, street_y - 40, world_size.x, 40), Color(0.2, 0.2, 0.22), true)
+			draw_rect(Rect2(0, street_y + street_h, world_size.x, 60), Color(0.18, 0.18, 0.2), true)
 
-			# 3. Phụ kiện & Siêu xe
-			
+			# 3. Xe máy & Vật dụng
 			for px in [150.0, 750.0, 1350.0, 1950.0]:
 				_draw_vn_pole_with_junction_box(Vector2(px, street_y - 10))
 
@@ -1798,23 +1759,26 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_street_food_cart(Vector2(450, street_y + 20))           # Top side
 			_draw_street_food_cart(Vector2(1400, street_y + street_h - 10)) # Bottom side
 			
-			_draw_parked_motorbikes(Vector2(100, street_y + street_h + 10)) # Bottom side
-			_draw_parked_motorbikes(Vector2(1000, street_y + 10))           # Top side
-			_draw_parked_motorbikes(Vector2(2000, street_y + street_h + 5)) # Bottom side
+			# (Removed toy-like motorbikes)
+
+			# 4. SIÊU XE (8 chiếc)
+			# Top side
+			_draw_supercar(Vector2(300, street_y), Color(0.8, 0.1, 0.1), Color(1, 0.2, 0.2), false)
+			_draw_supercar(Vector2(900, street_y), Color(0.1, 0.4, 0.8), Color(0.2, 0.6, 1.0), false)
+			_draw_supercar(Vector2(1600, street_y), Color(0.2, 0.7, 0.2), Color(0.4, 1.0, 0.4), false)
+			_draw_supercar(Vector2(2200, street_y), Color(0.8, 0.8, 0.1), Color(1, 1, 0.2), false)
+			# Bottom side
+			_draw_supercar(Vector2(600, street_y + street_h + 10), Color(0.6, 0.1, 0.7), Color(0.9, 0.3, 1.0), true)
+			_draw_supercar(Vector2(1250, street_y + street_h + 10), Color(0.9, 0.4, 0.1), Color(1.0, 0.7, 0.2), true)
+			_draw_supercar(Vector2(1900, street_y + street_h + 10), Color(0.1, 0.7, 0.7), Color(0.3, 1.0, 1.0), true)
+			_draw_supercar(Vector2(2500, street_y + street_h + 10), Color(0.5, 0.5, 0.5), Color(0.8, 0.8, 0.9), true)
 			
-			# 4. NHÀ TIỀN CẢNH (Bottom) - Lộ nửa thân nhà chi tiết
+			# 5. NHÀ TIỀN CẢNH (Bottom)
 			_draw_vietnam_foreground_bases()
 			
-			# Hiệu ứng nắng vệt và vệt bẩn
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(400, 0), Vector2(1000, 0), Vector2(700, 1400), Vector2(100, 1400)
-			]), Color(1.0, 0.96, 0.8, 0.08))
-
-			# Vệt bẩn và đèn đường
-			for stain_x in [190.0, 554.0, 874.0, 1264.0, 1668.0, 2052.0]:
-				draw_circle(Vector2(stain_x, 790.0), 22.0, Color(0.24, 0.20, 0.18, 0.08))
+			# Hiệu ứng đèn đường (Đã bỏ vệt sáng tròn/vệt bẩn)
 			for _lx in [246, 640, 1028, 1422, 1812, 2196]:
-				_draw_lamp(Vector2(float(_lx), 684.0), Color(0.95, 0.80, 0.50))
+				_draw_lamp(Vector2(float(_lx), 684.0), Color(1.0, 0.85, 0.4))
 
 		# ══════════════════════════════════════════════════════
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng
@@ -2544,10 +2508,8 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, return_gate_point + Vector2(-90, 95), "Rut lui ve Hub [R]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.85, 0.95, 1.0))
 
 	for profile_data in _spawn_profiles:
-		var spawn: Vector2 = profile_data.get("position", Vector2.ZERO)
-		var is_boss: bool = bool(profile_data.get("is_boss", false))
-		var marker_color: Color = profile_data.get("color", Color(0.95, 0.35, 0.3))
-		draw_circle(spawn, 14.0 if is_boss else 11.0, marker_color)
+		# (Removed circle markers for spawns)
+		pass
 
 
 ## Tải texture (có cache) cho prop nhà địa bàn băng đảng

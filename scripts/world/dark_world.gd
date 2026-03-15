@@ -51,7 +51,6 @@ const MAP_ZONE_LAYOUTS := {
 }
 
 const MAP_CUSTOM_COLLIDERS := {
-<<<<<<< HEAD
 	"khu_tu_tri": [
 		Rect2(18, 20, 208, 480),
 		Rect2(238, 56, 116, 444),
@@ -73,29 +72,8 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(836, 650, 114, 56),
 		Rect2(1328, 648, 112, 56),
 		Rect2(1654, 650, 114, 56)
-=======
-	"hem_neon": [
-		# Top baseline (Background houses boundary)
-		Rect2(0, 0, 2400, 710),
-		# Bottom baseline (Foreground building tops)
-		Rect2(0, 1220, 2400, 180),
-		# Left boundary
-		Rect2(-50, 0, 50, 1400),
-		# Right end wall
-		Rect2(2360, 0, 40, 1400),
-		# Supercars (Top side) - Matching position (300, 750), (900, 760), (1600, 745), (2200, 755)
-		Rect2(200, 700, 200, 60),
-		Rect2(800, 710, 200, 60),
-		Rect2(1500, 695, 200, 60),
-		Rect2(2100, 705, 200, 60),
-		# Supercars (Bottom side) - Matching position (600, 1160), (1250, 1180), (1900, 1150), (2500, 1170)
-		Rect2(500, 1150, 200, 60),
-		Rect2(1150, 1160, 200, 60),
-		Rect2(1800, 1130, 200, 60),
-		Rect2(2400, 1150, 200, 60)
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 	],
-	"kho_hang": [
+		"kho_hang": [
 		Rect2(10, 54, 210, 240),     # Tòa nhà trái - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
 		Rect2(1965, 54, 210, 240),   # Tòa nhà phải - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
 		# Container phía Bắc (Khớp với chiều cao vẽ 180px)
@@ -116,34 +94,21 @@ const MAP_CUSTOM_COLLIDERS := {
 const MAP_ZONE_COLORS := {
 	"khu_tu_tri": {"bg": Color(0.83, 0.80, 0.71), "fill": Color(0.71, 0.61, 0.49), "border": Color(0.93, 0.72, 0.48), "grid": Color(0.53, 0.44, 0.34)},
 	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
-<<<<<<< HEAD
-	"song_bai": {"bg": Color(0.08, 0.08, 0.13), "fill": Color(0.2, 0.12, 0.3), "border": Color(0.9, 0.68, 0.36), "grid": Color(0.16, 0.12, 0.22)},
-=======
 	"dojo_ngam": {"bg": Color(0.11, 0.08, 0.11), "fill": Color(0.23, 0.14, 0.22), "border": Color(0.82, 0.52, 0.72), "grid": Color(0.17, 0.11, 0.19)},
 	"song_bai": {"bg": Color(0.12, 0.09, 0.1), "fill": Color(0.26, 0.18, 0.2), "border": Color(0.78, 0.6, 0.34), "grid": Color(0.2, 0.16, 0.15)},
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 	"ben_cang_den": {"bg": Color(0.08, 0.1, 0.13), "fill": Color(0.15, 0.18, 0.24), "border": Color(0.57, 0.81, 0.98), "grid": Color(0.14, 0.16, 0.2)},
 	"pho_bao_ke": {"bg": Color(0.12, 0.08, 0.09), "fill": Color(0.24, 0.15, 0.19), "border": Color(0.96, 0.49, 0.45), "grid": Color(0.19, 0.13, 0.17)}
 }
 
 const MAP_SPAWN_POINTS := {
-<<<<<<< HEAD
 	# Khu tu tri: dọc theo hẻm zigzag, canh chốt 2 bên
 	"khu_tu_tri": [
 		Vector2(370, 700), Vector2(580, 560), Vector2(650, 860),
 		Vector2(800, 700), Vector2(1020, 560), Vector2(1100, 840),
 		Vector2(1200, 690), Vector2(1440, 570), Vector2(1540, 860),
 		Vector2(1680, 700), Vector2(1900, 540), Vector2(2000, 860)
-=======
-	# Ngõ ăn chơi: spawn ở lòng đường rộng để tránh đè lên siêu xe
-	"hem_neon": [
-		Vector2(100, 1000), Vector2(500, 950), Vector2(800, 1000),
-		Vector2(1100, 950), Vector2(1400, 1000), Vector2(1700, 950),
-		Vector2(2000, 1000)
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 	],
-	# Kho Hàng: phân tán theo làn container
-	"kho_hang": [
+		"kho_hang": [
 		Vector2(360, 700), Vector2(560, 540), Vector2(640, 880),
 		Vector2(820, 680), Vector2(1040, 520), Vector2(1120, 860),
 		Vector2(1280, 700), Vector2(1500, 560), Vector2(1600, 860),
@@ -215,7 +180,7 @@ const MAP_ROLE_POOLS := {
 			"attack_vfx_scale": 1.2
 		}
 	],
-	"kho_hang": [
+		"kho_hang": [
 		{"role_id": "kho_ve_si_non_cung", "skill": "guard", "color": Color(0.66, 0.82, 0.96), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg", "attack_pose_time": 0.20, "attack_vfx_tint": Color(0.88, 0.94, 1.0, 0.92), "attack_vfx_arc_deg": 60.0, "attack_vfx_scale": 1.0},
 		{"role_id": "kho_boc_xep_mohawk", "skill": "stomp", "color": Color(0.95, 0.69, 0.42), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg", "attack_pose_time": 0.24, "attack_vfx_tint": Color(1.0, 0.86, 0.52, 0.94), "attack_vfx_arc_deg": 72.0, "attack_vfx_scale": 1.16},
 		{"role_id": "kho_tay_sung_kinh_den", "skill": "burst", "color": Color(0.72, 0.86, 0.96), "texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg", "attack_pose_time": 0.16, "attack_vfx_tint": Color(0.97, 0.95, 0.74, 0.9), "attack_vfx_arc_deg": 44.0, "attack_vfx_scale": 0.95},
@@ -257,7 +222,7 @@ const MAP_CHARACTER_TEXTURES := {
 		"res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_hammer_idle.svg",
 		"res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_captain_idle.svg"
 	],
-	"kho_hang": [
+		"kho_hang": [
 		"res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg",
 		"res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg",
 		"res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
@@ -297,7 +262,7 @@ const MAP_BOSS_TEXTURES := {
 		"res://assets/art/darkworld_chars/khu_tu_tri_boss_ba_tri_idle.svg",
 		"res://assets/art/darkworld_chars/khu_tu_tri_boss_anh_den_idle.svg"
 	],
-	"kho_hang": [
+		"kho_hang": [
 		"res://assets/art/darkworld_chars/kho_hang_boss_doi_truong_bao_ve_idle.svg",
 		"res://assets/art/darkworld_chars/kho_hang_boss_ong_trum_buon_lau_idle.svg"
 	],
@@ -353,12 +318,8 @@ const MAP_BOSS_OVERRIDES := {
 const MAP_BACKGROUND_TEXTURES := {
 	"khu_tu_tri": "res://assets/art/darkworld_maps/khu_tu_tri_bg.svg",
 	"kho_hang": "res://assets/art/darkworld_maps/kho_hang_bg.svg",
-<<<<<<< HEAD
-	"song_bai": "res://assets/art/darkworld_maps/song_bai_bg.svg",
-=======
 	"dojo_ngam": "res://assets/art/darkworld_maps/dojo_ngam_bg.svg",
 	"song_bai": "res://assets/art/darkworld_maps/song_bai_bg_v2.svg",
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 	"ben_cang_den": "res://assets/art/darkworld_maps/ben_cang_den_bg.svg",
 	"pho_bao_ke": "res://assets/art/darkworld_maps/pho_bao_ke_bg.svg"
 }
@@ -366,12 +327,8 @@ const MAP_BACKGROUND_TEXTURES := {
 const MAP_GRID_STYLES := {
 	"khu_tu_tri": {"cell": 88, "thickness": 1.0, "color": Color(0.52, 0.44, 0.35, 0.24)},
 	"kho_hang": {"cell": 120, "thickness": 1.0, "color": Color(0.35, 0.38, 0.42, 0.24)},
-<<<<<<< HEAD
-	"song_bai": {"cell": 96, "thickness": 1.0, "color": Color(0.42, 0.36, 0.24, 0.28)},
-=======
 	"dojo_ngam": {"cell": 104, "thickness": 1.0, "color": Color(0.45, 0.3, 0.32, 0.24)},
 	"song_bai": {"cell": 96, "thickness": 1.0, "color": Color(0.42, 0.35, 0.26, 0.18)},
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 	"ben_cang_den": {"cell": 128, "thickness": 1.0, "color": Color(0.22, 0.37, 0.48, 0.22)},
 	"pho_bao_ke": {"cell": 108, "thickness": 1.0, "color": Color(0.5, 0.29, 0.26, 0.24)}
 }
@@ -390,7 +347,7 @@ const _PROP_TEXTURES := {
 
 const _ZONE_PROP_TEXTURES := {
 	"khu_tu_tri": [],
-	"kho_hang": [
+		"kho_hang": [
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg",
@@ -455,45 +412,7 @@ func _ready() -> void:
 
 func _on_overhead_layer_draw() -> void:
 	# This function handles elements that must be visible above characters
-	if _active_map_id == "hem_neon":
-		_draw_hem_neon_overhead()
-
-func _draw_hem_neon_overhead() -> void:
-	# Dây điện TRÊN CAO (Vẽ đè lên nhân vật)
-	var end_x := world_size.x
-	
-	# 1. Bó dây điện chằng chịt chạy dọc theo dãy nhà ống (Background)
-	# Vẽ khoảng y=710 (chân nhà) hoặc y=140-500 (thân nhà)
-	for i in range(8):
-		var wy := 150.0 + i * 45.0
-		# Dây hơi chùng nhẹ nhưng không quá loạn
-		_draw_sagging_wire(-50, end_x + 50, wy, 8.0, Color(0.02, 0.02, 0.02, 0.95))
-	
-	# 2. Dây nối TRỰC TIẾP từ cột điện (Top) băng qua đường xuống mái hiên (Bottom)
-	# Tạo cảm giác dây chăng ngang phố
-	for i in range(4):
-		var px := 150.0 + i * 600.0
-		# Nối từ xà cột (h ~ 150) xuống mái hiên foreground (y ~ 1220)
-		draw_line(Vector2(px, 150), Vector2(px + 400, 1220), Color(0.05, 0.05, 0.05, 0.75), 2.0)
-		draw_line(Vector2(px + 20, 160), Vector2(px - 100, 1220), Color(0.08, 0.08, 0.08, 0.6), 1.5)
-
-	# 3. Bức tường chặn cuối đường (Ngõ Cụt)
-	_draw_alley_end_wall()
-
-func _draw_alley_end_wall() -> void:
-	var end_x := world_size.x - 40.0
-	# Tường bê tông cũ có rêu
-	draw_rect(Rect2(end_x, 0, 40, world_size.y), Color(0.4, 0.38, 0.35), true)
-	# Vết bẩn/Rêu
-	draw_rect(Rect2(end_x, 400, 40, 200), Color(0.2, 0.3, 0.2, 0.3), true)
-	
-	# Biển "NGÕ CỤT" (Dọc tường)
-	_draw_alley_sign(Rect2(end_x - 35, 300, 35, 120), Color(0.8, 0.1, 0.1), "NGO CUT", Color.WHITE)
-	
-	# Bó dây điện tụ về trạm biến áp/hộp phân phối cuối ngõ
-	for i in range(20):
-		draw_line(Vector2(end_x - 300, 100 + i * 40), Vector2(end_x, 400 + i * 12), Color(0.02, 0.02, 0.02, 0.9), 1.5)
-
+	pass
 
 func get_entry_point() -> Vector2:
 	return entry_point
@@ -1128,7 +1047,6 @@ func _draw_khu_tu_tri_cluster_sprites() -> void:
 		draw_texture_rect(tex, target_rect, false, Color(1.0, 1.0, 1.0, 0.98))
 
 
-<<<<<<< HEAD
 func _draw_khu_tu_tri_vehicle_sprites() -> void:
 	for entry in _KHU_TU_TRI_VEHICLE_TEXTURES:
 		if !(entry is Dictionary):
@@ -1141,36 +1059,6 @@ func _draw_khu_tu_tri_vehicle_sprites() -> void:
 		if tex == null:
 			continue
 		draw_texture_rect(tex, draw_rect_value as Rect2, false, Color.WHITE)
-=======
-func _draw_ngo_an_choi_vehicle_sprites() -> void:
-	# Phân bổ siêu xe sang HAI BÊN đường (Top & Bottom)
-	var vehicle_positions := [
-		# Phía trên (sát vỉa hè trên)
-		Vector2(300, 750), 
-		Vector2(900, 760),
-		Vector2(1600, 745),
-		Vector2(2200, 755),
-		# Phía dưới (sát vỉa hè dưới)
-		Vector2(600, 1160),
-		Vector2(1250, 1180),
-		Vector2(1900, 1150),
-		Vector2(2500, 1170)
-	]
-	
-	var colors: Array[Color] = [
-		Color(1, 0.1, 0.1), Color(0.2, 1, 0.2), Color(1, 0.8, 0.1), Color(0.8, 0.1, 1),
-		Color(0.1, 0.9, 1.0), Color(1, 0.5, 0.1), Color(1, 1, 1), Color(0.2, 0.2, 0.2)
-	]
-	var neon_colors: Array[Color] = [
-		Color(1, 0.1, 0.1, 0.6), Color(0.1, 1, 0.1, 0.6), Color(1, 1, 0, 0.6), Color(1, 0, 1, 0.6),
-		Color(0, 1, 1, 0.6), Color(1, 0.5, 0, 0.6), Color(1, 1, 1, 0.6), Color(0.5, 0.5, 1, 0.6)
-	]
-	
-	for i in range(vehicle_positions.size()):
-		var flip := (i < 4) # Phía trên quay mặt một hướng, phía dưới hướng ngược lại
-		_draw_supercar(vehicle_positions[i], colors[i], neon_colors[i], flip)
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
-
 
 func _draw_vietnam_tube_houses_background() -> void:
 	# Dãy nhà ống (Background) với các hẻm nhỏ xen kẽ
@@ -1847,7 +1735,6 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# ══════════════════════════════════════════════════════
 		# KHU TU TRI — hẻm sáng kiểu hub, nhà ống chen nhau và đồ đạc dân sinh
 		# ══════════════════════════════════════════════════════
-<<<<<<< HEAD
 		"khu_tu_tri":
 			# ── nền hẻm sáng ấm, nhấn cảm giác ngõ hẹp có ánh nắng lọt xuống ──
 			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.88, 0.83, 0.76), true)
@@ -1858,28 +1745,6 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			draw_colored_polygon(PackedVector2Array([
 				Vector2(1520, 0), Vector2(2100, 0), Vector2(1880, 520), Vector2(1610, 520)
 			]), Color(0.45, 0.28, 0.18, 0.08))
-=======
-		"hem_neon":
-			# ── Nền hẻm (Sáng nắng nhẹ) ──
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.9, 0.88, 0.84), true)
-			
-			# 0. Biển hiệu treo đầu hẻm (To và nổi bật)
-			_draw_alley_sign(Rect2(60, 120, 300, 80), Color(0.8, 0.1, 0.1), "NGÕ ĂN CHƠI", Color.WHITE)
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
-
-			# 1. Vẽ dãy NHÀ ỐNG phong cách VN ở phía sau (TOP)
-			_draw_vietnam_tube_houses_background()
-			
-			# 2. LÒNG ĐƯỜNG RỘNG (Middle) - Phố phường VN
-			var street_y := 750.0
-			var street_h := 400.0
-			_draw_detailed_road(Rect2(0, street_y, world_size.x, street_h), Color(0.35, 0.35, 0.38), Color(0.8, 0.8, 0.6, 0.4), Color(0.9, 0.8, 0.5))
-			
-			# Vỉa hè trên & dưới
-			draw_rect(Rect2(0, street_y - 40, world_size.x, 40), Color(0.6, 0.6, 0.62), true)
-			draw_rect(Rect2(0, street_y + street_h, world_size.x, 60), Color(0.55, 0.55, 0.57), true)
-
-<<<<<<< HEAD
 			# ── 4 mặt tiền riêng của khu: thấp hơn, có tầng trệt rõ ràng và không che hết màn hình ──
 			_draw_khu_tu_tri_cluster_sprites()
 			_draw_alley_sign(Rect2(92, 572, 150, 38), Color(0.77, 0.43, 0.27), "COM BINH DAN", Color(0.99, 0.94, 0.84))
@@ -1905,13 +1770,29 @@ func _draw_map_environment(palette: Dictionary) -> void:
 
 			# ── xe đỗ ven lề, nhỏ hơn để không nuốt nhân vật ──
 			_draw_khu_tu_tri_vehicle_sprites()
-=======
+
+		# ── Nền hẻm (Sáng nắng nhẹ) ──
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.9, 0.88, 0.84), true)
+			
+			# 0. Biển hiệu treo đầu hẻm (To và nổi bật)
+			_draw_alley_sign(Rect2(60, 120, 300, 80), Color(0.8, 0.1, 0.1), "NGÕ ĂN CHƠI", Color.WHITE)
+
+			# 1. Vẽ dãy NHÀ ỐNG phong cách VN ở phía sau (TOP)
+			_draw_vietnam_tube_houses_background()
+			
+			# 2. LÒNG ĐƯỜNG RỘNG (Middle) - Phố phường VN
+			var street_y := 750.0
+			var street_h := 400.0
+			_draw_detailed_road(Rect2(0, street_y, world_size.x, street_h), Color(0.35, 0.35, 0.38), Color(0.8, 0.8, 0.6, 0.4), Color(0.9, 0.8, 0.5))
+			
+			# Vỉa hè trên & dưới
+			draw_rect(Rect2(0, street_y - 40, world_size.x, 40), Color(0.6, 0.6, 0.62), true)
+			draw_rect(Rect2(0, street_y + street_h, world_size.x, 60), Color(0.55, 0.55, 0.57), true)
+
 			# 3. Phụ kiện & Siêu xe
-			_draw_ngo_an_choi_vehicle_sprites()
 			
 			for px in [150.0, 750.0, 1350.0, 1950.0]:
 				_draw_vn_pole_with_junction_box(Vector2(px, street_y - 10))
->>>>>>> 04baba3335392bdbc8bcb9198dc94840aa589113
 
 			# Phân bổ vật dụng ở cả 2 bên đường
 			_draw_street_food_cart(Vector2(450, street_y + 20))           # Top side
@@ -2255,30 +2136,6 @@ func _draw_circle_fancy_lamp(pos: Vector2, col: Color) -> void:
 	draw_circle(pos, 6.0, col)
 	draw_circle(pos, 18.0, glw)
 	draw_circle(pos, 32.0, Color(glw.r, glw.g, glw.b, 0.1))
-
-func _draw_ngo_an_choi_vehicle_with_effects() -> void:
-	for entry in _NGO_AN_CHOI_VEHICLE_TEXTURES:
-		var tex_path: String = entry.get("path", "")
-		var r: Rect2 = entry.get("rect", Rect2())
-		var tex := _get_prop_tex(tex_path)
-		if tex:
-			# Neon Underglow
-			var glow_col := Color(0.3, 0.6, 1.0, 0.25)
-			if "reu" in tex_path: glow_col = Color(0.4, 1.0, 0.4, 0.25)
-			elif "tai" in tex_path: glow_col = Color(1.0, 0.5, 0.3, 0.25)
-			
-			draw_rect(Rect2(r.position.x + 10, r.end.y - 5, r.size.x - 20, 12), glow_col, true)
-			draw_texture_rect(tex, r, false, Color.WHITE)
-			
-			# Đèn pha (Headlights)
-			var head_pos := Vector2(r.position.x, r.position.y + r.size.y * 0.6)
-			var head_pts := PackedVector2Array([
-				head_pos,
-				head_pos + Vector2(-80, -30),
-				head_pos + Vector2(-80, 40)
-			])
-			draw_colored_polygon(head_pts, Color(1, 1, 0.8, 0.1))
-
 
 func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 	# Ground-contact shadow and soft drop shadow

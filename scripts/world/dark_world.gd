@@ -93,6 +93,22 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(836, 650, 114, 56),
 		Rect2(1328, 648, 112, 56),
 		Rect2(1654, 650, 114, 56)
+	],
+	"kho_hang": [
+		Rect2(10, 54, 210, 240),     # Tòa nhà trái - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
+		Rect2(1965, 54, 210, 240),   # Tòa nhà phải - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
+		# Container phía Bắc (Khớp với chiều cao vẽ 180px)
+		Rect2(460, 40, 280, 180),
+		Rect2(760, 40, 280, 180),
+		Rect2(1080, 40, 280, 180),
+		Rect2(1400, 40, 280, 180),
+		Rect2(1680, 40, 260, 180),
+		# Container phía Nam (Khớp với chiều cao vẽ 200px)
+		Rect2(460, 1100, 300, 200),
+		Rect2(800, 1100, 300, 200),
+		Rect2(1140, 1100, 280, 200),
+		Rect2(1460, 1100, 280, 200),
+		Rect2(1760, 1100, 260, 200)
 	]
 }
 
@@ -281,10 +297,7 @@ const MAP_BOSS_TEXTURES := {
 		"res://assets/art/darkworld_chars/boss_song_bai.svg",
 		"res://assets/art/darkworld_chars/song_bai_suit.svg"
 	],
-	"ben_cang_den": [
-		"res://assets/art/darkworld_chars/boss_ben_cang.svg",
-		"res://assets/art/darkworld_chars/ben_cang_sniper.svg"
-	],
+	"ben_cang_den": ["res://assets/art/darkworld_chars/boss_ben_cang.svg"],
 	"pho_bao_ke": [
 		"res://assets/art/darkworld_chars/boss_pho_bao_ke.svg",
 		"res://assets/art/darkworld_chars/pho_bao_ke_collector.svg"
@@ -1137,6 +1150,24 @@ func _draw_electric_fence(from_x: float, to_x: float, y: float, col: Color) -> v
 		draw_line(Vector2(x + 2, y + 8), Vector2(x + 8, y - 2), Color(0.9, 0.96, 0.5, 0.5), 1.0)
 		x += step
 
+## Vẽ xe nâng (forklift) công nghiệp
+func _draw_forklift(rect: Rect2, body_color: Color) -> void:
+	# Thân xe chính
+	draw_rect(rect, body_color, true)
+	# Đối trọng phía sau (màu đậm hơn)
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x * 0.3, rect.size.y), body_color.darkened(0.2), true)
+	# Khung bảo vệ (roll cage)
+	draw_rect(Rect2(rect.position.x + rect.size.x * 0.2, rect.position.y + 2, rect.size.x * 0.5, rect.size.y - 4), Color(0.1, 0.1, 0.1, 0.4), false, 1.5)
+	# Cổng nâng (mast) ở phía trước
+	var mast_x := rect.position.x + rect.size.x * 0.8
+	draw_rect(Rect2(mast_x, rect.position.y - 2, 6, rect.size.y + 4), Color(0.15, 0.15, 0.15), true)
+	# Càng nâng (forks)
+	draw_line(Vector2(mast_x + 6, rect.position.y + 8), Vector2(mast_x + 24, rect.position.y + 8), Color(0.2, 0.2, 0.2), 2.0)
+	draw_line(Vector2(mast_x + 6, rect.end.y - 8), Vector2(mast_x + 24, rect.end.y - 8), Color(0.2, 0.2, 0.2), 2.0)
+	# Bánh xe
+	draw_circle(Vector2(rect.position.x + 15, rect.end.y), 4.0, Color(0.05, 0.05, 0.05))
+	draw_circle(Vector2(rect.end.x - 15, rect.end.y), 4.0, Color(0.05, 0.05, 0.05))
+
 ## Vẽ nhiều quầy chợ liên tiếp theo hàng ngang
 func _draw_market_row(start_x: float, y: float, count: int, body_col: Color, canopy_col: Color) -> void:
 	for i in count:
@@ -1266,14 +1297,7 @@ func _draw_spotlight(pos: Vector2, col: Color) -> void:
 	draw_circle(pos, 5.0, col.lightened(0.6))
 	draw_arc(pos, 8.0, 0, PI, 10, Color(0.1, 0.1, 0.1), 3.0)
 
-## Vẽ khu container với viền sắt và số thùng
-func _draw_container_block(rect: Rect2, col: Color) -> void:
-	_draw_container_stack(rect, col)
-	# số thùng (ID nhãn)
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(8, 24), "CTR-%02d" % (int(rect.position.x) % 99),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.88, 0.88, 0.88, 0.6))
-	# đèn báo hiệu đỏ góc
-	draw_circle(rect.position + Vector2(rect.size.x - 10, 10), 5.0, Color(0.9, 0.25, 0.25))
+
 
 ## Vẽ ô cờ bạc / nền casino
 func _draw_casino_floor(rect: Rect2, col_a: Color, col_b: Color) -> void:
@@ -1367,34 +1391,41 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# ══════════════════════════════════════════════════════
 		"kho_hang":
 			# nền nhà kho + đường nội bộ
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.11, 0.12, 0.15), true)
-			_draw_street_with_sidewalk(610, 115, Color(0.17, 0.18, 0.2), Color(0.7, 0.68, 0.54), Color(0.82, 0.76, 0.58))
-			# tòa nhà điều hành hai đầu
-			_draw_building(Rect2(0, 0, 440, 340), Color(0.22, 0.23, 0.28), Color(0.3, 0.32, 0.38))
-			_draw_building(Rect2(1960, 0, 440, 340), Color(0.2, 0.22, 0.27), Color(0.28, 0.3, 0.36))
-			# hàng container trên (phía bắc)
-			_draw_container_block(Rect2(460, 100, 280, 180), Color(0.5, 0.32, 0.26))
-			_draw_container_block(Rect2(760, 100, 280, 180), Color(0.26, 0.44, 0.54))
-			_draw_container_block(Rect2(1080, 100, 280, 180), Color(0.36, 0.46, 0.28))
-			_draw_container_block(Rect2(1400, 100, 280, 180), Color(0.52, 0.42, 0.26))
-			_draw_container_block(Rect2(1680, 100, 260, 180), Color(0.3, 0.38, 0.52))
-			# hàng container dưới (phía nam)
-			_draw_container_block(Rect2(460, 940, 300, 200), Color(0.44, 0.3, 0.24))
-			_draw_container_block(Rect2(800, 940, 300, 200), Color(0.24, 0.4, 0.52))
-			_draw_container_block(Rect2(1140, 940, 280, 200), Color(0.34, 0.44, 0.26))
-			_draw_container_block(Rect2(1460, 940, 280, 200), Color(0.5, 0.4, 0.24))
-			_draw_container_block(Rect2(1760, 940, 260, 200), Color(0.28, 0.36, 0.5))
-			# cần cẩu 2 cái
-			_draw_crane_arm(Vector2(780, 300), Color(0.58, 0.64, 0.74))
-			_draw_crane_arm(Vector2(1540, 300), Color(0.54, 0.6, 0.7))
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.12, 0.13, 0.16), true)
+			_draw_street_with_sidewalk(610, 115, Color(0.18, 0.19, 0.22), Color(0.72, 0.70, 0.56), Color(0.85, 0.78, 0.6))
+
+			# === BÓNG TỐI DI CHUYỂN ĐỘC LẬP (Đã gỡ bỏ vì gây ra "lỗ") ===
+			# var t := Time.get_ticks_msec() * 0.001
+			# ...
+
+			# === CONTAINER BLOCKS (Giữ lại vị trí zone nhưng vẽ chi tiết hơn) ===
+			# Hàng container Bắc
+			_draw_container_block(Rect2(460, 40, 280, 180), Color(0.5, 0.32, 0.26))
+			_draw_container_block(Rect2(760, 40, 280, 180), Color(0.26, 0.44, 0.54))
+			_draw_container_block(Rect2(1080, 40, 280, 180), Color(0.36, 0.46, 0.28))
+			_draw_container_block(Rect2(1400, 40, 280, 180), Color(0.52, 0.42, 0.26))
+			_draw_container_block(Rect2(1680, 40, 260, 180), Color(0.3, 0.38, 0.52))
+
+			# Hàng container Nam
+			_draw_container_block(Rect2(460, 1100, 300, 200), Color(0.44, 0.3, 0.24))
+			_draw_container_block(Rect2(800, 1100, 300, 200), Color(0.24, 0.4, 0.52))
+			_draw_container_block(Rect2(1140, 1100, 280, 200), Color(0.34, 0.44, 0.26))
+			_draw_container_block(Rect2(1460, 1100, 280, 200), Color(0.5, 0.4, 0.24))
+			_draw_container_block(Rect2(1760, 1100, 260, 200), Color(0.28, 0.36, 0.5))
+
+			# === TOÀ NHÀ VĂN PHÒNG (TRẢ LẠI 2 BÊN) ===
+			_draw_building(Rect2(4, 54, 220, 240), Color(0.18, 0.16, 0.22), Color(0.28, 0.26, 0.32))
+			_draw_building(Rect2(1960, 54, 220, 240), Color(0.18, 0.16, 0.22), Color(0.28, 0.26, 0.32))
+
 			# xe nâng, xe tải
-			_draw_vehicle(Rect2(540, 650, 120, 52), Color(0.78, 0.58, 0.32))
-			_draw_vehicle(Rect2(860, 650, 130, 52), Color(0.5, 0.62, 0.82))
-			_draw_vehicle(Rect2(1380, 650, 120, 52), Color(0.72, 0.34, 0.26))
-			_draw_vehicle(Rect2(1700, 650, 130, 52), Color(0.32, 0.52, 0.72))
+			# Xe nâng lân cận đường bến
+			_draw_forklift(Rect2(540, 650, 80, 40), Color(0.78, 0.58, 0.32))
+			_draw_forklift(Rect2(860, 650, 80, 40), Color(0.5, 0.62, 0.82))
+			_draw_forklift(Rect2(1380, 650, 80, 40), Color(0.72, 0.34, 0.26))
+			_draw_forklift(Rect2(1700, 650, 80, 40), Color(0.32, 0.52, 0.72))
 			# hàng rào điện bảo vệ kho
-			_draw_electric_fence(0, world_size.x, 370, Color(0.56, 0.74, 0.92))
-			_draw_electric_fence(0, world_size.x, 900, Color(0.56, 0.74, 0.92))
+			# _draw_electric_fence(0, world_size.x, 370, Color(0.56, 0.74, 0.92))
+			# _draw_electric_fence(0, world_size.x, 900, Color(0.56, 0.74, 0.92))
 			# đèn kho sáng trắng
 			for lx in [300, 680, 1060, 1440, 1820, 2180]:
 				_draw_lamp(Vector2(lx, 600), Color(0.88, 0.9, 0.94))
@@ -1402,6 +1433,34 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_npc_silhouette(Vector2(700, 590), Color(0.88, 0.82, 0.7))
 			_draw_npc_silhouette(Vector2(1100, 585), Color(0.7, 0.82, 0.92))
 			_draw_npc_silhouette(Vector2(1500, 590), Color(0.84, 0.78, 0.66))
+
+			# === THÊM CHI TIẾT CHO CÁC KHU VỰC TRỐNG (CẢI THIỆN) ===
+			# Di chuyển các chi tiết vào lối đi (Y=820-900) để không đè lên container
+			
+			# Thùng phuy, phế liệu và rác trang trí - Dọc theo lối đi chính
+			for rx in [350, 650, 1000, 1350, 1700, 2050]:
+				draw_rect(Rect2(rx, 820, 30, 40), Color(0.22, 0.22, 0.25), true) # Thùng phuy
+				draw_rect(Rect2(rx + 40, 840, 20, 20), Color(0.35, 0.2, 0.1), true) # Kiện hàng nhỏ
+				# Vẽ thêm một vài đống phế liệu
+				var scrap_pts := PackedVector2Array([
+					Vector2(rx - 20, 870), Vector2(rx + 10, 850), 
+					Vector2(rx + 30, 880), Vector2(rx, 890)
+				])
+				draw_colored_polygon(scrap_pts, Color(0.2, 0.2, 0.2, 0.4))
+			
+			# Xe nâng công nghiệp rải rác ở lối đi
+			_draw_forklift(Rect2(600, 850, 70, 32), Color(0.85, 0.45, 0.1)) # Cam
+			_draw_forklift(Rect2(1200, 820, 70, 32), Color(0.8, 0.7, 0.1)) # Vàng
+			_draw_forklift(Rect2(1900, 860, 70, 32), Color(0.2, 0.5, 0.8)) # Xanh
+			
+			# Thêm các cụm kiện hàng (crates) xếp chồng ở các góc trống
+			for cx in [780, 1280, 1880]:
+				# Kiện to ở dưới
+				draw_rect(Rect2(cx, 840, 50, 50), Color(0.4, 0.3, 0.2), true) 
+				draw_rect(Rect2(cx, 840, 50, 50), Color(0.1, 0.1, 0.1, 0.3), false, 1.5)
+				# Kiện nhỏ chồng lên
+				draw_rect(Rect2(cx + 8, 815, 34, 34), Color(0.45, 0.35, 0.25), true)
+				draw_rect(Rect2(cx + 8, 815, 34, 34), Color(0.1, 0.1, 0.1, 0.2), false, 1.0)
 
 		# ══════════════════════════════════════════════════════
 		# DOJO NGẦM — sàn tập đối xứng, đèn đỏ, kiếm trên tường
@@ -1854,9 +1913,28 @@ func _draw_market_stall(rect: Rect2, body_color: Color, canopy_color: Color) -> 
 
 
 func _draw_lamp(position: Vector2, light_color: Color) -> void:
-	draw_rect(Rect2(position.x - 2.0, position.y - 42.0, 4, 42), Color(0.25, 0.25, 0.28), true)
-	draw_circle(position + Vector2(0, -46), 8.0, light_color)
-	draw_circle(position + Vector2(0, -46), 16.0, Color(light_color.r, light_color.g, light_color.b, 0.22))
+	# Chân đế (Base)
+	draw_rect(Rect2(position.x - 6, position.y - 4, 12, 4), Color(0.15, 0.15, 0.18), true)
+	
+	# Thân cột (Pole)
+	var pole_w := 4.0
+	var pole_h := 48.0
+	draw_rect(Rect2(position.x - pole_w/2, position.y - pole_h, pole_w, pole_h), Color(0.22, 0.22, 0.25), true)
+	
+	# Đầu đèn (Lamp Head / Reflector)
+	var head_y := position.y - pole_h - 4
+	var head_rect := Rect2(position.x - 10, head_y, 20, 8)
+	draw_rect(head_rect, Color(0.28, 0.28, 0.32), true) # Vỏ đèn
+	draw_rect(head_rect, Color(0.1, 0.1, 0.1, 0.3), false, 1.0) # Viền nhẹ
+	
+	# Ánh sáng (Light)
+	var light_pos := Vector2(position.x, head_y + 4)
+	# Hào quang (Glow)
+	draw_circle(light_pos, 24.0, Color(light_color.r, light_color.g, light_color.b, 0.12))
+	draw_circle(light_pos, 12.0, Color(light_color.r, light_color.g, light_color.b, 0.25))
+	# Tim đèn (Bulb)
+	draw_circle(light_pos, 5.0, light_color)
+	draw_circle(light_pos, 2.0, Color(1, 1, 1, 0.8)) # Điểm nhấn sáng trắng
 
 
 func _draw_npc_silhouette(position: Vector2, color: Color) -> void:
@@ -1925,12 +2003,35 @@ func _draw_neon_sign(rect: Rect2, text: String, frame_color: Color) -> void:
 	draw_string(ThemeDB.fallback_font, rect.position + Vector2(16, rect.size.y * 0.72), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, frame_color.lightened(0.5))
 
 
-func _draw_container_stack(rect: Rect2, color: Color) -> void:
-	var row_height: float = rect.size.y * 0.48
-	draw_rect(Rect2(rect.position, Vector2(rect.size.x, row_height)), color, true)
-	draw_rect(Rect2(rect.position + Vector2(0, row_height + 6), Vector2(rect.size.x, row_height - 6)), color.darkened(0.1), true)
-	for x in range(int(rect.position.x) + 14, int(rect.end.x) - 16, 36):
-		draw_line(Vector2(x, rect.position.y + 6), Vector2(x, rect.end.y - 8), color.lightened(0.2), 1.0)
+func _draw_container_block(rect: Rect2, color: Color) -> void:
+	# Ánh xạ màu sang texture cho map kho_hang
+	var tex_name := ""
+	if color.r > 0.45 and color.g < 0.35: tex_name = "container_red.png"
+	elif color.b > 0.5: tex_name = "container_blue.png"
+	elif color.g > 0.4: tex_name = "container_green.png"
+	elif color.r > 0.5 and color.g > 0.4: tex_name = "container_yellow.png"
+	else: tex_name = "container_grey.png"
+	
+	var tex_path := "res://assets/art/props/" + tex_name
+	var tex := _get_prop_tex(tex_path)
+	
+	if tex:
+		# Vẽ bóng đổ mờ bên dưới
+		draw_rect(Rect2(rect.position + Vector2(10, rect.size.y - 10), Vector2(rect.size.x, 20)), Color(0, 0, 0, 0.3), true)
+		# Vẽ texture
+		draw_texture_rect(tex, rect, false)
+		# số thùng (ID nhãn)
+		draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 32), "CTR-%02d" % (int(rect.position.x) % 99),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.7))
+		# đèn báo hiệu đỏ góc
+		draw_circle(rect.position + Vector2(rect.size.x - 12, 12), 4.0, Color(1, 0.2, 0.2))
+	else:
+		# Fallback nếu không có texture
+		var row_height: float = rect.size.y * 0.48
+		draw_rect(Rect2(rect.position, Vector2(rect.size.x, row_height)), color, true)
+		draw_rect(Rect2(rect.position + Vector2(0, row_height + 6), Vector2(rect.size.x, row_height - 6)), color.darkened(0.1), true)
+		for x in range(int(rect.position.x) + 14, int(rect.end.x) - 16, 36):
+			draw_line(Vector2(x, rect.position.y + 6), Vector2(x, rect.end.y - 8), color.lightened(0.2), 1.0)
 
 
 func _draw_dojo_banner(rect: Rect2, color: Color) -> void:
@@ -1987,7 +2088,7 @@ func _draw_stone_garden(rect: Rect2, soil_color: Color, stone_color: Color) -> v
 func _draw() -> void:
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("hem_neon", {}))
 	var bg_color: Color = palette.get("bg", Color(0.1, 0.08, 0.14))
-	var uses_bespoke_background: bool = _active_map_id == "hem_neon"
+	var uses_bespoke_background: bool = ["hem_neon", "kho_hang"].has(_active_map_id)
 	draw_rect(Rect2(Vector2.ZERO, world_size), bg_color, true)
 	var background_texture: Texture2D = _get_map_background_texture(_active_map_id)
 	if background_texture != null:

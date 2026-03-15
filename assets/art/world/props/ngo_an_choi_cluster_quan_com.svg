@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="1000" viewBox="0 0 392 1000">
+  <defs>
+    <linearGradient id="qWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dbc1a2"/>
+      <stop offset="100%" stop-color="#b48763"/>
+    </linearGradient>
+  </defs>
+  <rect width="392" height="1000" fill="#000" opacity="0"/>
+  <polygon points="0,0 360,0 304,1000 0,1000" fill="url(#qWall)"/>
+  <polygon points="0,0 392,0 356,118 0,146" fill="#b97e58"/>
+  <polygon points="36,122 316,122 296,184 48,184" fill="#d98f57"/>
+  <rect x="62" y="140" width="224" height="28" rx="6" fill="#fbefda"/>
+  <text x="174" y="160" text-anchor="middle" font-size="18" font-family="Arial" fill="#7b401c">COM BINH DAN</text>
+
+  <rect x="52" y="210" width="248" height="236" fill="#cda781"/>
+  <rect x="72" y="236" width="72" height="82" fill="#4f3829"/>
+  <rect x="164" y="236" width="72" height="82" fill="#4f3829"/>
+  <rect x="78" y="242" width="24" height="18" fill="#e9f1fb" opacity="0.74"/>
+  <rect x="112" y="242" width="24" height="18" fill="#e9f1fb" opacity="0.74"/>
+  <rect x="170" y="242" width="24" height="18" fill="#e9f1fb" opacity="0.74"/>
+  <rect x="204" y="242" width="24" height="18" fill="#e9f1fb" opacity="0.74"/>
+  <rect x="88" y="340" width="112" height="14" fill="#9c6f4d"/>
+  <rect x="102" y="354" width="84" height="8" fill="#7d5c43"/>
+  <rect x="228" y="256" width="40" height="96" fill="#b58f6b"/>
+  <rect x="236" y="266" width="24" height="58" fill="#6f4f38"/>
+
+  <polygon points="42,480 286,480 266,528 58,528" fill="#c96f45"/>
+  <rect x="54" y="528" width="228" height="292" fill="#c59e78"/>
+  <rect x="74" y="552" width="90" height="182" fill="#5f4330"/>
+  <rect x="178" y="552" width="88" height="182" fill="#6b4d38"/>
+  <rect x="96" y="574" width="46" height="26" fill="#f7e2b7"/>
+  <rect x="190" y="574" width="54" height="26" fill="#efe6d4"/>
+  <rect x="82" y="756" width="168" height="34" fill="#8a5d3d"/>
+  <rect x="84" y="806" width="42" height="18" fill="#9a7a58"/>
+  <rect x="132" y="806" width="42" height="18" fill="#9a7a58"/>
+  <rect x="180" y="806" width="42" height="18" fill="#9a7a58"/>
+  <circle cx="288" cy="610" r="16" fill="#5b934c"/>
+  <circle cx="304" cy="596" r="14" fill="#6ea359"/>
+  <rect x="286" y="620" width="22" height="18" fill="#7d573b"/>
+
+  <polygon points="18,820 264,820 226,1000 0,1000" fill="#9d795b"/>
+  <rect x="308" y="194" width="54" height="300" fill="#bb9471"/>
+  <rect x="320" y="210" width="28" height="180" fill="#684733"/>
+</svg>

@@ -1,106 +1,115 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1400" viewBox="0 0 2400 1400">
   <defs>
-    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#17152D"/>
-      <stop offset="42%" stop-color="#241B3E"/>
-      <stop offset="100%" stop-color="#341F37"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b8d7ef"/>
+      <stop offset="55%" stop-color="#dae6ef"/>
+      <stop offset="100%" stop-color="#f3e7d1"/>
     </linearGradient>
-    <linearGradient id="fogBand" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FF78C8" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#FF78C8" stop-opacity="0"/>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9b8a79"/>
+      <stop offset="100%" stop-color="#6e5e4f"/>
     </linearGradient>
-    <linearGradient id="cityGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#54DFFF" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#54DFFF" stop-opacity="0"/>
+    <linearGradient id="leftWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d9c2a3"/>
+      <stop offset="100%" stop-color="#b08666"/>
+    </linearGradient>
+    <linearGradient id="rightWall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d2b596"/>
+      <stop offset="100%" stop-color="#9f7559"/>
+    </linearGradient>
+    <linearGradient id="sidewalk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d9cab1"/>
+      <stop offset="100%" stop-color="#baa88a"/>
     </linearGradient>
     <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0D0912" flood-opacity="0.34"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#6e5842" flood-opacity="0.22"/>
     </filter>
   </defs>
 
-  <style>
-    .thin { stroke: #251C30; stroke-width: 4; stroke-linecap: round; fill: none; }
-    .soft { stroke: #31243F; stroke-width: 2; stroke-linecap: round; fill: none; opacity: 0.55; }
-  </style>
+  <rect width="2400" height="1400" fill="url(#sky)"/>
+  <rect y="96" width="2400" height="210" fill="#fff0d6" opacity="0.32"/>
 
-  <rect x="0" y="0" width="2400" height="1400" fill="url(#sky)"/>
-  <rect x="0" y="180" width="2400" height="360" fill="url(#fogBand)"/>
-
-  <ellipse cx="1200" cy="410" rx="540" ry="120" fill="#FF5FAF" opacity="0.10"/>
-  <ellipse cx="1220" cy="480" rx="700" ry="160" fill="#54DFFF" opacity="0.08"/>
-  <ellipse cx="1180" cy="610" rx="860" ry="140" fill="#FFD36A" opacity="0.05"/>
-
-  <g opacity="0.82" filter="url(#softShadow)">
-    <rect x="734" y="180" width="76" height="290" fill="#2B2340"/>
-    <rect x="822" y="148" width="104" height="322" fill="#31274B"/>
-    <rect x="940" y="206" width="82" height="264" fill="#281F3C"/>
-    <rect x="1040" y="122" width="138" height="348" fill="#342953"/>
-    <rect x="1192" y="170" width="84" height="300" fill="#2A223E"/>
-    <rect x="1290" y="132" width="118" height="338" fill="#33294F"/>
-    <rect x="1422" y="190" width="88" height="280" fill="#2B2340"/>
-    <rect x="1524" y="156" width="92" height="314" fill="#31274B"/>
-
-    <rect x="100" y="250" width="100" height="220" fill="#231B35" opacity="0.72"/>
-    <rect x="224" y="210" width="138" height="260" fill="#271E3B" opacity="0.74"/>
-    <rect x="2030" y="228" width="120" height="242" fill="#231B35" opacity="0.72"/>
-    <rect x="2174" y="186" width="92" height="284" fill="#271E3B" opacity="0.74"/>
+  <g opacity="0.58">
+    <rect x="84" y="120" width="118" height="156" fill="#ccb398"/>
+    <rect x="224" y="102" width="162" height="178" fill="#cfb69b"/>
+    <rect x="688" y="128" width="104" height="152" fill="#c7ad93"/>
+    <rect x="812" y="110" width="154" height="176" fill="#d0b59a"/>
+    <rect x="1438" y="130" width="112" height="150" fill="#c7ad92"/>
+    <rect x="1570" y="112" width="158" height="180" fill="#d0b59a"/>
+    <rect x="2018" y="122" width="120" height="154" fill="#c8af94"/>
+    <rect x="2162" y="104" width="148" height="176" fill="#d2b79d"/>
   </g>
 
-  <g opacity="0.5">
-    <rect x="752" y="214" width="14" height="12" rx="3" fill="#54DFFF"/>
-    <rect x="844" y="186" width="22" height="10" rx="3" fill="#FF78C8"/>
-    <rect x="1082" y="164" width="28" height="10" rx="3" fill="#FFD36A"/>
-    <rect x="1312" y="176" width="20" height="10" rx="3" fill="#54DFFF"/>
-    <rect x="1452" y="224" width="18" height="10" rx="3" fill="#FF78C8"/>
-    <rect x="2054" y="266" width="18" height="10" rx="3" fill="#54DFFF"/>
-    <rect x="248" y="244" width="18" height="10" rx="3" fill="#FF78C8"/>
+  <path d="M0 290 C260 252, 538 306, 840 276 C1120 248, 1410 300, 1716 272 C1944 252, 2172 286, 2400 264 L2400 560 L0 560 Z" fill="#cfb08f"/>
+  <path d="M0 342 C302 318, 582 354, 852 332 C1142 308, 1452 356, 1728 330 C1960 310, 2184 346, 2400 324 L2400 570 L0 570 Z" fill="#c5a684" opacity="0.94"/>
+
+  <polygon points="0,404 454,404 364,1400 0,1400" fill="url(#leftWall)" filter="url(#softShadow)"/>
+  <polygon points="0,404 570,404 490,1400 0,1400" fill="#c29f7f" opacity="0.34"/>
+  <polygon points="1946,404 2400,404 2400,1400 2034,1400" fill="url(#rightWall)" filter="url(#softShadow)"/>
+  <polygon points="1826,404 2400,404 2400,1400 1912,1400" fill="#b68d6d" opacity="0.36"/>
+
+  <polygon points="568,404 1832,404 1632,1400 772,1400" fill="url(#road)"/>
+  <polygon points="502,404 568,404 772,1400 626,1400" fill="url(#sidewalk)"/>
+  <polygon points="1832,404 1898,404 1778,1400 1632,1400" fill="url(#sidewalk)"/>
+
+  <g opacity="0.28">
+    <polygon points="576,512 1826,512 1768,562 622,562" fill="#ede2d2"/>
+    <polygon points="604,670 1796,670 1748,716 648,716" fill="#c4b39c"/>
+    <polygon points="632,836 1768,836 1728,878 670,878" fill="#ebe0cf"/>
+    <polygon points="662,1002 1740,1002 1702,1042 698,1042" fill="#c4b39c"/>
   </g>
 
-  <g opacity="0.35">
-    <rect x="0" y="640" width="2400" height="180" fill="url(#cityGlow)"/>
-    <ellipse cx="920" cy="744" rx="280" ry="64" fill="#54DFFF" opacity="0.10"/>
-    <ellipse cx="1540" cy="752" rx="320" ry="72" fill="#FF78C8" opacity="0.08"/>
-    <ellipse cx="1210" cy="784" rx="420" ry="84" fill="#FFD36A" opacity="0.06"/>
+  <g opacity="0.32" stroke="#5f5041" stroke-width="4">
+    <line x1="1200" y1="424" x2="1200" y2="1400"/>
+    <line x1="1102" y1="424" x2="1020" y2="1400"/>
+    <line x1="1298" y1="424" x2="1382" y2="1400"/>
   </g>
 
-  <g opacity="0.22">
-    <path d="M 0 842 C 280 800, 520 862, 820 828 C 1040 802, 1280 858, 1540 826 C 1780 796, 2060 850, 2400 820 L 2400 1010 L 0 1010 Z" fill="#1D1626"/>
-    <path d="M 0 920 C 300 888, 620 944, 860 918 C 1140 888, 1430 948, 1710 920 C 1940 896, 2180 936, 2400 910 L 2400 1090 L 0 1090 Z" fill="#22192C"/>
+  <g opacity="0.18">
+    <polygon points="430,0 1034,0 862,560 518,560" fill="#fff7dd"/>
+    <polygon points="1524,0 2120,0 1910,532 1628,532" fill="#5b412f"/>
   </g>
 
-  <g>
-    <path d="M 0 276 C 380 238, 760 232, 1140 260 C 1490 286, 1840 284, 2400 238" class="thin"/>
-    <path d="M 0 328 C 420 298, 840 292, 1220 324 C 1580 356, 1910 350, 2400 306" class="soft"/>
-    <path d="M 320 392 C 760 344, 1180 342, 1760 378 C 1970 392, 2160 392, 2400 370" class="soft"/>
+  <g fill="#815844" opacity="0.82">
+    <rect x="94" y="488" width="70" height="136" rx="8"/>
+    <rect x="198" y="520" width="96" height="168" rx="8"/>
+    <rect x="320" y="484" width="78" height="144" rx="8"/>
+    <rect x="1990" y="490" width="74" height="138" rx="8"/>
+    <rect x="2098" y="520" width="96" height="166" rx="8"/>
+    <rect x="2222" y="486" width="78" height="140" rx="8"/>
   </g>
 
-  <g opacity="0.2">
-    <line x1="150" y1="70" x2="148" y2="118" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="290" y1="54" x2="286" y2="108" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="470" y1="84" x2="466" y2="138" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="640" y1="38" x2="636" y2="92" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="930" y1="72" x2="926" y2="132" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="1140" y1="44" x2="1136" y2="102" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="1320" y1="64" x2="1316" y2="126" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="1490" y1="36" x2="1486" y2="96" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="1730" y1="88" x2="1726" y2="146" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="1910" y1="52" x2="1906" y2="106" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="2120" y1="32" x2="2116" y2="90" stroke="#FFFFFF" stroke-width="2"/>
-    <line x1="2260" y1="78" x2="2256" y2="138" stroke="#FFFFFF" stroke-width="2"/>
+  <g fill="#f0e7d7" opacity="0.7">
+    <rect x="106" y="500" width="44" height="18" rx="4"/>
+    <rect x="220" y="534" width="54" height="18" rx="4"/>
+    <rect x="334" y="500" width="42" height="18" rx="4"/>
+    <rect x="2002" y="502" width="46" height="18" rx="4"/>
+    <rect x="2118" y="534" width="52" height="18" rx="4"/>
+    <rect x="2236" y="500" width="42" height="18" rx="4"/>
   </g>
 
-  <g opacity="0.36">
-    <circle cx="202" cy="126" r="2" fill="#FFFFFF"/>
-    <circle cx="442" cy="92" r="2" fill="#FFFFFF"/>
-    <circle cx="706" cy="118" r="2" fill="#FFFFFF"/>
-    <circle cx="964" cy="86" r="2" fill="#FFFFFF"/>
-    <circle cx="1214" cy="110" r="2" fill="#FFFFFF"/>
-    <circle cx="1518" cy="96" r="2" fill="#FFFFFF"/>
-    <circle cx="1774" cy="118" r="2" fill="#FFFFFF"/>
-    <circle cx="2056" cy="102" r="2" fill="#FFFFFF"/>
+  <g opacity="0.6" stroke="#3a2f2a" stroke-width="4" stroke-linecap="round">
+    <path d="M22 176 C520 198, 928 186, 1304 174 C1714 160, 2038 176, 2380 198" fill="none"/>
+    <path d="M84 224 C530 250, 984 238, 1390 228 C1774 218, 2102 230, 2328 246" fill="none"/>
   </g>
 
-  <rect x="0" y="0" width="180" height="1400" fill="#120E18" opacity="0.18"/>
-  <rect x="2220" y="0" width="180" height="1400" fill="#120E18" opacity="0.18"/>
-  <rect x="0" y="0" width="2400" height="96" fill="#120E18" opacity="0.18"/>
+  <g opacity="0.78">
+    <polygon points="496,422 686,422 666,468 512,470" fill="#d08d5b"/>
+    <polygon points="1118,434 1326,434 1302,486 1138,484" fill="#a44d3d"/>
+    <polygon points="1756,418 1946,418 1926,462 1772,460" fill="#64746e"/>
+  </g>
+
+  <g opacity="0.22" fill="#ffffff">
+    <ellipse cx="1200" cy="420" rx="520" ry="74"/>
+    <ellipse cx="1200" cy="500" rx="720" ry="70" fill="#fff4de"/>
+  </g>
+
+  <g opacity="0.34">
+    <rect x="706" y="744" width="128" height="12" fill="#ebdcc2"/>
+    <rect x="1040" y="752" width="140" height="12" fill="#ebdcc2"/>
+    <rect x="1438" y="744" width="132" height="12" fill="#ebdcc2"/>
+  </g>
+
+  <rect width="160" height="1400" fill="#fff4de" opacity="0.14"/>
+  <rect x="2240" width="160" height="1400" fill="#f2dfc7" opacity="0.14"/>
 </svg>

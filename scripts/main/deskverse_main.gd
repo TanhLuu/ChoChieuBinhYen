@@ -732,7 +732,7 @@ func _process(delta: float) -> void:
 		_auto_save_timer = AUTO_SAVE_INTERVAL
 	_update_boss_hud()
 	if _map_select_open:
-		hint_label.text = "🌀 Chọn bản đồ Dị Giới - Enter/Space để vào, E để đóng"
+		hint_label.text = "🌀 Chọn bản đồ Địa bàn băng đảng - Enter/Space để vào, E để đóng"
 		_fit_top_cards()
 		return
 	if _dino_game_open:
@@ -1011,7 +1011,7 @@ func _enter_dark_world() -> void:
 	_update_camera_limits(dark_world.world_size)
 	_spawn_darkworld_enemies()
 	_update_hud()
-	_show_top_notice("🌌 Dị Giới: %s" % dark_world.get_active_map_name(), 1.4)
+	_show_top_notice("🌌 Địa bàn băng đảng: %s" % dark_world.get_active_map_name(), 1.4)
 	if !_is_restoring_save:
 		_save_game(false)
 
@@ -1387,7 +1387,7 @@ func _update_hud() -> void:
 		return
 
 	var combat_power: int = _get_combat_power()
-	var world_name: String = "Dị giới"
+	var world_name: String = "Địa bàn băng đảng"
 	if run_manager.current_world == "hub":
 		world_name = "Chợ chiều"
 	elif run_manager.current_world == "darkworld" and dark_world != null:
@@ -2340,7 +2340,7 @@ func _get_tea_bulk_buy_fun_line(amount: int, item_key: String) -> String:
 func _get_butcher_fun_chat() -> String:
 	var talks: Array[String] = [
 		"Bạn: Anh ơi thịt nay tươi không ạ?\nAnh Hàng Thịt: Tươi hơn cả tin nhắn người yêu cũ luôn em ơi 😄\nBạn: Vậy cho em miếng ngon nhất!\nAnh Hàng Thịt: Miếng ngon nhất thì anh để sẵn cho khách đẹp trai rồi!",
-		"Bạn: Anh ơi em nhìn em có hợp nghề bán thịt không?\nAnh Hàng Thịt: Hợp chứ, đứng phụ anh 2 hôm là cơ tay to hơn đi gym luôn!\nBạn: Nghe hơi căng anh nhỉ...\nAnh Hàng Thịt: Kệ, mạnh lên để vào Dị Giới đấm cho đã!",
+		"Bạn: Anh ơi em nhìn em có hợp nghề bán thịt không?\nAnh Hàng Thịt: Hợp chứ, đứng phụ anh 2 hôm là cơ tay to hơn đi gym luôn!\nBạn: Nghe hơi căng anh nhỉ...\nAnh Hàng Thịt: Kệ, mạnh lên để vào Địa bàn băng đảng đấm cho đã!",
 		"Bạn: Anh cho em xin bí kíp chọn thịt ngon với!\nAnh Hàng Thịt: Dễ lắm, thấy anh cười là thịt ngon, anh cau mày là thịt siêu ngon!\nBạn: Ủa sao ngược vậy anh?\nAnh Hàng Thịt: Vì anh tiếc hàng ngon bán cho em đó 😆"
 	]
 	return talks[randi() % talks.size()]
@@ -2359,7 +2359,7 @@ func _get_tea_fun_chat() -> String:
 	var talks: Array[String] = [
 		"Bạn: Cô ơi trà đá nay có mát không ạ?\nCô Bán Trà: Mát từ cổ xuống bụng luôn em, uống phát tỉnh như vừa ngủ đủ 8 tiếng!",
 		"Bạn: Cô pha trà kiểu gì mà thơm vậy?\nCô Bán Trà: Bí kíp là trà ngon với đá sạch, thêm chút tình cảm của cô nữa 😄",
-		"Bạn: Trước khi vào Dị Giới em nên uống cốc nào?\nCô Bán Trà: Mệt thì làm cốc to, nhẹ nhàng thì cốc nhỏ cho đỡ lạnh bụng.",
+		"Bạn: Trước khi vào Địa bàn băng đảng em nên uống cốc nào?\nCô Bán Trà: Mệt thì làm cốc to, nhẹ nhàng thì cốc nhỏ cho đỡ lạnh bụng.",
 		"Bạn: Thuốc lào loại nào nặng đô nhất cô?\nCô Bán Trà: Tiên Lãng nha, kéo một hơi là đầu óc sáng như bật đèn!",
 		"Bạn: Em vừa chạy map về, hụt hơi quá...\nCô Bán Trà: Ngồi xuống đây, cô rót cho cốc mát lạnh rồi hẵng đi tiếp.",
 		"Bạn: Cô bán từ sáng tới tối có mệt không?\nCô Bán Trà: Mệt chứ, mà thấy khách vui là cô có động lực liền.",
@@ -2568,7 +2568,7 @@ func _is_near(a: Vector2, b: Vector2, radius: float) -> bool:
 
 func _show_victory_banner() -> void:
 	var map_id: String = ""
-	var map_name: String = "Dị Giới"
+	var map_name: String = "Địa bàn băng đảng"
 	if dark_world != null:
 		map_id = dark_world.get_active_map_id()
 		map_name = dark_world.get_active_map_name()

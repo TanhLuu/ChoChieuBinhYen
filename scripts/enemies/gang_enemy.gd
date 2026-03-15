@@ -39,9 +39,16 @@ var _walk_frame: int = 0
 var _walk_timer: float = 0.0
 var _idle_texture: Texture2D
 var _walk_textures: Array[Texture2D] = []
+var _attack_texture: Texture2D
+var _attack_vfx_tint: Color = Color(1.0, 0.88, 0.50, 0.90)
+var _attack_vfx_arc_deg: float = 55.0
+var _attack_vfx_scale: float = 1.0
+var _attack_pose_time: float = 0.18
+var _attack_pose_until: float = 0.0
 var _name_tag: Label
 var _vfx_particles: CPUParticles2D
 var profile_texture: Texture2D
+var _attack_pose_tween: Tween
 
 @onready var sprite: Sprite2D = $Sprite2D
 
@@ -139,6 +146,12 @@ func configure_profile(profile: Dictionary) -> void:
 	profile_texture = null
 	_idle_texture = null
 	_walk_textures.clear()
+	_attack_texture = null
+	_attack_vfx_tint = Color(1.0, 0.88, 0.50, 0.90)
+	_attack_vfx_arc_deg = 55.0
+	_attack_vfx_scale = 1.0
+	_attack_pose_time = 0.18
+	_attack_pose_until = 0.0
 	_walk_frame = 0
 	_walk_timer = 0.0
 	var texture_path: String = String(profile.get("texture_path", ""))
@@ -152,6 +165,10 @@ func configure_profile(profile: Dictionary) -> void:
 	boss_damage_max = maxf(boss_damage_min, float(profile.get("boss_damage_max", boss_damage_max)))
 	boss_keep_distance = float(profile.get("boss_keep_distance", boss_keep_distance))
 	boss_chase_distance = maxf(boss_keep_distance + 20.0, float(profile.get("boss_chase_distance", boss_chase_distance)))
+	_attack_vfx_tint = profile.get("attack_vfx_tint", _attack_vfx_tint)
+	_attack_vfx_arc_deg = clampf(float(profile.get("attack_vfx_arc_deg", _attack_vfx_arc_deg)), 28.0, 110.0)
+	_attack_vfx_scale = clampf(float(profile.get("attack_vfx_scale", _attack_vfx_scale)), 0.75, 1.7)
+	_attack_pose_time = clampf(float(profile.get("attack_pose_time", _attack_pose_time)), 0.10, 0.34)
 	skill_color = profile.get("color", skill_color)
 	if is_boss:
 		if !is_in_group("boss_enemy"):
@@ -190,6 +207,7 @@ func apply_stun(seconds: float) -> void:
 func _do_contact_attack() -> void:
 	if target == null:
 		return
+	_play_attack_pose()
 	if is_boss:
 		AudioManager.play_sfx("boss_hit")
 	else:
@@ -205,6 +223,36 @@ func _do_contact_attack() -> void:
 			damage *= 1.1
 	_apply_damage_to_player(damage)
 	_play_attack_vfx()
+
+
+func _play_attack_pose() -> void:
+	if sprite == null:
+		return
+	if _attack_texture == null:
+		return
+	if _attack_pose_tween != null:
+		_attack_pose_tween.kill()
+	_attack_pose_until = Time.get_unix_time_from_system() + _attack_pose_time
+	var swing_sign: float = -1.0 if sprite.flip_h else 1.0
+	var base_scale: Vector2 = Vector2.ONE * (0.98 if !is_boss else 1.32)
+	sprite.texture = _attack_texture
+	_attack_pose_tween = create_tween()
+	_attack_pose_tween.tween_property(sprite, "rotation", 0.16 * swing_sign, _attack_pose_time * 0.38)
+	_attack_pose_tween.parallel().tween_property(sprite, "scale", Vector2(base_scale.x * 1.04, base_scale.y * 0.98), _attack_pose_time * 0.38)
+	_attack_pose_tween.tween_property(sprite, "rotation", -0.07 * swing_sign, _attack_pose_time * 0.26)
+	_attack_pose_tween.parallel().tween_property(sprite, "scale", Vector2(base_scale.x * 0.99, base_scale.y * 1.02), _attack_pose_time * 0.26)
+	_attack_pose_tween.tween_property(sprite, "rotation", 0.0, _attack_pose_time * 0.36)
+	_attack_pose_tween.parallel().tween_property(sprite, "scale", base_scale, _attack_pose_time * 0.36)
+	_attack_pose_tween.tween_interval(_attack_pose_time)
+	_attack_pose_tween.tween_callback(func() -> void:
+		if sprite == null:
+			return
+		_attack_pose_until = 0.0
+		if velocity.length_squared() > 300.0 and !_walk_textures.is_empty():
+			sprite.texture = _walk_textures[_walk_frame % _walk_textures.size()]
+		elif _idle_texture != null:
+			sprite.texture = _idle_texture
+	)
 
 
 func _try_cast_skill(to_target: Vector2) -> void:
@@ -308,66 +356,10 @@ func _start_walk_animation() -> void:
 		_ambient_tween = null
 	if _walk_tween != null:
 		_walk_tween.kill()
-	var bs := Vector2.ONE * 0.98
-	sprite.scale = bs
-	sprite.position = Vector2(0.0, 0.0)
+		_walk_tween = null
+	sprite.scale = Vector2.ONE * 0.98
+	sprite.position = Vector2.ZERO
 	sprite.rotation = 0.0
-	_walk_tween = create_tween()
-	_walk_tween.set_loops()
-	match _get_motion_style():
-		"blade":
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.82, bs.y * 1.22), 0.10)
-			_walk_tween.parallel().tween_property(sprite, "position:y", -9.0, 0.10)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.12, 0.10)
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.10, bs.y * 0.92), 0.09)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 2.0, 0.09)
-			_walk_tween.parallel().tween_property(sprite, "rotation", -0.10, 0.09)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
-		"gunner":
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.92, bs.y * 1.10), 0.14)
-			_walk_tween.parallel().tween_property(sprite, "position:y", -5.0, 0.14)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.05, 0.14)
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.06, bs.y * 0.95), 0.12)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 2.0, 0.12)
-			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.12)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
-		"chemist":
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.90, bs.y * 1.14), 0.16)
-			_walk_tween.parallel().tween_property(sprite, "position:y", -6.0, 0.16)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.08, 0.16)
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.08, bs.y * 0.90), 0.13)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 3.0, 0.13)
-			_walk_tween.parallel().tween_property(sprite, "rotation", -0.07, 0.13)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.10)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.10)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.10)
-		"heavy":
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.86, bs.y * 1.18), 0.13)
-			_walk_tween.parallel().tween_property(sprite, "position:y", -7.0, 0.13)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.04, 0.13)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.09)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.09)
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.12, bs.y * 0.86), 0.11)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 4.0, 0.11)
-			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.11)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.09)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.09)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.09)
-		_:
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 0.90, bs.y * 1.14), 0.12)
-			_walk_tween.parallel().tween_property(sprite, "position:y", -6.0, 0.12)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.12)
-			_walk_tween.tween_property(sprite, "scale", Vector2(bs.x * 1.08, bs.y * 0.92), 0.10)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 3.0, 0.10)
-			_walk_tween.parallel().tween_property(sprite, "rotation", -0.05, 0.10)
-			_walk_tween.tween_property(sprite, "scale", bs, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
-			_walk_tween.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
 
 
 func _stop_walk_animation() -> void:
@@ -376,14 +368,9 @@ func _stop_walk_animation() -> void:
 		_walk_tween = null
 	if sprite == null:
 		return
-	var rt := create_tween()
-	rt.tween_property(sprite, "scale", Vector2.ONE * 0.98, 0.08)
-	rt.parallel().tween_property(sprite, "position:y", 0.0, 0.08)
-	rt.parallel().tween_property(sprite, "rotation", 0.0, 0.08)
-	rt.finished.connect(func() -> void:
-		if is_instance_valid(self) and !_last_moving and !(self is BossEnemy):
-			_start_idle_animation()
-	)
+	sprite.scale = Vector2.ONE * 0.98
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
 
 
 func _start_idle_animation() -> void:
@@ -392,46 +379,12 @@ func _start_idle_animation() -> void:
 	if _ambient_tween != null:
 		_ambient_tween.kill()
 		_ambient_tween = null
-	var bs := Vector2.ONE * 0.98
-	sprite.scale = bs
+	if _walk_tween != null:
+		_walk_tween.kill()
+		_walk_tween = null
+	sprite.scale = Vector2.ONE * 0.98
 	sprite.position = Vector2.ZERO
 	sprite.rotation = 0.0
-	_ambient_tween = create_tween()
-	_ambient_tween.set_loops()
-	match _get_motion_style():
-		"blade":
-			_ambient_tween.tween_property(sprite, "rotation", 0.08, 0.42).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "position:y", -3.0, 0.42).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.02, bs.y * 0.99), 0.42).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.tween_property(sprite, "rotation", -0.07, 0.52).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "position:y", -1.0, 0.52).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.52).set_trans(Tween.TRANS_SINE)
-		"gunner":
-			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.58).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.04, 0.58).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.01, bs.y * 1.02), 0.58).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.64).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.03, 0.64).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.64).set_trans(Tween.TRANS_SINE)
-		"chemist":
-			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.44).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.06, 0.44).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 0.99, bs.y * 1.03), 0.44).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.tween_property(sprite, "position:y", 1.0, 0.54).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.06, 0.54).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.54).set_trans(Tween.TRANS_SINE)
-		"heavy":
-			_ambient_tween.tween_property(sprite, "position:y", -1.0, 0.75).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.02, bs.y * 0.98), 0.75).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.80).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.80).set_trans(Tween.TRANS_SINE)
-		_:
-			_ambient_tween.tween_property(sprite, "position:y", -2.0, 0.60).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", 0.03, 0.60).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", Vector2(bs.x * 1.01, bs.y * 1.02), 0.60).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.tween_property(sprite, "position:y", 0.0, 0.66).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "rotation", -0.03, 0.66).set_trans(Tween.TRANS_SINE)
-			_ambient_tween.parallel().tween_property(sprite, "scale", bs, 0.66).set_trans(Tween.TRANS_SINE)
 
 
 func _apply_profile_visuals() -> void:
@@ -454,6 +407,9 @@ func _update_sprite_frame(delta: float) -> void:
 		return
 	if _idle_texture == null and profile_texture != null:
 		_idle_texture = profile_texture
+	if _attack_texture != null and Time.get_unix_time_from_system() < _attack_pose_until:
+		sprite.texture = _attack_texture
+		return
 	if _walk_textures.is_empty():
 		if _idle_texture != null:
 			sprite.texture = _idle_texture
@@ -493,6 +449,11 @@ func _load_motion_textures(texture_path: String) -> void:
 		var walk_res: Resource = load(walk_path)
 		if walk_res is Texture2D:
 			_walk_textures.append(walk_res as Texture2D)
+	var attack_path: String = "%s_attack%s" % [base_stem, ext]
+	if ResourceLoader.exists(attack_path):
+		var attack_res: Resource = load(attack_path)
+		if attack_res is Texture2D:
+			_attack_texture = attack_res as Texture2D
 
 
 func _get_motion_style() -> String:
@@ -511,26 +472,25 @@ func _play_attack_vfx() -> void:
 	if target == null or !is_inside_tree():
 		return
 	var to_target := (target.global_position - global_position).normalized()
-	var slash := Polygon2D.new()
-	var pts := PackedVector2Array()
-	var base_angle: float = to_target.angle()
-	var arc_half: float = deg_to_rad(55.0 if !is_boss else 72.0)
-	var r_in: float  = 12.0 if !is_boss else 22.0
-	var r_out: float = 28.0 if !is_boss else 52.0
-	var steps: int = 12
-	for i in steps:
-		var a := base_angle - arc_half + float(i) * (arc_half * 2.0 / float(steps - 1))
-		pts.append(Vector2(cos(a), sin(a)) * r_in)
-	for i in range(steps - 1, -1, -1):
-		var a := base_angle - arc_half + float(i) * (arc_half * 2.0 / float(steps - 1))
-		pts.append(Vector2(cos(a), sin(a)) * r_out)
-	slash.polygon = pts
-	slash.color = skill_color.lightened(0.45) if is_boss else Color(1.0, 0.88, 0.50, 0.90)
+	var dir: Vector2 = to_target if to_target.length_squared() > 0.001 else Vector2.RIGHT
+	var normal: Vector2 = Vector2(-dir.y, dir.x)
+	var slash := Line2D.new()
+	var length: float = (36.0 if !is_boss else 56.0) * _attack_vfx_scale
+	var half_width: float = (8.0 if !is_boss else 11.0) * _attack_vfx_scale
+	var p0: Vector2 = dir * 10.0 - normal * half_width
+	var p1: Vector2 = dir * (length * 0.58)
+	var p2: Vector2 = dir * length + normal * half_width
+	slash.points = PackedVector2Array([p0, p1, p2])
+	slash.width = 6.0 if !is_boss else 8.0
+	slash.default_color = _attack_vfx_tint if !is_boss else skill_color.lightened(0.4)
+	slash.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	slash.end_cap_mode = Line2D.LINE_CAP_ROUND
+	slash.joint_mode = Line2D.LINE_JOINT_ROUND
 	slash.z_index = 5
 	add_child(slash)
 	var fx := create_tween()
-	fx.parallel().tween_property(slash, "scale", Vector2(1.30, 1.30), 0.07)
-	fx.parallel().tween_property(slash, "modulate:a", 0.0, 0.14)
+	fx.parallel().tween_property(slash, "width", 2.0, 0.08)
+	fx.parallel().tween_property(slash, "modulate:a", 0.0, 0.12)
 	fx.tween_callback(slash.queue_free)
 
 

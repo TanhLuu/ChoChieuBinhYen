@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="522" height="1024" viewBox="0 0 522 1024">
+  <rect width="522" height="1024" fill="#000" opacity="0"/>
+  <polygon points="28,0 522,0 398,1024 0,1024" fill="#ccb293"/>
+  <polygon points="44,0 522,0 444,120 20,146" fill="#6c8794"/>
+  <polygon points="74,122 402,122 378,182 88,182" fill="#54717e"/>
+  <rect x="110" y="140" width="258" height="28" rx="6" fill="#e8f5f7"/>
+  <text x="239" y="160" text-anchor="middle" font-size="18" font-family="Arial" fill="#244853">BIDA 24H</text>
+
+  <rect x="94" y="208" width="306" height="228" fill="#a69178"/>
+  <rect x="118" y="232" width="84" height="86" fill="#4c3525"/>
+  <rect x="216" y="232" width="84" height="86" fill="#4c3525"/>
+  <rect x="314" y="232" width="54" height="144" fill="#567481"/>
+  <rect x="128" y="244" width="26" height="18" fill="#ddecf7" opacity="0.74"/>
+  <rect x="164" y="244" width="26" height="18" fill="#ddecf7" opacity="0.74"/>
+  <rect x="226" y="244" width="26" height="18" fill="#ddecf7" opacity="0.74"/>
+  <rect x="262" y="244" width="26" height="18" fill="#ddecf7" opacity="0.74"/>
+  <rect x="132" y="340" width="156" height="12" fill="#8f795f"/>
+  <rect x="144" y="356" width="132" height="7" fill="#6b5844"/>
+
+  <polygon points="80,456 394,456 366,516 96,516" fill="#3f6757"/>
+  <rect x="92" y="516" width="286" height="316" fill="#b29b80"/>
+  <rect x="122" y="546" width="110" height="190" fill="#573c2a"/>
+  <rect x="248" y="546" width="98" height="190" fill="#614531"/>
+  <rect x="150" y="566" width="168" height="94" fill="#335845"/>
+  <circle cx="188" cy="614" r="18" fill="#f0eee7"/>
+  <circle cx="236" cy="614" r="18" fill="#cf534a"/>
+  <circle cx="284" cy="614" r="18" fill="#e8c958"/>
+  <rect x="142" y="770" width="162" height="30" fill="#7e674f"/>
+  <rect x="398" y="524" width="48" height="136" fill="#c7ae92"/>
+  <circle cx="420" cy="682" r="14" fill="#5d964a"/>
+  <circle cx="436" cy="670" r="12" fill="#6ba456"/>
+  <rect x="414" y="686" width="16" height="14" fill="#7b563a"/>
+
+  <polygon points="34,842 354,842 310,1024 0,1024" fill="#b19878"/>
+</svg>

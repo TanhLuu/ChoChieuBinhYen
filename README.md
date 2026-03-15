@@ -1,10 +1,10 @@
-﻿# Chợ Chiều Bình Yên
+# Chợ Chiều Bình Yên
 
 > Game hành động top-down 2D  xây dựng bằng **Godot 4.6** và **GDScript**
 
 Deskverse là tựa game hành động nhịp nhanh mang màu sắc roguelite nhẹ, lấy bối cảnh **Chợ Chiều**  một khu chợ nhỏ từng yên ổn, nơi người dân chỉ mong bán hết gánh hàng trước khi trời tối. Nhưng sự bình yên đó bị xé nát khi các băng đảng kéo tới quấy rối, đập phá, cướp bóc và biến khu chợ thành chiến trường của tiền bẩn, bạo lực và nỗi sợ.
 
-Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo **điếu cày**, **phóng lợn** và sát cánh cùng **Cậu Vàng**. Sau khi chứng kiến khu chợ bị chà đạp, Anh không chọn bỏ chạy. Anh đứng lên đánh trả, bảo vệ những con người đã sống nhờ khu chợ này, truy đuổi các thế lực đứng sau mọi cuộc tàn phá và từng bước đòi lại công bằng từ cả bọn côn đồ ngoài đời lẫn những thực thể tràn ra từ **Dị giới**.
+Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo **điếu cày**, **phóng lợn** và sát cánh cùng **Cậu Vàng**. Sau khi chứng kiến khu chợ bị chà đạp, Anh không chọn bỏ chạy. Anh đứng lên đánh trả, bảo vệ những con người đã sống nhờ khu chợ này, truy đuổi các thế lực đứng sau mọi cuộc tàn phá và từng bước đòi lại công bằng từ cả bọn côn đồ ngoài đời lẫn những thực thể tràn ra từ **Địa bàn băng đảng**.
 
  **Xem cốt truyện đầy đủ:** [STORY.md](STORY.md)
 
@@ -16,7 +16,7 @@ Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo *
 2. [Điều khiển](#2-điều-khiển)
 3. [Cậu Vàng  Đồng hành và Kỹ năng](#3-cậu-vàng--đồng-hành-và-kỹ-năng)
 4. [Cấu trúc thế giới](#4-cấu-trúc-thế-giới)
-5. [8 Bản đồ Dị giới](#5-8-bản-đồ-dị-giới)
+5. [8 Bản đồ Địa bàn băng đảng](#5-8-bản-đồ-dị-giới)
 6. [Hệ thống chiến đấu](#6-hệ-thống-chiến-đấu)
 7. [Tiến trình nhân vật](#7-tiến-trình-nhân-vật)
 8. [Trang bị và chỉ số](#8-trang-bị-và-chỉ-số)
@@ -35,8 +35,8 @@ Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo *
 
 | Tính năng | Mô tả |
 |---|---|
-| **Vòng lặp rõ ràng** | Chuẩn bị Hub  Chiến đấu Dị giới  Nâng cấp  Thử map khó hơn |
-| **8 bản đồ Dị giới** | Mỗi map có theme, quái, boss và bố cục hoàn toàn riêng |
+| **Vòng lặp rõ ràng** | Chuẩn bị Hub  Chiến đấu Địa bàn băng đảng  Nâng cấp  Thử map khó hơn |
+| **8 bản đồ Địa bàn băng đảng** | Mỗi map có theme, quái, boss và bố cục hoàn toàn riêng |
 | **Combat đa lớp** | Chém cận chiến + phóng lợn tầm xa + thuốc lào AoE + né lăn |
 | **Cậu Vàng** | Đồng hành AI có 4 skill riêng, bao gồm kỹ năng chủ động điều khiển bằng phím Z |
 | **Tiến trình dài hơi** | Level 130, 6 loại gear nâng cấp từng bậc, mastery vũ khí |
@@ -63,15 +63,15 @@ Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo *
 
 | Phím | Hành động |
 |---|---|
-| `E` | Tương tác NPC / Mở cổng chọn map Dị giới |
-| `R` | Rút khỏi Dị giới  quay về Hub ngay lập tức |
+| `E` | Tương tác NPC / Mở cổng chọn map Địa bàn băng đảng |
+| `R` | Rút khỏi Địa bàn băng đảng  quay về Hub ngay lập tức |
 | `Tab` | Mở/đóng ba lô (xem trang bị và chỉ số) |
 
 ---
 
 ## 3. Cậu Vàng  Đồng hành và Kỹ năng
 
-Cậu Vàng là đồng hành AI đi theo player xuyên suốt cả Hub lẫn Dị giới. Tự lựa chọn skill phù hợp theo tình huống, không cần quản lý thủ công  ngoại trừ một kỹ năng đặc biệt kích hoạt bằng phím **Z**.
+Cậu Vàng là đồng hành AI đi theo player xuyên suốt cả Hub lẫn Địa bàn băng đảng. Tự lựa chọn skill phù hợp theo tình huống, không cần quản lý thủ công  ngoại trừ một kỹ năng đặc biệt kích hoạt bằng phím **Z**.
 
 ### Kỹ năng tự động
 
@@ -98,13 +98,13 @@ Nhấn **Z** để Cậu Vàng phát ra vòng sóng năng lượng ánh vàng la
 
 ### Hub  Chợ Chiều
 
-Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần rút khỏi Dị giới.
+Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần rút khỏi Địa bàn băng đảng.
 
 **Hoạt động tại Hub:**
 - Tương tác NPC nhận hội thoại theo ngữ cảnh (level, tiền, tiến trình)
 - Mua bán vật phẩm và trang bị tại các quầy
 - Nâng cấp trang bị (xác suất thành công/thất bại)
-- Chọn cổng vào bản đồ Dị giới
+- Chọn cổng vào bản đồ Địa bàn băng đảng
 - Chơi minigame Dino ở tạp hóa
 
 **NPC tại Hub:**
@@ -116,7 +116,7 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 | **Thím Sáu** | Quán trà | Trà và thuốc lào các loại |
 | **Chú Ba Tạp** | Tiệm tạp hóa | Gear, nâng cấp, bán lại, Dino minigame |
 
-### Dị giới  Vùng chiến đấu
+### Địa bàn băng đảng  Vùng chiến đấu
 
 5 vùng có:
 - Bố cục procedural với nhiều zone riêng biệt
@@ -124,15 +124,15 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 - Prop tòa nhà SVG theo theme từng map
 - Độ nguy hiểm tăng theo tier map và khoảng cách spawn
 
-**Rủi ro chết trong Dị giới:** Mất tiền theo tỉ lệ  giảm bằng cách nâng Ba lô.
+**Rủi ro chết trong Địa bàn băng đảng:** Mất tiền theo tỉ lệ  giảm bằng cách nâng Ba lô.
 
 ---
 
-## 5. 5 Bản đồ Dị giới
+## 5. 5 Bản đồ Địa bàn băng đảng
 
 | Map | ID kỹ thuật | Chủ đề | Độ khó |
 |---|---|---|---|
-| **Hẻm Neon** | `hem_neon` | Club đêm, đèn neon độc, bóng bảo vệ |  |
+| **Ngõ ăn chơi** | `hem_neon` | Club đêm, đèn neon độc, bóng bảo vệ |  |
 | **Kho Hàng** | `kho_hang` | Kho công nghiệp bỏ hoang, không gian méo |  |
 | **Sòng Bài** | `song_bai` | Cờ bạc ngầm, xác suất hỗn loạn |  |
 | **Bến Cảng Đen** | `ben_cang_den` | Cảng đêm, hải tặc biến dạng |  |
@@ -200,7 +200,7 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 | **Giáp** | Lv 0  3 | Giảm % sát thương nhận vào |
 | **Mũ** | Lv 0  3 | Tăng kháng choáng (giảm thời gian bị stun) |
 | **Điếu cày** | Lv 1  5 | Tăng radius và hiệu lực thuốc lào |
-| **Ba lô** | Lv 1  3 | Giảm tỉ lệ mất tiền khi chết trong Dị giới |
+| **Ba lô** | Lv 1  3 | Giảm tỉ lệ mất tiền khi chết trong Địa bàn băng đảng |
 
 **Chiến lược đầu tư:**
 - Nâng **Giáp/Mũ** trước để bảo đảm sống sót
@@ -219,7 +219,7 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 | Bán trang bị dư | Phí nâng cấp |
 | Thưởng minigame Dino | *(thất bại nâng cấp mất phí)* |
 
-**Rủi ro:** Chết trong Dị giới  mất tiền theo % (giảm bằng Ba lô)
+**Rủi ro:** Chết trong Địa bàn băng đảng  mất tiền theo % (giảm bằng Ba lô)
 
 ### Các quầy tại Hub
 
@@ -274,7 +274,7 @@ Mở tại tiệm tạp hóa  trò chơi khủng long né vật cản.
 
 ### Autosave
 - Theo chu kỳ định kỳ trong gameplay
-- Khi chuyển đổi Hub  Dị giới
+- Khi chuyển đổi Hub  Địa bàn băng đảng
 - Khi thoát game hoặc về menu
 - Khi có thay đổi tiến trình quan trọng
 
@@ -315,7 +315,7 @@ Mở tại tiệm tạp hóa  trò chơi khủng long né vật cản.
  mở tương tác / chọn map    TAB    [Z]  Cậu Vàng
 ```
 
-**Trong Dị giới:**
+**Trong Địa bàn băng đảng:**
 ```
      TAB    [Z]  Cậu Vàng
 ```
@@ -345,7 +345,7 @@ PheJourney/
        StartMenu.tscn             # Menu mở game
     world/
        HubWorld.tscn              # Thế giới Hub
-       DarkWorld.tscn             # Khung Dị giới
+       DarkWorld.tscn             # Khung Địa bàn băng đảng
     player/DeskversePlayer.tscn    # Nhân vật chính
     companion/CauVangCompanion.tscn
     enemies/
@@ -380,7 +380,7 @@ PheJourney/
 | Script | ~Dòng | Vai trò chính |
 |---|---|---|
 | `deskverse_main.gd` | 2200 | Tổng hành dinh  điều phối mọi hệ thống |
-| `dark_world.gd` | 1313 | Data + procedural drawing 8 map Dị giới |
+| `dark_world.gd` | 1313 | Data + procedural drawing 8 map Địa bàn băng đảng |
 | `gang_enemy.gd` | 327 | AI enemy: combat, boss, separation, damage |
 | `cau_vang_companion.gd` | 200 | AI đồng hành + 4 skill + Thunder Bark ring |
 
@@ -409,8 +409,8 @@ PheJourney/
 | Nhiệm vụ hàng ngày Hub | Quest theo ngày từ các NPC, thưởng tiền/EXP đặc biệt |
 | Phase boss rõ ràng | Boss đổi pattern theo ngưỡng HP (50%, 25%) |
 | Bảng thành tích | Thống kê theo map/tier/số kill/thời gian |
-| SFX + nhạc nền map | Mỗi Dị giới có âm thanh khác biệt để tăng immersion |
-| Boss cuối — Dị giới thứ 9 | Phản chiếu Chợ Chiều trong Dị giới *(xem STORY.md)* |
+| SFX + nhạc nền map | Mỗi Địa bàn băng đảng có âm thanh khác biệt để tăng immersion |
+| Boss cuối — Địa bàn băng đảng thứ 9 | Phản chiếu Chợ Chiều trong Địa bàn băng đảng *(xem STORY.md)* |
 | Thunder Bark nâng cấp | Tăng bán kính/damage theo số lần đã dùng |
 | Coop local 2P | Player 2 điều khiển Cậu Vàng trực tiếp |
 
@@ -438,3 +438,4 @@ God Mode tắt khi khởi động lại game.
 
 *Phiên bản: `0.8-dev` | Engine: Godot 4.6 | Ngôn ngữ: GDScript | Cập nhật: 03/2026*
 *Made by : TanhLu*
+

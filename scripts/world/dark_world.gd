@@ -13,7 +13,7 @@ const DEFAULT_ZONE_RECTS: Array[Rect2] = [
 ]
 
 const MAP_ZONE_LAYOUTS := {
-	# Hẻm Neon: 2 khối nhà hai bên tạo hẻm hẹp + 2 chướng ngại cuối
+	# Ngõ ăn chơi: 2 khối nhà hai bên tạo hẻm hẹp + 2 chướng ngại cuối
 	"hem_neon": [
 		Rect2(440, 60, 280, 480),
 		Rect2(860, 880, 300, 400),
@@ -97,7 +97,7 @@ const MAP_CUSTOM_COLLIDERS := {
 }
 
 const MAP_ZONE_COLORS := {
-	"hem_neon": {"bg": Color(0.1, 0.08, 0.14), "fill": Color(0.26, 0.12, 0.34), "border": Color(0.89, 0.34, 0.95), "grid": Color(0.19, 0.14, 0.24)},
+	"hem_neon": {"bg": Color(0.83, 0.80, 0.71), "fill": Color(0.71, 0.61, 0.49), "border": Color(0.93, 0.72, 0.48), "grid": Color(0.53, 0.44, 0.34)},
 	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
 	"dojo_ngam": {"bg": Color(0.11, 0.08, 0.11), "fill": Color(0.23, 0.14, 0.22), "border": Color(0.82, 0.52, 0.72), "grid": Color(0.17, 0.11, 0.19)},
 	"song_bai": {"bg": Color(0.08, 0.08, 0.13), "fill": Color(0.2, 0.12, 0.3), "border": Color(0.9, 0.68, 0.36), "grid": Color(0.16, 0.12, 0.22)},
@@ -108,7 +108,7 @@ const MAP_ZONE_COLORS := {
 }
 
 const MAP_SPAWN_POINTS := {
-	# Hẻm Neon: dọc theo hẻm zigzag, canh chốt 2 bên
+	# Ngõ ăn chơi: dọc theo hẻm zigzag, canh chốt 2 bên
 	"hem_neon": [
 		Vector2(370, 700), Vector2(580, 560), Vector2(650, 860),
 		Vector2(800, 700), Vector2(1020, 560), Vector2(1100, 840),
@@ -168,10 +168,46 @@ const MAP_SPAWN_POINTS := {
 
 const MAP_ROLE_POOLS := {
 	"hem_neon": [
-		{"role_id": "knife_runner", "skill": "dash", "color": Color(0.95, 0.55, 0.5)},
-		{"role_id": "street_brawler", "skill": "heavy_hit", "color": Color(0.95, 0.78, 0.5)},
-		{"role_id": "gunner", "skill": "burst", "color": Color(0.84, 0.87, 0.96)},
-		{"role_id": "captain", "skill": "frenzy", "color": Color(0.98, 0.52, 0.78)}
+		{
+			"role_id": "ngo_blade_runner",
+			"skill": "dash",
+			"color": Color(0.95, 0.55, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_runner_idle.svg",
+			"attack_pose_time": 0.14,
+			"attack_vfx_tint": Color(0.95, 0.96, 1.0, 0.92),
+			"attack_vfx_arc_deg": 42.0,
+			"attack_vfx_scale": 0.9
+		},
+		{
+			"role_id": "ngo_blade_tattoo",
+			"skill": "blink",
+			"color": Color(0.87, 0.68, 0.95),
+			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_tattoo_idle.svg",
+			"attack_pose_time": 0.16,
+			"attack_vfx_tint": Color(0.83, 0.92, 1.0, 0.9),
+			"attack_vfx_arc_deg": 46.0,
+			"attack_vfx_scale": 0.95
+		},
+		{
+			"role_id": "ngo_bat_hammer",
+			"skill": "heavy_hit",
+			"color": Color(0.95, 0.78, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_hammer_idle.svg",
+			"attack_pose_time": 0.24,
+			"attack_vfx_tint": Color(1.0, 0.84, 0.48, 0.94),
+			"attack_vfx_arc_deg": 70.0,
+			"attack_vfx_scale": 1.15
+		},
+		{
+			"role_id": "ngo_bat_captain",
+			"skill": "frenzy",
+			"color": Color(0.98, 0.52, 0.78),
+			"texture_path": "res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_captain_idle.svg",
+			"attack_pose_time": 0.26,
+			"attack_vfx_tint": Color(1.0, 0.76, 0.5, 0.95),
+			"attack_vfx_arc_deg": 78.0,
+			"attack_vfx_scale": 1.2
+		}
 	],
 	"kho_hang": [
 		{"role_id": "forklift_guard", "skill": "guard", "color": Color(0.58, 0.76, 0.96)},
@@ -231,8 +267,10 @@ const MAP_ROLE_POOLS := {
 
 const MAP_CHARACTER_TEXTURES := {
 	"hem_neon": [
-		"res://assets/art/darkworld_chars/hem_neon_street_idle.png",
-		"res://assets/art/darkworld_chars/hem_neon_blade_idle.png"
+		"res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_runner_idle.svg",
+		"res://assets/art/darkworld_chars/ngo_an_choi_npc_dao_tattoo_idle.svg",
+		"res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_hammer_idle.svg",
+		"res://assets/art/darkworld_chars/ngo_an_choi_npc_gay_captain_idle.svg"
 	],
 	"kho_hang": [
 		"res://assets/art/darkworld_chars/kho_hang_guard.svg",
@@ -266,8 +304,8 @@ const MAP_CHARACTER_TEXTURES := {
 
 const MAP_BOSS_TEXTURES := {
 	"hem_neon": [
-		"res://assets/art/darkworld_chars/boss_neon_overlord_idle.png",
-		"res://assets/art/darkworld_chars/boss_neon_shadow_idle.png"
+		"res://assets/art/darkworld_chars/ngo_an_choi_boss_ba_tri_idle.svg",
+		"res://assets/art/darkworld_chars/ngo_an_choi_boss_anh_den_idle.svg"
 	],
 	"kho_hang": [
 		"res://assets/art/darkworld_chars/boss_kho_hang.svg",
@@ -301,10 +339,10 @@ const MAP_BOSS_TEXTURES := {
 
 # Định nghĩa cá tính riêng cho từng boss theo map: role_id, skill, màu, kiểu animation, đánh xa/gần
 const MAP_BOSS_OVERRIDES := {
-	# Map 1 — Hẻm Neon
+	# Map 1 — Ngõ ăn chơi
 	"hem_neon": [
-		{"role_id": "boss_overlord",    "skill": "frenzy",   "color": Color(0.98, 0.22, 0.14), "anim_style": "lean",   "is_ranged": false},
-		{"role_id": "boss_shadow",      "skill": "shadow",   "color": Color(0.46, 0.18, 0.94), "anim_style": "glitch", "is_ranged": false},
+		{"role_id": "boss_overlord",    "skill": "frenzy",   "color": Color(0.98, 0.22, 0.14), "anim_style": "lean",   "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_pose_time": 0.18, "attack_vfx_tint": Color(1.0, 0.95, 0.78, 0.94), "attack_vfx_scale": 1.15},
+		{"role_id": "boss_shadow",      "skill": "frenzy",   "color": Color(0.86, 0.86, 0.92), "anim_style": "lean",   "is_ranged": false, "player_style": true, "player_melee_only": true, "attack_pose_time": 0.18, "attack_vfx_tint": Color(0.98, 0.98, 0.98, 0.92), "attack_vfx_scale": 1.15},
 	],
 	# Map 2 — Kho Hàng: trùm tank canh kho + kẻ bắn độc từ xa
 	"kho_hang": [
@@ -355,7 +393,7 @@ const MAP_BACKGROUND_TEXTURES := {
 }
 
 const MAP_GRID_STYLES := {
-	"hem_neon": {"cell": 88, "thickness": 1.0, "color": Color(0.33, 0.2, 0.45, 0.4)},
+	"hem_neon": {"cell": 88, "thickness": 1.0, "color": Color(0.52, 0.44, 0.35, 0.24)},
 	"kho_hang": {"cell": 120, "thickness": 1.0, "color": Color(0.35, 0.38, 0.42, 0.24)},
 	"dojo_ngam": {"cell": 104, "thickness": 1.0, "color": Color(0.45, 0.3, 0.32, 0.24)},
 	"song_bai": {"cell": 96, "thickness": 1.0, "color": Color(0.42, 0.36, 0.24, 0.28)},
@@ -430,18 +468,18 @@ const _ZONE_PROP_TEXTURES := {
 	]
 }
 
-const _HEM_NEON_CLUSTER_TEXTURES := [
-	{"path": "res://assets/art/world/props/hem_neon_cluster_eatery.png", "rect": Rect2(0, 0, 380, 1400)},
-	{"path": "res://assets/art/world/props/hem_neon_cluster_karaoke.png", "rect": Rect2(620, 0, 480, 1400)},
-	{"path": "res://assets/art/world/props/hem_neon_cluster_pawn.png", "rect": Rect2(1360, 0, 440, 1400)},
-	{"path": "res://assets/art/world/props/hem_neon_cluster_boss.png", "rect": Rect2(1960, 0, 440, 1400)}
+const _NGO_AN_CHOI_CLUSTER_TEXTURES := [
+	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_quan_com.svg", "rect": Rect2(0, 156, 392, 1000)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_tiem_bida.svg", "rect": Rect2(592, 132, 522, 1024)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_tiem_cam_do.svg", "rect": Rect2(1328, 148, 492, 1008)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_cluster_nha_tro_trum.svg", "rect": Rect2(1928, 126, 472, 1032)}
 ]
 
-const _HEM_NEON_VEHICLE_TEXTURES := [
-	{"path": "res://assets/art/world/props/hem_neon_vehicle_red_van.svg", "rect": Rect2(512, 638, 120, 72)},
-	{"path": "res://assets/art/world/props/hem_neon_vehicle_blue_mpv.svg", "rect": Rect2(830, 640, 126, 72)},
-	{"path": "res://assets/art/world/props/hem_neon_vehicle_rust_truck.svg", "rect": Rect2(1322, 638, 124, 72)},
-	{"path": "res://assets/art/world/props/hem_neon_vehicle_green_hatch.svg", "rect": Rect2(1648, 640, 126, 72)}
+const _NGO_AN_CHOI_VEHICLE_TEXTURES := [
+	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_van_do_hang.svg", "rect": Rect2(486, 720, 104, 60)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_mpv_gia_dinh.svg", "rect": Rect2(812, 722, 110, 62)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_xe_tai_cu.svg", "rect": Rect2(1308, 718, 112, 64)},
+	{"path": "res://assets/art/world/props/ngo_an_choi_vehicle_hatchback_reu.svg", "rect": Rect2(1638, 724, 104, 58)}
 ]
 var _map_order: Array[String] = [
 	"hem_neon",
@@ -515,8 +553,8 @@ func get_active_map_id() -> String:
 
 func get_active_map_name() -> String:
 	if !_map_catalog.has(_active_map_id):
-		return "Dị Giới"
-	return String((_map_catalog[_active_map_id] as Dictionary).get("title", "Dị Giới"))
+		return "Địa bàn băng đảng"
+	return String((_map_catalog[_active_map_id] as Dictionary).get("title", "Địa bàn băng đảng"))
 
 
 func get_active_map_detail_text() -> String:
@@ -553,7 +591,7 @@ func set_collision_enabled(enabled: bool) -> void:
 func _build_map_catalog() -> void:
 	_map_catalog = {
 		"hem_neon": {
-			"title": "Hẻm Neon",
+			"title": "Ngõ ăn chơi",
 			"theme": "Giang ho pho dem, dan anh chiem ngo hem.",
 			"tier": 1,
 			"zones": ["Ngo vao", "Khu ve si", "Khu thu phi", "San thu linh"],
@@ -663,6 +701,9 @@ func _generate_spawn_profiles() -> void:
 			"skill": String(role_data.get("skill", "heavy_hit")),
 			"color": role_data.get("color", Color(0.95, 0.35, 0.3)),
 			"texture_path": texture_path,
+			"attack_vfx_tint": role_data.get("attack_vfx_tint", Color(1.0, 0.88, 0.50, 0.90)),
+			"attack_vfx_arc_deg": float(role_data.get("attack_vfx_arc_deg", 55.0)),
+			"attack_vfx_scale": float(role_data.get("attack_vfx_scale", 1.0)),
 			"is_boss": false,
 			"depth": depth_ratio,
 			"hp_mult": 1.0 + depth_ratio * 1.33 + float(tier - 1) * 0.27,
@@ -704,6 +745,14 @@ func _generate_spawn_profiles() -> void:
 			"skill": String(boss_role.get("skill", "overlord")),
 			"color": boss_role.get("color", Color(1.0, 0.52, 0.3)),
 			"texture_path": boss_texture_path,
+			"attack_vfx_tint": boss_role.get("attack_vfx_tint", Color(1.0, 0.88, 0.50, 0.90)),
+			"attack_vfx_arc_deg": float(boss_role.get("attack_vfx_arc_deg", 55.0)),
+			"attack_vfx_scale": float(boss_role.get("attack_vfx_scale", 1.0)),
+			"attack_pose_time": float(boss_role.get("attack_pose_time", 0.18)),
+			"is_ranged": bool(boss_role.get("is_ranged", false)),
+			"anim_style": String(boss_role.get("anim_style", "")),
+			"player_style": bool(boss_role.get("player_style", false)),
+			"player_melee_only": bool(boss_role.get("player_melee_only", false)),
 			"is_boss": true,
 			"boss_damage_min": boss_damage_min,
 			"boss_damage_max": maxf(boss_damage_min + 1.0, boss_damage_max),
@@ -1052,8 +1101,8 @@ func _draw_hem_neon_facade(rect: Rect2, wall_color: Color, accent: Color, facade
 			draw_rect(Rect2(rx + rw * 0.63, ry + rh - 150, rw * 0.12, 112), Color(0.3, 0.1, 0.16), true)
 
 
-func _draw_hem_neon_cluster_sprites() -> void:
-	for entry in _HEM_NEON_CLUSTER_TEXTURES:
+func _draw_ngo_an_choi_cluster_sprites() -> void:
+	for entry in _NGO_AN_CHOI_CLUSTER_TEXTURES:
 		if !(entry is Dictionary):
 			continue
 		var texture_path: String = String((entry as Dictionary).get("path", ""))
@@ -1067,8 +1116,8 @@ func _draw_hem_neon_cluster_sprites() -> void:
 		draw_texture_rect(tex, target_rect, false, Color(1.0, 1.0, 1.0, 0.98))
 
 
-func _draw_hem_neon_vehicle_sprites() -> void:
-	for entry in _HEM_NEON_VEHICLE_TEXTURES:
+func _draw_ngo_an_choi_vehicle_sprites() -> void:
+	for entry in _NGO_AN_CHOI_VEHICLE_TEXTURES:
 		if !(entry is Dictionary):
 			continue
 		var texture_path: String = String((entry as Dictionary).get("path", ""))
@@ -1079,6 +1128,47 @@ func _draw_hem_neon_vehicle_sprites() -> void:
 		if tex == null:
 			continue
 		draw_texture_rect(tex, draw_rect_value as Rect2, false, Color.WHITE)
+
+
+func _draw_sagging_wire(from_x: float, to_x: float, y: float, sag: float, color: Color) -> void:
+	var segments: int = 12
+	var last_point: Vector2 = Vector2(from_x, y)
+	var step_width: float = (to_x - from_x) / float(segments)
+	for segment in range(1, segments + 1):
+		var nx: float = from_x + float(segment) * step_width
+		var t: float = float(segment) / float(segments)
+		var ny: float = y + sin(t * PI) * sag
+		var next_point: Vector2 = Vector2(nx, ny)
+		draw_line(last_point, next_point, color, 2.0)
+		last_point = next_point
+
+
+func _draw_alley_sign(rect: Rect2, body_color: Color, text: String, text_color: Color) -> void:
+	draw_rect(Rect2(rect.position + Vector2(5, 5), rect.size), Color(0, 0, 0, 0.18), true)
+	draw_rect(rect, body_color, true)
+	draw_rect(rect, body_color.darkened(0.18), false, 2.0)
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(0, rect.size.y * 0.68), text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 18, text_color)
+
+
+func _draw_potted_plant(position: Vector2, scale: float, pot_color: Color, leaf_color: Color) -> void:
+	var pot_rect := Rect2(position.x - 11.0 * scale, position.y - 10.0 * scale, 22.0 * scale, 14.0 * scale)
+	draw_rect(pot_rect, pot_color, true)
+	draw_rect(Rect2(pot_rect.position.x - 2.0 * scale, pot_rect.position.y - 4.0 * scale, pot_rect.size.x + 4.0 * scale, 5.0 * scale), pot_color.lightened(0.12), true)
+	for offset in [Vector2(-8, -16), Vector2(0, -22), Vector2(8, -16), Vector2(-4, -28), Vector2(4, -30)]:
+		draw_circle(position + offset * scale, 7.0 * scale, leaf_color)
+
+
+func _draw_parked_scooter(position: Vector2, body_color: Color, seat_color: Color, facing: float = 1.0) -> void:
+	draw_circle(position + Vector2(-16.0 * facing, 0), 8.0, Color(0.14, 0.14, 0.16))
+	draw_circle(position + Vector2(18.0 * facing, 0), 8.0, Color(0.14, 0.14, 0.16))
+	draw_circle(position + Vector2(-16.0 * facing, 0), 3.0, Color(0.72, 0.72, 0.74))
+	draw_circle(position + Vector2(18.0 * facing, 0), 3.0, Color(0.72, 0.72, 0.74))
+	draw_line(position + Vector2(-8.0 * facing, -8), position + Vector2(12.0 * facing, -8), body_color, 5.0)
+	draw_line(position + Vector2(8.0 * facing, -8), position + Vector2(20.0 * facing, -22), body_color.darkened(0.08), 4.0)
+	draw_line(position + Vector2(20.0 * facing, -22), position + Vector2(26.0 * facing, -30), Color(0.22, 0.22, 0.24), 2.5)
+	draw_rect(Rect2(position.x - 2.0 * facing - 12.0, position.y - 16.0, 24.0, 7.0), seat_color, true)
+	draw_rect(Rect2(position.x - 22.0 * facing - 10.0, position.y - 12.0, 16.0, 7.0), Color(0.76, 0.78, 0.82), true)
+	draw_line(position + Vector2(-3.0 * facing, -6), position + Vector2(-3.0 * facing, 10), Color(0.24, 0.24, 0.24), 2.0)
 
 
 ## Vẽ cổng neon vòm trên cao
@@ -1292,75 +1382,73 @@ func _draw_casino_floor(rect: Rect2, col_a: Color, col_b: Color) -> void:
 		ry += cell
 
 # ────────────────────────────────────────────────────────────
-# Hàm vẽ môi trường cho từng map DỊ GIỚI
+# Hàm vẽ môi trường cho từng map ĐỊA BÀN BĂNG ĐẢNG
 # ────────────────────────────────────────────────────────────
 func _draw_map_environment(palette: Dictionary) -> void:
 	match _active_map_id:
 
 		# ══════════════════════════════════════════════════════
-		# HẺM NEON — hẻm hẹp tối, đèn neon sặc sỡ, xe cộ nhếch nhác
+		# NGÕ ĂN CHƠI — hẻm sáng kiểu hub, nhà ống chen nhau và đồ đạc dân sinh
 		# ══════════════════════════════════════════════════════
 		"hem_neon":
-			# ── nền tối âm u ──
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.06, 0.05, 0.06), true)
+			# ── nền hẻm sáng ấm, nhấn cảm giác ngõ hẹp có ánh nắng lọt xuống ──
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.88, 0.83, 0.76), true)
+			_draw_street_with_sidewalk(694, 116, Color(0.45, 0.40, 0.35), Color(0.80, 0.72, 0.60), Color(0.92, 0.78, 0.52))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(420, 0), Vector2(1000, 0), Vector2(840, 560), Vector2(520, 560)
+			]), Color(1.0, 0.95, 0.82, 0.12))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(1520, 0), Vector2(2100, 0), Vector2(1880, 520), Vector2(1610, 520)
+			]), Color(0.45, 0.28, 0.18, 0.08))
 
-			# ── mặt đường ướt, vũng nước phản sáng ──
-			_draw_street_with_sidewalk(608, 138, Color(0.12, 0.10, 0.11), Color(0.52, 0.26, 0.58), Color(0.97, 0.70, 0.28))
-			for _px in [300, 560, 820, 1140, 1480, 1780, 2060]:
-				draw_rect(Rect2(float(_px), 632.0, 88.0, 14.0), Color(0.97, 0.70, 0.28, 0.13), true)
-				draw_rect(Rect2(float(_px) + 8, 642.0, 68.0, 6.0), Color(0.96, 0.42, 0.78, 0.07), true)
+			# ── dây điện và bóng đèn nhỏ treo ngang đầu ngõ ──
+			for wire_data in [
+				{"from": -40.0, "to": world_size.x + 40.0, "y": 178.0, "sag": 16.0, "color": Color(0.28, 0.25, 0.23)},
+				{"from": 40.0, "to": world_size.x - 30.0, "y": 222.0, "sag": 22.0, "color": Color(0.34, 0.30, 0.28)},
+				{"from": 120.0, "to": world_size.x - 80.0, "y": 276.0, "sag": 18.0, "color": Color(0.36, 0.32, 0.30)}
+			]:
+				_draw_sagging_wire(float(wire_data.get("from", 0.0)), float(wire_data.get("to", 0.0)), float(wire_data.get("y", 0.0)), float(wire_data.get("sag", 16.0)), wire_data.get("color", Color(0.3, 0.3, 0.3)))
+			for lamp_x in [228.0, 612.0, 996.0, 1370.0, 1754.0, 2120.0]:
+				draw_line(Vector2(lamp_x, 240), Vector2(lamp_x, 276), Color(0.18, 0.18, 0.18), 1.5)
+				draw_circle(Vector2(lamp_x, 286), 6.0, Color(0.92, 0.76, 0.48))
+				draw_circle(Vector2(lamp_x, 286), 14.0, Color(0.92, 0.76, 0.48, 0.16))
 
-			# ── 4 cụm mặt tiền SVG riêng của hẻm neon ──
-			_draw_hem_neon_cluster_sprites()
+			# ── 4 mặt tiền riêng của ngõ: thấp hơn, có tầng trệt rõ ràng và không che hết màn hình ──
+			_draw_ngo_an_choi_cluster_sprites()
+			_draw_alley_sign(Rect2(92, 572, 150, 38), Color(0.77, 0.43, 0.27), "COM BINH DAN", Color(0.99, 0.94, 0.84))
+			_draw_alley_sign(Rect2(744, 558, 156, 38), Color(0.26, 0.47, 0.42), "BIDA 24H", Color(0.92, 0.97, 0.92))
+			_draw_alley_sign(Rect2(1460, 566, 144, 38), Color(0.69, 0.31, 0.24), "CAM DO", Color(0.99, 0.93, 0.82))
+			_draw_alley_sign(Rect2(2064, 552, 168, 38), Color(0.33, 0.29, 0.27), "NHA TRO", Color(0.97, 0.91, 0.84))
 
-			# ── cổng neon đầu hẻm ──
-			_draw_neon_arch(500,  528, 180, "HEM 22",   Color(0.98, 0.48, 0.22))
-			_draw_neon_arch(1230, 528, 220, "CANH BAO", Color(0.22, 0.88, 0.94))
-			_draw_neon_arch(1880, 528, 140, "BOSS",     Color(0.98, 0.18, 0.28))
+			# ── chi tiết dân sinh sát mặt đường để nhân vật có đúng tỉ lệ ──
+			for banner in [
+				PackedVector2Array([Vector2(480, 420), Vector2(680, 420), Vector2(656, 470), Vector2(500, 468)]),
+				PackedVector2Array([Vector2(1180, 432), Vector2(1414, 432), Vector2(1384, 486), Vector2(1204, 482)]),
+				PackedVector2Array([Vector2(1768, 414), Vector2(1960, 414), Vector2(1940, 462), Vector2(1786, 458)])
+			]:
+				draw_colored_polygon(banner, Color(0.95, 0.90, 0.78, 0.55))
+			for box in [Rect2(332, 748, 34, 28), Rect2(1088, 748, 38, 28), Rect2(1864, 748, 36, 30)]:
+				draw_rect(box, Color(0.50, 0.38, 0.26), true)
+				draw_rect(Rect2(box.position.x + 4, box.position.y + 4, box.size.x - 8, 4), Color(0.66, 0.52, 0.38), true)
+			_draw_potted_plant(Vector2(274, 792), 1.0, Color(0.70, 0.48, 0.34), Color(0.38, 0.57, 0.32))
+			_draw_potted_plant(Vector2(962, 792), 0.96, Color(0.64, 0.42, 0.30), Color(0.42, 0.60, 0.34))
+			_draw_potted_plant(Vector2(1716, 790), 1.04, Color(0.72, 0.50, 0.36), Color(0.34, 0.55, 0.30))
+			_draw_parked_scooter(Vector2(428, 806), Color(0.74, 0.49, 0.30), Color(0.22, 0.20, 0.18), -1.0)
+			_draw_parked_scooter(Vector2(1498, 808), Color(0.30, 0.42, 0.56), Color(0.22, 0.20, 0.18), 1.0)
 
-			# ── thùng phuy lửa — ánh cam đỏ (giảm còn 3) ──
-			for _bx in [730.0, 1200.0, 1690.0]:
-				draw_rect(Rect2(_bx, 696.0, 28.0, 36.0), Color(0.24, 0.20, 0.16), true)
-				draw_rect(Rect2(_bx, 694.0, 28.0,  6.0), Color(0.38, 0.28, 0.20), true)
-				draw_rect(Rect2(_bx + 4, 672.0, 20.0, 28.0), Color(0.98, 0.46, 0.12, 0.76), true)
-				draw_rect(Rect2(_bx + 7, 660.0, 14.0, 18.0), Color(0.98, 0.84, 0.24, 0.68), true)
-				draw_rect(Rect2(_bx + 10, 654.0, 8.0, 12.0), Color(1.0, 0.97, 0.74, 0.55), true)
-				draw_rect(Rect2(_bx - 10, 638.0, 48.0, 76.0), Color(0.98, 0.52, 0.14, 0.09), true)
+			# ── xe đỗ ven lề, nhỏ hơn để không nuốt nhân vật ──
+			_draw_ngo_an_choi_vehicle_sprites()
 
-			# ── thùng rác góc tường (giảm còn 3) ──
-			for _rx in [170.0, 940.0, 1760.0]:
-				draw_rect(Rect2(_rx, 746.0, 32.0, 38.0), Color(0.28, 0.22, 0.18), true)
-				draw_rect(Rect2(_rx - 2, 742.0, 36.0, 8.0), Color(0.38, 0.30, 0.22), true)
-				draw_rect(Rect2(_rx - 10, 778.0, 52.0, 8.0), Color(0.20, 0.18, 0.16, 0.7), true)
-
-			# ── xe cộ đậu ven hẻm, dùng sprite 2D cùng style mặt tiền ──
-			_draw_hem_neon_vehicle_sprites()
-
-			# ── dây đèn lồng đỏ + cam treo dọc hẻm ──
-			_draw_lantern_string(0.0, world_size.x, 548.0, Color(0.98, 0.20, 0.18))
-			_draw_lantern_string(0.0, world_size.x, 868.0, Color(0.96, 0.56, 0.16))
-
-			# ── hàng rào kẽm gai kẽ hở ──
-			_draw_electric_fence(380.0,  620.0,  530.0, Color(0.62, 0.58, 0.54))
-			_draw_electric_fence(1100.0, 1360.0, 530.0, Color(0.62, 0.58, 0.54))
-			_draw_electric_fence(378.0,  578.0,  900.0, Color(0.62, 0.58, 0.54))
-			_draw_electric_fence(1078.0, 1340.0, 900.0, Color(0.62, 0.58, 0.54))
-
-			# ── đèn đường vàng cam ──
-			for _lx in [280, 680, 1060, 1440, 1820, 2180]:
-				_draw_lamp(Vector2(float(_lx), 600.0), Color(0.98, 0.72, 0.30))
-
-			# ── bóng người đứng rình rập ──
-			_draw_npc_silhouette(Vector2(600,  588), Color(0.96, 0.72, 0.58))
-			_draw_npc_silhouette(Vector2(820,  596), Color(0.62, 0.88, 0.98))
-			_draw_npc_silhouette(Vector2(1240, 588), Color(0.96, 0.78, 0.64))
-			_draw_npc_silhouette(Vector2(1680, 594), Color(0.90, 0.58, 0.90))
-			_draw_npc_silhouette(Vector2(1940, 590), Color(0.94, 0.68, 0.56))
-
-			# ── spotlight vàng / xanh / đỏ ──
-			_draw_spotlight(Vector2(400,  530), Color(0.98, 0.62, 0.26))
-			_draw_spotlight(Vector2(1160, 530), Color(0.22, 0.88, 0.96))
-			_draw_spotlight(Vector2(1880, 530), Color(0.98, 0.20, 0.30))
+			# ── vệt nắng, mảng bẩn và bóng đổ làm mặt đường bớt phẳng ──
+			for road_patch in [
+				Rect2(288, 720, 114, 14), Rect2(626, 724, 136, 12), Rect2(1010, 720, 128, 14),
+				Rect2(1418, 726, 134, 12), Rect2(1808, 722, 116, 14)
+			]:
+				draw_rect(road_patch, Color(0.88, 0.78, 0.62, 0.12), true)
+			for stain_x in [190.0, 554.0, 874.0, 1264.0, 1668.0, 2052.0]:
+				draw_circle(Vector2(stain_x, 790.0), 22.0, Color(0.24, 0.20, 0.18, 0.08))
+			for _lx in [246, 640, 1028, 1422, 1812, 2196]:
+				_draw_lamp(Vector2(float(_lx), 684.0), Color(0.95, 0.80, 0.50))
 
 		# ══════════════════════════════════════════════════════
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng
@@ -2034,7 +2122,7 @@ func _draw() -> void:
 		draw_circle(spawn, 14.0 if is_boss else 11.0, marker_color)
 
 
-## Tải texture (có cache) cho prop nhà dị giới
+## Tải texture (có cache) cho prop nhà địa bàn băng đảng
 func _get_prop_tex(path: String) -> Texture2D:
 	if _prop_tex_cache.has(path):
 		return _prop_tex_cache[path] as Texture2D

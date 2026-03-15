@@ -1,0 +1,45 @@
+<svg width="56" height="80" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="boss2ShadowW2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="128" cy="245" rx="50" ry="8" fill="url(#boss2ShadowW2)"/>
+
+  <path d="M145,194 L120,225 L135,245" fill="none" stroke="#efc39a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M125,240 Q135,235 150,245 L125,250 Z" fill="#22262d"/>
+
+  <path d="M166,114 L160,150 L140,170" fill="none" stroke="#efc39a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M100,100 Q128,95 156,100 L160,165 Q128,175 96,165 Z" fill="#f4f5f7" stroke="#222" stroke-width="3"/>
+  <path d="M110,105 Q128,115 146,105" fill="none" stroke="#cfd6df" stroke-width="4" stroke-linecap="round"/>
+  <path d="M96,105 L80,135 L90,140 L102,115 Z" fill="#f4f5f7" stroke="#222" stroke-width="2"/>
+  <path d="M160,105 L176,135 L166,140 L154,115 Z" fill="#f4f5f7" stroke="#222" stroke-width="2"/>
+  <text x="128" y="140" font-family="Arial" font-size="18" font-weight="bold" fill="#2a2a2a" text-anchor="middle">B2</text>
+
+  <path d="M96,165 Q128,175 160,165 L165,200 L135,200 L128,185 L121,200 L91,200 Z" fill="#4d648f" stroke="#222" stroke-width="3"/>
+
+  <path d="M120,80 L136,80 L134,105 L122,105 Z" fill="#efc39a"/>
+  <ellipse cx="128" cy="65" rx="35" ry="40" fill="#efc39a" stroke="#222" stroke-width="3"/>
+  <path d="M135,55 Q145,55 155,60" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="145" cy="65" r="4" fill="#222"/>
+
+  <path d="M91,67 Q98,29 124,20 Q151,22 165,43 L162,57 Q149,48 141,50 Q126,39 109,42 Q98,45 91,67 Z" fill="#101010"/>
+  <path d="M92,56 Q106,46 123,44 Q142,42 156,48" fill="none" stroke="#252525" stroke-width="10" stroke-linecap="round"/>
+  <path d="M112,24 L120,38 L131,23 L142,37" fill="none" stroke="#0f0f0f" stroke-width="7" stroke-linecap="round"/>
+
+  <g transform="translate(12, 1) rotate(5 128 128)">
+    <path d="M98,188 L170,70" stroke="#6a492f" stroke-width="18" stroke-linecap="round"/>
+    <path d="M98,188 L170,70" stroke="#b07c4e" stroke-width="12" stroke-linecap="round" opacity="0.9"/>
+    <rect x="108" y="146" width="13" height="30" rx="6" fill="#f0f0f0" transform="rotate(-31 114 161)"/>
+    <rect x="165" y="57" width="16" height="22" rx="7" fill="#6a492f" transform="rotate(-31 173 68)"/>
+  </g>
+
+  <path d="M110,194 L135,220 L125,240" fill="none" stroke="#efc39a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M115,235 Q125,230 135,240 L115,245 Z" fill="#22262d"/>
+
+  <path d="M90,114 L60,150 L95,180" fill="none" stroke="#efc39a" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="100" cy="180" r="10" fill="#efc39a"/>
+</svg>

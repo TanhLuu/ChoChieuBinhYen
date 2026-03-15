@@ -265,7 +265,7 @@ func _pick_contextual_line(role: String, context: Dictionary) -> String:
 				return "Khoi cap cao ket hop ot bot la dam dong khong kip tro tay."
 		"tea":
 			if smoke_tier >= 5:
-				return "Dieu cay huyền thoai roi! Vao Di gioi nhot dot ra la doi hinh no vo tran."
+				return "Dieu cay huyền thoai roi! Vao Dia ban bang dang nhot dot ra la doi hinh no vo tran."
 			if money >= 90:
 				return "Tien dang mang nhieu lam do, bi dan nguoc la tiec lam."
 		"shop":
@@ -405,7 +405,7 @@ func _build_visuals() -> void:
 
 	var butcher_npc: HubNpc = _spawn_npc("Anh Hàng Thịt", "butcher", NPC_VENDOR_TEX, Vector2(300, 500), 6.0, 0.62, [
 		"Sap thit hom nay co dao phay moi, nang cap la chat rat phe!",
-		"Doi mat dao di, vao Di gioi dung combo 3 hit la te giac.",
+		"Doi mat dao di, vao Dia ban bang dang dung combo 3 hit la te giac.",
 		"Con cho vang nha ban nhin cung chien ghe."
 	])
 	var veggie_npc: HubNpc = _spawn_npc("Chi Sap Rau", "veggie", NPC_FEMALE_VENDOR_TEX, Vector2(640, 500), 6.0, 0.65, [
@@ -414,14 +414,14 @@ func _build_visuals() -> void:
 		"Dan di cho chieu ma khong co ot thi thieu lua lam."
 	])
 	var tea_npc: HubNpc = _spawn_npc("Co Tuan Tra Da", "tea", NPC_FEMALE_TEA_TEX, Vector2(995, 495), 9.0, 0.58, [
-		"Uong tra da roi moi vao Di gioi, tinh than phai that lanh.",
+		"Uong tra da roi moi vao Dia ban bang dang, tinh than phai that lanh.",
 		"Dieu cay cap cao khoi no rong, dich se loan nhip ngay.",
 		"Thay con duong kia khong? luc nguy cap thi rut ve dung luc."
 	])
 	var shop_npc: HubNpc = _spawn_npc("Co Tap Hoa", "shop", NPC_CUSTOMER_TEX, Vector2(1355, 498), 10.0, 0.66, [
 		"Tap hoa co mu, giap, balo... song dai la nho do!",
 		"Cang mang nhieu tien cang run tay, nang cap balo cho an toan.",
-		"Vo Di gioi thi danh nhanh rut gon, dung cham chap."
+		"Vo Dia ban bang dang thi danh nhanh rut gon, dung cham chap."
 	])
 
 	_spawn_park_npcs()

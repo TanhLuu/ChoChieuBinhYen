@@ -67,29 +67,53 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(2500-100, 1160-30, 200, 60)
 	],
 	"kho_hang": [
-		# --- PERIMETER BARRIERS (Rào chắn biên giới) ---
-		Rect2(0, 0, 2400, 240),      # Northern Barrier (Top Fence)
-		Rect2(0, 1260, 2400, 140),   # Southern Barrier (Bottom Fence)
+		# --- PERIMETER BARRIERS ---
+		Rect2(0, 0, 2400, 240),             # Northern Fence/Background
+		Rect2(0, 1250, 2400, 150),          # Southern Foreground Barrier
 		
-		# --- STRUCTURES (Công trình) ---
-		Rect2(4, 250, 300, 320),      # Tòa nhà trái
-		Rect2(1900, 190, 450, 420),   # Tòa nhà phải
+		# --- STRUCTURES (Buildings) ---
+		Rect2(10, 250, 320, 340),           # Hi-Fi Building Left
+		Rect2(1920, 190, 460, 440),         # Hi-Fi Building Right
 		
-		# Container/Hàng hóa phía Bắc
-		Rect2(450, 300, 240, 95),
-		Rect2(850, 280, 250, 95),
-		Rect2(1350, 480, 60, 100),
-		# Shifted container block to avoid building overlap
-		Rect2(1630, 310, 240, 95),
+		# --- NORTHERN STORAGE YARD (Top side) ---
+		Rect2(450, 310, 240, 95),           # Container block 1
+		Rect2(950, 280, 250, 95),           # Container block 2
+		Rect2(1680, 320, 230, 90),          # Container block 3
+		Rect2(1450, 460, 70, 110),          # Industrial Tank Top
+		Rect2(820, 450, 60, 45),            # Forklift Top
 		
-		# --- VEHICLES (Xe cộ) ---
-		Rect2(260, 640, 380, 110),    # Truck 1
-		Rect2(1410, 840, 380, 110),   # Truck 2
-		Rect2(810, 560, 380, 110),    # Truck 3
+		# Cargo Clusters Top (Rough bounding boxes)
+		Rect2(680, 400, 120, 85),           # Cluster 1
+		Rect2(1230, 420, 120, 85),          # Cluster 2
+		Rect2(1630, 420, 120, 85),          # Cluster 3
 		
-		# Nhà bảo vệ
-		Rect2(200, 560, 60, 80),
-		Rect2(1400, 560, 60, 80)
+		# --- FLEET (Vehicles on road margins) ---
+		Rect2(290, 660, 380, 110),          # Truck 1 (Red)
+		Rect2(860, 570, 380, 110),          # Truck 3 (Green) - road_y+50
+		Rect2(1460, 870, 380, 110),         # Truck 2 (Blue) - road_y+350 - flipped
+		Rect2(900, 1030, 70, 50),           # Forklift Middle (Moved)
+		
+		# --- FOREGROUND CLUTTER (Bottom side) ---
+		Rect2(380, 1240, 120, 85),          # Cluster 4
+		Rect2(650, 1280, 70, 110),          # Industrial Tank Bottom
+		Rect2(850, 1300, 65, 45),           # Forklift Bottom 1
+		Rect2(1430, 1240, 120, 85),         # Cluster 5
+		
+		# --- NEW FOREGROUND PROPS (Bottom side expansion) ---
+		Rect2(450-190, 1250-50, 380, 110),  # New Truck 1 (Parked)
+		Rect2(1150-190, 1240-50, 380, 110), # New Truck 2
+		Rect2(1950-190, 1250-50, 380, 110), # New Truck 3
+		Rect2(450, 1280, 90, 60),           # Dumpster 1
+		Rect2(1200, 1285, 90, 60),          # Dumpster 2
+		Rect2(760, 1305, 35, 55),           # Electric Cabinet 1
+		Rect2(1650, 1310, 32, 50),          # Electric Cabinet 2
+		Rect2(950, 1290, 65, 45),           # Forklift Bottom 2
+		Rect2(1780, 1260, 220, 85),         # Foreground Container Block
+		Rect2(2150-60, 1305-40, 120, 85),   # Cluster 6
+		
+		# Security & Misc
+		Rect2(200, 560, 60, 80),            # Security booth 1
+		Rect2(1400, 560, 60, 80)            # Security booth 2
 	]
 }
 
@@ -1874,10 +1898,10 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng
 		# ══════════════════════════════════════════════════════
 		"kho_hang":
-			# 0. Nền & Hạ tầng (Warehouse/Storage Yard)
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.04, 0.05, 0.08), true)
+			# 0. Nền & Hạ tầng (Cinematic Industrial Base)
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.03, 0.04, 0.06), true)
 			
-			# Hậu cảnh xa (Distant Skyline Silhouettes)
+			# Hậu cảnh xa (Distant Industrial Silhouette)
 			_draw_industrial_skyline(world_size)
 			
 			var road_y := 630.0
@@ -1885,71 +1909,117 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			
 			# 1. FAR BACKGROUND (Warehouse Rooflines & Haze)
 			for rx in [300, 1100, 1900]:
-				_draw_warehouse_roofline(Vector2(rx, 20), 500, 140, Color(0.12, 0.15, 0.22))
+				_draw_warehouse_roofline(Vector2(rx, 20), 540, 160, Color(0.1, 0.12, 0.18))
 			
-			# Industrial Haze layer
-			draw_rect(Rect2(0, 0, world_size.x, 300), Color(0.02, 0.03, 0.05, 0.35), true)
+			# Multi-layered Industrial Haze
+			draw_rect(Rect2(0, 0, world_size.x, 350), Color(0.01, 0.02, 0.04, 0.45), true)
+			draw_rect(Rect2(0, 150, world_size.x, 200), Color(0.02, 0.03, 0.05, 0.3), true)
 
-			# 2. BOUNDARY & SECURITY
-			_draw_chain_link_fence(Rect2(0, 180, world_size.x, 60), Color(0.25, 0.3, 0.35, 0.6))
-			_draw_security_booth(Vector2(200, 560), Color(0.18, 0.22, 0.28))
-			_draw_security_booth(Vector2(1400, 560), Color(0.18, 0.22, 0.28))
+			# 2. BOUNDARY & SECURITY (Fence + Perimeter Barrier)
+			_draw_chain_link_fence(Rect2(0, 200, world_size.x, 60), Color(0.2, 0.25, 0.3, 0.7))
+			_draw_security_booth(Vector2(200, 560), Color(0.16, 0.2, 0.25))
+			_draw_security_booth(Vector2(1400, 560), Color(0.16, 0.2, 0.25))
 
-			# 3. VỈA HÈ & ĐƯỜNG XÁ
-			draw_rect(Rect2(0, road_y - 20, world_size.x, 20), Color(0.15, 0.15, 0.18), true)
-			_draw_detailed_road(Rect2(0, road_y, world_size.x, road_h), Color(0.1, 0.1, 0.12), Color(0.5, 0.5, 0.55), Color(1, 1, 1))
-			draw_rect(Rect2(0, road_y + road_h, world_size.x, 20), Color(0.15, 0.15, 0.18), true)
+			# 3. VỈA HÈ & ĐƯỜNG XÁ (Grounded & Gritty)
+			draw_rect(Rect2(0, road_y - 20, world_size.x, 20), Color(0.12, 0.12, 0.15), true)
+			_draw_detailed_road(Rect2(0, road_y, world_size.x, road_h), Color(0.08, 0.08, 0.1), Color(0.4, 0.4, 0.45, 0.15), Color(0.8, 0.8, 0.85))
+			draw_rect(Rect2(0, road_y + road_h, world_size.x, 20), Color(0.12, 0.12, 0.15), true)
 			
-			# Ground Grime (Vết bẩn, nứt nẻ mặt đường)
-			for gx in [300, 800, 1200, 1800, 2200]:
-				_draw_ground_grime(Vector2(gx, road_y + randf_range(50, 400)), Vector2(40, 20))
+			# Industrial Puddles & Ground Grime
+			_draw_industrial_puddle(Rect2(500, road_y + 120, 120, 30))
+			_draw_industrial_puddle(Rect2(1700, road_y + 350, 180, 45))
+			for gx in [400, 950, 1550, 2100]:
+				_draw_ground_grime(Vector2(gx, road_y + randf_range(20, 400)), Vector2(50, 24))
 
-			# 4. NHÀ KHO & BÃI HÀNG (Storage focus)
-			# Tòa nhà Trái
-			_draw_building(Rect2(4, 250, 300, 320), Color(0.15, 0.2, 0.25), Color(0.28, 0.35, 0.42))
-			_draw_alley_sign(Rect2(10, 230, 240, 40), Color(0.7, 0.05, 0.05), "TONG KHO PheJourney", Color.WHITE)
+			# 4. NHÀ KHO & DENSITY (Storage Focus)
+			# Specialized Buildings (Hi-Fi)
+			_draw_hi_fi_building(Rect2(10, 250, 320, 340), Color(0.14, 0.18, 0.22))
+			_draw_alley_sign(Rect2(20, 230, 260, 45), Color(0.75, 0.02, 0.02), "TỔNG KHO TRUNG TÂM", Color.WHITE)
 			
-			# Tòa nhà Phải
-			_draw_building(Rect2(1900, 190, 450, 420), Color(0.18, 0.22, 0.28), Color(0.32, 0.4, 0.48))
+			_draw_hi_fi_building(Rect2(1920, 190, 460, 440), Color(0.16, 0.2, 0.25))
 
-			# Dây điện chăng ngang
-			_draw_overhead_wires(Vector2(300, 250), Vector2(1100, 220), Color(0.05, 0.05, 0.05, 0.8))
-			_draw_overhead_wires(Vector2(1100, 220), Vector2(1900, 190), Color(0.05, 0.05, 0.05, 0.8))
+			# Complex Overhead Wiring
+			_draw_overhead_wires(Vector2(330, 250), Vector2(1100, 220), Color(0.02, 0.02, 0.02, 0.9))
+			_draw_overhead_wires(Vector2(1100, 220), Vector2(1920, 190), Color(0.02, 0.02, 0.02, 0.9))
+			_draw_overhead_wires(Vector2(50, 250), Vector2(400, 200), Color(0, 0, 0, 0.85))
 
-			# Các cụm Container & Hàng hóa (Fixed overlaps)
-			var bcol1 := Color(0.55, 0.3, 0.25)
-			var bcol2 := Color(0.3, 0.45, 0.55)
-			_draw_container_block(Rect2(450, 300, 240, 95), bcol1)
-			_draw_cargo_stack(Vector2(720, 450), Color(0.45, 0.35, 0.25))
-			_draw_container_block(Rect2(850, 280, 250, 95), bcol2)
-			_draw_cargo_stack(Vector2(1150, 460), Color(0.4, 0.3, 0.2))
-			_draw_industrial_tank(Rect2(1350, 480, 60, 100), Color(0.2, 0.3, 0.4))
-			_draw_cargo_stack(Vector2(1550, 480), Color(0.5, 0.4, 0.3))
-			# Shifting this block left to avoid overlap with right building (x=1900)
-			_draw_container_block(Rect2(1630, 310, 240, 95), bcol1.lightened(0.1))
+			# Dense Cargo Clusters & Storage
+			var bcol1 := Color(0.5, 0.28, 0.22)
+			var bcol2 := Color(0.28, 0.4, 0.5)
+			
+			_draw_container_block(Rect2(450, 310, 240, 95), bcol1)
+			_draw_cargo_cluster(Vector2(700, 460))
+			_draw_hi_fi_forklift(Rect2(820, 450, 60, 45), Color(0.85, 0.5, 0.1))
+			
+			_draw_container_block(Rect2(950, 280, 250, 95), bcol2)
+			_draw_cargo_cluster(Vector2(1250, 480))
+			_draw_industrial_tank(Rect2(1450, 460, 70, 110), Color(0.18, 0.25, 0.35))
+			
+			_draw_cargo_cluster(Vector2(1650, 480))
+			_draw_container_block(Rect2(1680, 320, 230, 90), bcol1.lightened(0.12))
 
-			# 5. ÁNH SÁNG & CHI TIẾT
-			for lx in [450, 1100, 1750, 2300]:
+			# 5. VEHICLES & LIGHTING
+			for lx in [450, 1150, 1850, 2350]:
 				var lpos := Vector2(lx, road_y - 15)
-				_draw_volumetric_beam(lpos, Color(0.8, 0.9, 1.0), 0.0, 550.0, 220.0)
-				_draw_lamp(lpos, Color(1.0, 1.0, 0.95))
-				# Light Dust (Bụi sáng quanh đèn)
-				for di in range(4):
-					draw_circle(lpos + Vector2(randf_range(-20, 20), randf_range(20, 100)), randf_range(1, 3), Color(1, 1, 1, 0.15))
+				_draw_volumetric_beam(lpos, Color(0.85, 0.92, 1.0), 0.0, 600.0, 250.0)
+				_draw_lamp(lpos, Color(1.0, 1.0, 0.98))
+				# Lens Flare / Halo
+				draw_circle(lpos, 15.0, Color(1, 1, 1, 0.15))
+				# Floating Light Dust
+				for di in range(6):
+					draw_circle(lpos + Vector2(randf_range(-30, 30), randf_range(30, 150)), randf_range(1.2, 2.8), Color(1, 1, 1, 0.12))
 
-			_draw_container_truck(Vector2(450, road_y + 120), Color(0.6, 0.15, 0.15), false)
-			_draw_container_truck(Vector2(1600, road_y + 320), Color(0.15, 0.25, 0.6), true) # Thêm xe container xanh
-			_draw_container_truck(Vector2(1000, road_y + 40), Color(0.1, 0.45, 0.1), false)  # Thêm xe container xanh lá
+			# Active Fleet (Shifted to margins)
+			_draw_container_truck(Vector2(480, road_y + 140), Color(0.55, 0.12, 0.12), false)
+			# Moved this forklift from road_y+180 to road_y+400 (Bottom margin)
+			_draw_hi_fi_forklift(Rect2(900, road_y + 400, 70, 50), Color(0.8, 0.55, 0.05))
+			_draw_container_truck(Vector2(1650, road_y + 350), Color(0.12, 0.22, 0.55), true)
+			_draw_container_truck(Vector2(1050, road_y + 50), Color(0.08, 0.4, 0.08), false)
 			
-			_draw_forklift(Rect2(1100, road_y + 150, 85, 45), Color(0.85, 0.5, 0.1))
-			
-			for px in [700, 1300, 1800]:
-				draw_rect(Rect2(px, road_y - 12, 45, 12), Color(0.4, 0.3, 0.2), true)
+			# Scattered Pallets & Props
+			for px in [750, 1350, 1850]:
+				draw_rect(Rect2(px, road_y - 14, 48, 14), Color(0.35, 0.25, 0.18), true)
 
-			# 6. TIỀN CẢNH & HÀNG RÀO
-			_draw_chain_link_fence(Rect2(0, world_size.y - 140, world_size.x, 140), Color(0.3, 0.35, 0.45, 0.35))
-			for mx in [400, 1400]:
-				draw_rect(Rect2(mx, world_size.y - 145, 260, 145), Color(0.05, 0.06, 0.08, 0.48), true)
+			# 7. NATIONAL PRIDE (VN Flags)
+			_draw_vn_flag(Vector2(2150, 185), 80)         # Lowered to sit on Right Building roof
+			_draw_vn_flag(Vector2(1400, 540), 40)         # Restored to original position near booth
+
+			# 6. FOREGROUND & DENSITY (Solving "Empty Bottom")
+			# Background Perimeter Barrier
+			_draw_chain_link_fence(Rect2(0, world_size.y - 150, world_size.x, 150), Color(0.1, 0.12, 0.15, 0.4))
+			
+			# NEW: Concrete barrier line near bottom road edge
+			for bx2 in range(100, int(world_size.x), 280):
+				_draw_concrete_barrier(Vector2(bx2, world_size.y - 65))
+
+			# Dense Foreground Industrial Clutter (y > 1100)
+			_draw_container_truck(Vector2(450, world_size.y - 150), Color(0.15, 0.15, 0.18), true) # Parked truck
+			_draw_cargo_cluster(Vector2(200, world_size.y - 100))
+			_draw_industrial_dumpster(Rect2(450, world_size.y - 120, 90, 60), Color(0.15, 0.28, 0.2))
+			
+			_draw_industrial_tank(Rect2(650, world_size.y - 130, 70, 110), Color(0.15, 0.2, 0.3))
+			_draw_electric_cabinet(Rect2(760, world_size.y - 95, 35, 55))
+			
+			_draw_hi_fi_forklift(Rect2(950, world_size.y - 110, 65, 45), Color(0.7, 0.4, 0.1))
+			_draw_container_truck(Vector2(1150, world_size.y - 160), Color(0.55, 0.12, 0.12), false) # Another truck
+			
+			_draw_industrial_dumpster(Rect2(1200, world_size.y - 115, 90, 60), Color(0.25, 0.22, 0.18))
+			_draw_cargo_cluster(Vector2(1450, world_size.y - 105))
+			
+			_draw_electric_cabinet(Rect2(1650, world_size.y - 90, 32, 50))
+			_draw_container_truck(Vector2(1950, world_size.y - 150), Color(0.12, 0.22, 0.55), true) # Third truck
+			_draw_container_block(Rect2(1780, world_size.y - 140, 220, 85), Color(0.3, 0.3, 0.35))
+			
+			_draw_cargo_cluster(Vector2(2150, world_size.y - 95))
+			_draw_concrete_barrier(Vector2(2350, world_size.y - 65))
+
+
+			# Blurry Foreground Parallax Frame (Machine parts / Chains)
+			for fx in [200, 1200, 2200]:
+				draw_rect(Rect2(fx, world_size.y - 160, 350, 160), Color(0.01, 0.01, 0.02, 0.65), true)
+				# Chains hanging from top edge
+				draw_line(Vector2(fx + 100, 0), Vector2(fx + 100, 120), Color(0.05, 0.05, 0.06), 4.0)
+				draw_circle(Vector2(fx + 100, 120), 8.0, Color(0.1, 0.1, 0.12)) # Hook silhouette
 
 		# ══════════════════════════════════════════════════════
 		# DOJO NGẦM — sàn tập đối xứng, đèn đỏ, kiếm trên tường
@@ -2138,13 +2208,9 @@ func _draw_detailed_road(rect: Rect2, road_color: Color, lane_color: Color, neon
 	# Nền nhựa đường trầm
 	draw_rect(rect, road_color.darkened(0.1), true)
 	
-	# Chi tiết bề mặt nhựa đường (Noise/Grit)
-	for i in range(40):
-		var px := rect.position.x + randf() * rect.size.x
-		var py := rect.position.y + randf() * rect.size.y
-		var psize := randf_range(1.0, 4.0)
-		draw_rect(Rect2(px, py, psize, psize), Color(0, 0, 0, 0.15), true)
-		
+	# SURFACE GRIT (Texture Pass) - Base Noise for all maps
+	_draw_grit_texture(rect, 0.05, Color(0, 0, 0, 0.12))
+	
 	# Vết nứt đường (Cracks)
 	for i in range(5):
 		var cx := rect.position.x + randf() * rect.size.x
@@ -2152,13 +2218,11 @@ func _draw_detailed_road(rect: Rect2, road_color: Color, lane_color: Color, neon
 		var clen := randf_range(20.0, 80.0)
 		draw_line(Vector2(cx, cy), Vector2(cx + clen, cy + randf_range(-10, 10)), Color(0, 0, 0, 0.25), 1.2)
 		
-	#  INDUSTRIAL GRIT (Xe container)
+	#  INDUSTRIAL GRIT (Warehouse Specific Enhancements)
 	if _active_map_id == "kho_hang":
-		# Textured concrete noise (Specks)
-		for i in range(25):
-			var sx := rect.position.x + randf() * rect.size.x
-			var sy := rect.position.y + randf() * rect.size.y
-			draw_rect(Rect2(sx, sy, 2, 2), Color(0, 0, 0, 0.1), true)
+		# Heavy Grain for concrete yard feel
+		_draw_grit_texture(rect, 0.12, Color(0, 0, 0, 0.15))
+		_draw_grit_texture(rect, 0.04, Color(1, 1, 1, 0.05)) # Light specks
 			
 		# Metal Plates (Tấm đan sắt/nắp cống)
 		for i in range(3):
@@ -2170,14 +2234,26 @@ func _draw_detailed_road(rect: Rect2, road_color: Color, lane_color: Color, neon
 		for i in range(8):
 			var tx := rect.position.x + randf() * rect.size.x
 			var ty := rect.position.y + randf() * rect.size.y
-			var tw := randf_range(100.0, 300.0)
-			draw_line(Vector2(tx, ty), Vector2(tx + tw, ty + 2), Color(0, 0, 0, 0.15), 15.0)
-			draw_line(Vector2(tx, ty + 25), Vector2(tx + tw, ty + 27), Color(0, 0, 0, 0.15), 15.0)
+			var tw := randf_range(100.0, 400.0)
+			var tire_alpha := randf_range(0.05, 0.18)
+			draw_line(Vector2(tx, ty), Vector2(tx + tw, ty + 2), Color(0, 0, 0, tire_alpha), 16.0)
+			draw_line(Vector2(tx, ty + 28), Vector2(tx + tw, ty + 30), Color(0, 0, 0, tire_alpha), 16.0)
+			
 		# Vết dầu loang (Oil spills)
-		for i in range(4):
+		for i in range(5):
 			var ox := rect.position.x + randf() * rect.size.x
 			var oy := rect.position.y + randf() * rect.size.y
-			draw_circle(Vector2(ox, oy), randf_range(15, 40), Color(0, 0, 0, 0.2))
+			var r := randf_range(15, 50)
+			draw_circle(Vector2(ox, oy), r, Color(0, 0, 0, 0.22))
+			draw_circle(Vector2(ox + 2, oy + 2), r * 0.6, Color(0.05, 0.05, 0.1, 0.15)) # Iridescent center
+
+		# CONCRETE SPLOTCHES (Simulation of uneven concrete - ORGANIC VERSION)
+		for i in range(5):
+			var sx := rect.position.x + randf() * rect.size.x
+			var sy := rect.position.y + randf() * rect.size.y
+			var sr := randf_range(50, 120)
+			_draw_soft_splotch(Vector2(sx, sy), sr, Color(0, 0, 0, 0.12))
+			_draw_soft_splotch(Vector2(sx + 15, sy + 5), sr * 0.7, Color(1, 1, 1, 0.03))
 
 	# Vũng nước phản chiếu Neon
 	var puddle_positions := [Vector2(300, 40), Vector2(1000, 70), Vector2(1800, 30)]
@@ -2188,9 +2264,12 @@ func _draw_detailed_road(rect: Rect2, road_color: Color, lane_color: Color, neon
 	var center_y: float = rect.position.y + rect.size.y * 0.5 - 3
 	for x in range(int(rect.position.x) + 16, int(rect.end.x) - 24, 120):
 		var v_rect := Rect2(x, center_y, 50, 6)
-		draw_rect(v_rect, Color(lane_color.r, lane_color.g, lane_color.b, 0.7), true)
-		# Một chút vết mòn trên vạch kẻ
-		draw_rect(Rect2(x + 10, center_y + 1, 15, 2), road_color.darkened(0.2), true)
+		draw_rect(v_rect, Color(lane_color.r, lane_color.g, lane_color.b, 0.6), true)
+		# Vết mòn lởm chởm trên vạch kẻ
+		for i in range(3):
+			var worn_x := x + randf() * 40
+			var worn_w := randf() * 10
+			draw_rect(Rect2(worn_x, center_y, worn_w, 6), road_color.darkened(0.15), true)
 
 func _draw_road(rect: Rect2, road_color: Color, lane_color: Color) -> void:
 	_draw_detailed_road(rect, road_color, lane_color, Color.WHITE)
@@ -2235,30 +2314,39 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 	draw_rect(Rect2(rect.position + Vector2(6, 10), Vector2(rect.size.x + 10, 12)), Color(0, 0, 0, 0.12), true)
 	draw_rect(Rect2(rect.position + Vector2(4, 6), Vector2(rect.size.x + 4, 6)), Color(0, 0, 0, 0.20), true)
 
-	# Main facade base
+	var is_warehouse := _active_map_id == "kho_hang"
 	var facade := Rect2(rect.position, rect.size)
-	draw_rect(facade, body_color, true)
+	
+	# Main facade base (Jittered for Warehouse to look less "vector")
+	if is_warehouse:
+		_draw_jittered_rect(facade, body_color, 1.5)
+	else:
+		draw_rect(facade, body_color, true)
 
 	# Vertical subtle gradient for depth
-	var grad_step := 6
+	var grad_step := 8
 	for gy in range(0, int(facade.size.y), grad_step):
 		var t := float(gy) / float(max(1, facade.size.y))
-		var mix_col: Color = body_color.lerp(body_color.darkened(0.22), clamp(t * 0.9, 0.0, 1.0))
+		var mix_col: Color = body_color.lerp(body_color.darkened(0.25), clamp(t * 1.0, 0.0, 1.0))
 		draw_rect(Rect2(facade.position.x, facade.position.y + gy, facade.size.x, grad_step), mix_col, true)
+
+	# EXTREME GRIT (Texture Pass for Warehouse)
+	if is_warehouse:
+		_draw_grit_texture(facade, 0.08, Color(0, 0, 0, 0.15)) # Dark pits
+		_draw_grit_texture(facade, 0.03, Color(1, 1, 1, 0.06)) # Metallic highlights
 
 	# Subtle facade texture: horizontal courses (less noisy)
 	var course_h := 10
-	var is_warehouse := _active_map_id == "kho_hang"
 	# AO Shadow (Grounding)
 	_draw_ao_shadow(facade)
 	
 	for by in range(12, int(facade.size.y) - 12, course_h):
 		var line_y := facade.position.y + by + int(course_h * 0.6)
-		var line_col := body_color.darkened(0.06)
+		var line_col := body_color.darkened(0.08)
 		if is_warehouse:
 			# Dọc (Tôn kẽm) cho nhà kho
-			for bx in range(10, int(facade.size.x), 8):
-				draw_line(Vector2(facade.position.x + bx, facade.position.y + 10), Vector2(facade.position.x + bx, facade.end.y - 10), body_color.darkened(0.12), 1.0)
+			for bx in range(10, int(facade.size.x), 10):
+				draw_line(Vector2(facade.position.x + bx, facade.position.y + 10), Vector2(facade.position.x + bx, facade.end.y - 10), body_color.darkened(0.15), 1.0)
 			break 
 		else:
 			draw_line(Vector2(facade.position.x + 8, line_y), Vector2(facade.end.x - 8, line_y), line_col, 1.0)
@@ -2266,14 +2354,27 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 	# Wall mounted props
 	if is_warehouse:
 		_draw_wall_prop(facade)
+		# Add rust patches on the metallic walls
+		var rng = RandomNumberGenerator.new()
+		rng.seed = int(facade.position.x + facade.position.y)
+		for i in range(3):
+			var rx := facade.position.x + rng.randf() * facade.size.x
+			var ry := facade.position.y + rng.randf() * facade.size.y
+			draw_circle(Vector2(rx, ry), rng.randf_range(8, 20), Color(0.4, 0.2, 0.05, 0.15)) # Rusty stain
 
 	# Roof with small parapet and highlights
 	var roof_rect := Rect2(facade.position.x - 6, facade.position.y - 18, facade.size.x + 12, 18)
 	draw_rect(roof_rect, roof_color, true)
 	draw_line(Vector2(roof_rect.position.x, roof_rect.position.y + 2), Vector2(roof_rect.end.x, roof_rect.position.y + 2), roof_color.lightened(0.28), 2.0)
 
-	# Top shadow band
-	draw_rect(Rect2(facade.position.x, facade.position.y, facade.size.x, int(facade.size.y * 0.12)), body_color.darkened(0.12), true)
+	# Top shadow band (under roof)
+	draw_rect(Rect2(facade.position.x, facade.position.y, facade.size.x, int(facade.size.y * 0.15)), body_color.darkened(0.18), true)
+	
+	# WEATHERING STREAKS (Leaks under the roof)
+	if is_warehouse:
+		for i in range(4):
+			var sx := facade.position.x + 40 + i * (facade.size.x / 4)
+			_draw_weathering_streak(Vector2(sx, facade.position.y + 10), 40 + i*10, Color(0, 0, 0, 0.2))
 
 	# Ground floor door
 	var door_w: float = float(clamp(facade.size.x * 0.18, 28.0, 80.0))
@@ -2303,7 +2404,6 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 		for dy in range(4, int(door_h) - 4, 6):
 			draw_line(Vector2(door_x + 2, door_y + dy), Vector2(door_x + door_w - 2, door_y + dy), body_color.darkened(0.5), 1.0)
 	
-	draw_circle(Vector2(door_x + door_w - 14, door_y + door_h * 0.5), 3.0, Color(1, 0.84, 0.22))
 	
 	# Industrial Clutter (Ống dẫn, quạt thông gió, hộp điện)
 	if is_warehouse:
@@ -2341,6 +2441,11 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 			var wy: float = facade.position.y + 28.0 + float(r) * step_y
 			var w_w: float = float(clamp(facade.size.x / (float(cols) * 1.4), 18.0, 40.0))
 			var w_h: float = float(clamp(facade.size.y / (float(rows) * 4.0), 14.0, 30.0))
+			
+			# SKIP if window overlaps with DOOR
+			var current_win_rect := Rect2(wx, wy, w_w, w_h)
+			if current_win_rect.intersects(door_rect):
+				continue
 			var is_lit := randf() < 0.40
 			if is_lit:
 				# warm lit window + soft glow
@@ -2351,6 +2456,10 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 				draw_rect(Rect2(wx, wy, w_w, w_h), body_color.darkened(0.14), true)
 			# window frame and mullion (stronger for clarity)
 			draw_rect(Rect2(wx, wy, w_w, w_h), body_color.lightened(0.32), false, 1.5)
+			# weathering under the window
+			if is_warehouse:
+				_draw_weathering_streak(Vector2(wx + w_w * 0.5, wy + w_h), 15.0, Color(0, 0, 0, 0.15))
+
 			draw_line(Vector2(wx + w_w * 0.5, wy), Vector2(wx + w_w * 0.5, wy + w_h), body_color.lightened(0.12), 1.0)
 			# awning for select windows
 			if r % 2 == 0 and c % 2 == 0:
@@ -2390,18 +2499,24 @@ func _draw_vehicle(rect: Rect2, body_color: Color) -> void:
 	draw_rect(Rect2(bx - 8, by + bh - 2, bw + 16, 18), Color(0, 0, 0, 0.50), true)
 	draw_rect(Rect2(bx + 14, by + bh + 2, bw - 28, 8), Color(col_bright.r, col_bright.g, col_bright.b, 0.30), true)
 
-	# === THÂN XE ===
+	# === THÂN XE (Jittered for realism) ===
+	if _active_map_id == "kho_hang":
+		_draw_jittered_rect(Rect2(bx, by, bw, bh * 0.70), body_color, 0.8)
+		# Add surface grime to vehicle
+		_draw_grit_texture(Rect2(bx, by, bw, bh * 0.70), 0.04, Color(0, 0, 0, 0.2))
+	else:
+		draw_rect(Rect2(bx, by, bw, bh * 0.70), body_color, true)
+
 	# Gầm tối
 	draw_rect(Rect2(bx, by + bh * 0.70, bw, bh * 0.30), col_dark, true)
-	# Thân chính
-	draw_rect(Rect2(bx, by, bw, bh * 0.70), body_color, true)
+	
 	# Dải highlight ngang thân xe
-	draw_rect(Rect2(bx + 8, by + bh * 0.10, bw - 16, 5), Color(1, 1, 1, 0.16), true)
+	draw_rect(Rect2(bx + 8, by + bh * 0.10, bw - 16, 5), Color(1, 1, 1, 0.12), true)
 	# Đường chia cửa
 	draw_rect(Rect2(bx + bw * 0.50 - 1, by + bh * 0.10, 2, bh * 0.58), col_dark, true)
 	# Gờ skirt dưới thân
 	draw_rect(Rect2(bx + 6, by + bh * 0.66, bw - 12, 6),  col_dark.darkened(0.15), true)
-	draw_rect(Rect2(bx + 6, by + bh * 0.66, bw - 12, 2), Color(col_bright.r, col_bright.g, col_bright.b, 0.50), true)
+	draw_rect(Rect2(bx + 6, by + bh * 0.66, bw - 12, 2), Color(col_bright.r, col_bright.g, col_bright.b, 0.40), true)
 
 	# === MUI XE ===
 	var rx  := bx + bw * 0.18
@@ -2410,7 +2525,7 @@ func _draw_vehicle(rect: Rect2, body_color: Color) -> void:
 	var rh  := bh * 0.36
 	draw_rect(Rect2(rx, ry, rw, rh), body_color.darkened(0.20), true)
 	# Viền chrome mui
-	draw_rect(Rect2(rx, ry, rw, rh), Color(0.55, 0.55, 0.58, 0.50), false, 1.5)
+	draw_rect(Rect2(rx, ry, rw, rh), Color(0.55, 0.55, 0.58, 0.40), false, 1.0)
 
 	# === KÍNH XE (tối, phản chiếu mờ) ===
 	var gx := rx + 5
@@ -2421,18 +2536,18 @@ func _draw_vehicle(rect: Rect2, body_color: Color) -> void:
 	# Cột giữa kính (A-pillar)
 	draw_rect(Rect2(gx + gw * 0.46, gy, 3, gh), body_color.darkened(0.28), true)
 	# Phản chiếu chéo
-	draw_line(Vector2(gx + 4, gy + 4),    Vector2(gx + gw * 0.28, gy + 3),  Color(1, 1, 1, 0.20), 2.5)
-	draw_line(Vector2(gx + gw * 0.54, gy + 5), Vector2(gx + gw - 4, gy + 4), Color(1, 1, 1, 0.16), 1.5)
+	draw_line(Vector2(gx + 4, gy + 4),    Vector2(gx + gw * 0.28, gy + 3),  Color(1, 1, 1, 0.15), 2.0)
+	draw_line(Vector2(gx + gw * 0.54, gy + 5), Vector2(gx + gw - 4, gy + 4), Color(1, 1, 1, 0.12), 1.2)
 
 	# === ĐÈN ĐẦU (neon màu thân) ===
 	draw_rect(Rect2(bx,      by + 6,  10, 10), col_bright, true)
-	draw_rect(Rect2(bx - 6,  by + 4,  18, 14), Color(col_bright.r, col_bright.g, col_bright.b, 0.26), true)
-	draw_rect(Rect2(bx + 2,  by + 8,   6,  6), Color(1, 1, 1, 0.75), true)
+	draw_rect(Rect2(bx - 6,  by + 4,  18, 14), Color(col_bright.r, col_bright.g, col_bright.b, 0.22), true)
+	draw_rect(Rect2(bx + 2,  by + 8,   6,  6), Color(1, 1, 1, 0.70), true)
 
 	# === ĐÈN HẬU đỏ ===
-	draw_rect(Rect2(bx + bw - 10, by + 6,  10, 10), Color(0.90, 0.08, 0.08), true)
-	draw_rect(Rect2(bx + bw - 16, by + 4,  18, 14), Color(0.95, 0.10, 0.10, 0.22), true)
-	draw_rect(Rect2(bx + bw -  8, by + 8,   6,  6), Color(1.0,  0.50, 0.50, 0.70), true)
+	draw_rect(Rect2(bx + bw - 10, by + 6,  10, 10), Color(0.85, 0.08, 0.08), true)
+	draw_rect(Rect2(bx + bw - 16, by + 4,  18, 14), Color(0.9, 0.10, 0.10, 0.18), true)
+	draw_rect(Rect2(bx + bw -  8, by + 8,   6,  6), Color(1.0,  0.50, 0.50, 0.60), true)
 
 	# === GƯƠNG CHIẾU HẬU ===
 	draw_rect(Rect2(bx + bw * 0.20 - 4, by - 2, 8, 5), body_color.darkened(0.30), true)
@@ -2593,51 +2708,39 @@ func _draw_container_block(rect: Rect2, color: Color) -> void:
 	])
 	draw_colored_polygon(top_pts, top_col)
 
-	# 2. Main Body with Metal Gradient
-	for i in range(0, int(rect.size.y), 4):
-		var t := float(i) / rect.size.y
-		var stripe_col := color.lerp(color.darkened(0.2), t)
-		draw_rect(Rect2(rect.position.x, rect.position.y + i, rect.size.x, 4), stripe_col, true)
+	# 2. Main Body with Metal Gradient (Jittered for metal sheet feel)
+	_draw_jittered_rect(rect, color, 1.2)
 	
-	# Border frame
-	draw_rect(rect, color.darkened(0.4), false, 1.5)
+	for i in range(0, int(rect.size.y), 6):
+		var t := float(i) / rect.size.y
+		var stripe_col := color.lerp(color.darkened(0.25), t)
+		draw_rect(Rect2(rect.position.x, rect.position.y + i, rect.size.x, 6), stripe_col, true)
+	
+	# SURFACE NOISE (Rust & Scratches)
+	_draw_grit_texture(rect, 0.06, Color(0, 0, 0, 0.18))
+	if randf() > 0.5:
+		# Rust patch
+		draw_circle(rect.position + rect.size * 0.4, 15.0, Color(0.45, 0.25, 0.1, 0.12))
 
-	# 3. Horizontal Support Beams (Thanh gia cố - Thêm chi tiết cơ khí)
+	# Border frame
+	draw_rect(rect, color.darkened(0.4), false, 1.2)
+
+	# 3. Horizontal Support Beams (Thanh gia cố)
 	var beam_h := 6.0
 	for by in [rect.position.y + 10, rect.position.y + rect.size.y * 0.5 - 3, rect.end.y - 12]:
-		draw_rect(Rect2(rect.position.x, by, rect.size.x, beam_h), color.lightened(0.1), true)
-		draw_rect(Rect2(rect.position.x, by + beam_h, rect.size.x, 1.5), color.darkened(0.5), true)
+		draw_rect(Rect2(rect.position.x, by, rect.size.x, beam_h), color.lightened(0.08), true)
+		draw_rect(Rect2(rect.position.x, by + beam_h, rect.size.x, 1.0), color.darkened(0.5), true)
 
 	# 4. Vertical Corrugation (Dập nổi dọc)
 	for x in range(int(rect.position.x) + 12, int(rect.end.x) - 12, 16):
-		draw_line(Vector2(x, rect.position.y + 2), Vector2(x, rect.end.y - 2), color.darkened(0.25), 1.0)
-		draw_line(Vector2(x + 1, rect.position.y + 2), Vector2(x + 1, rect.end.y - 2), color.lightened(0.08), 1.0)
+		draw_line(Vector2(x, rect.position.y + 2), Vector2(x, rect.end.y - 2), color.darkened(0.3), 1.0)
+		draw_line(Vector2(x + 1, rect.position.y + 2), Vector2(x + 1, rect.end.y - 2), color.lightened(0.06), 1.0)
 
-	# 5. Logo & Branding
-	var logo_text := "VINALINES"
-	if color.r > 0.45: logo_text = "GEMADEPT"
-	elif color.b > 0.5: logo_text = "VINALINES"
-	elif color.g > 0.4: logo_text = "SITC"
-	
-	var logo_pos := rect.position + Vector2(25, 65)
-	# Drop shadow for logo
-	draw_string(ThemeDB.fallback_font, logo_pos + Vector2(2, 2), logo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0, 0, 0, 0.4))
-	draw_string(ThemeDB.fallback_font, logo_pos, logo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 1, 1, 0.85))
-	
-	# ID Tag
-	draw_string(ThemeDB.fallback_font, rect.position + Vector2(15, 28), "ID:%04d" % (int(rect.position.x) + int(rect.position.y)),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
-
-	# 6. Corner Locks (Cục gù)
-	var lock_size := 14.0
-	for corner in [rect.position, Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), rect.end]:
-		draw_rect(Rect2(corner - Vector2(lock_size*0.5, lock_size*0.5), Vector2(lock_size, lock_size)), Color(0.1, 0.1, 0.12), true)
-		draw_rect(Rect2(corner - Vector2(lock_size*0.3, lock_size*0.3), Vector2(lock_size*0.6, lock_size*0.6)), Color(0.3, 0.3, 0.35), false, 1.0)
-	
-	# 7. Red Warning Light (Glow)
-	var light_pos := rect.position + Vector2(rect.size.x - 12, 12)
-	draw_circle(light_pos, 4.0, Color(1, 0.2, 0.2))
-	draw_circle(light_pos, 10.0, Color(1, 0.2, 0.2, 0.25))
+	# 5. Identification Text (Identifier - RESTORED)
+	var text_pos := rect.position + Vector2(15, 30)
+	var id_str := "WH-" + str(abs(int(rect.position.x + rect.position.y)) % 99 + 1).pad_zeros(2)
+	draw_string(ThemeDB.fallback_font, text_pos + Vector2(1,1), id_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0,0,0,0.4)) # Shadow
+	draw_string(ThemeDB.fallback_font, text_pos, id_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1,1,1,0.7)) # Main text
 
 
 
@@ -2669,20 +2772,20 @@ func _draw_container_truck(pos: Vector2, container_color: Color, flip: bool) -> 
 	# 2. Chassis (Khung gầm)
 	draw_rect(Rect2(pos.x - truck_w*0.5, pos.y - 15, truck_w, 15), Color(0.1, 0.1, 0.12), true)
 	
-	# 3. Cabin (Đầu kéo)
+	# 3. Cabin (Đầu kéo - Jittered)
 	var cab_x := pos.x - truck_w*0.5 if !flip else pos.x + truck_w*0.5 - cab_w
 	var cab_rect := Rect2(cab_x, pos.y - truck_h, cab_w, truck_h)
-	draw_rect(cab_rect, Color(0.15, 0.18, 0.22), true)
-	draw_rect(cab_rect, Color(0.05, 0.05, 0.05), false, 1.5)
+	_draw_jittered_rect(cab_rect, Color(0.15, 0.18, 0.22), 1.0)
+	draw_rect(cab_rect, Color(0.05, 0.05, 0.05), false, 1.2)
 	
 	# Cabin window
 	var win_x := cab_x + (cab_w * 0.55 if !flip else 5.0)
-	draw_rect(Rect2(win_x, pos.y - truck_h + 10, cab_w * 0.4, 35), Color(0.05, 0.1, 0.2, 0.9), true)
+	draw_rect(Rect2(win_x, pos.y - truck_h + 12, cab_w * 0.4, 30), Color(0.05, 0.08, 0.15, 0.95), true)
 	
 	# Grille & Lights
 	var grille_x := cab_x + (0.0 if !flip else cab_w - 5.0)
 	draw_rect(Rect2(grille_x, pos.y - 40, 5, 25), Color(0.05, 0.05, 0.05), true)
-	draw_rect(Rect2(grille_x, pos.y - 15, 8, 8), Color(1, 1, 0.8), true) # Headlight
+	draw_rect(Rect2(grille_x, pos.y - 15, 8, 8), Color(1, 1, 0.8, 0.8), true) # Headlight
 	
 	# 4. Container (Thùng hàng)
 	var cont_x := pos.x - truck_w*0.5 + (cab_w + 10.0 if !flip else 0.0)
@@ -2692,8 +2795,8 @@ func _draw_container_truck(pos: Vector2, container_color: Color, flip: bool) -> 
 	var wheel_radius := 14.0
 	var wheels := [pos.x - truck_w*0.4, pos.x - truck_w*0.1, pos.x + truck_w*0.2, pos.x + truck_w*0.4]
 	for wx in wheels:
-		draw_circle(Vector2(wx, pos.y), wheel_radius, Color(0.02, 0.02, 0.02))
-		draw_circle(Vector2(wx, pos.y), wheel_radius*0.6, Color(0.3, 0.3, 0.3))
+		draw_circle(Vector2(wx, pos.y), wheel_radius, Color(0.05, 0.05, 0.05))
+		draw_circle(Vector2(wx, pos.y), wheel_radius*0.6, Color(0.25, 0.25, 0.25))
 
 
 func _draw_warehouse_roofline(pos: Vector2, width: float, height: float, color: Color) -> void:
@@ -2795,6 +2898,102 @@ func _draw_ao_shadow(rect: Rect2) -> void:
 		draw_rect(shadow_rect.grow(i * 2), Color(0, 0, 0, alpha), true)
 
 
+func _draw_grit_texture(rect: Rect2, density: float, color: Color) -> void:
+	# Adds sparse grain/noise to break flat surfaces
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(rect.position.x + rect.position.y + rect.size.x)
+	var area := rect.size.x * rect.size.y
+	var count := int(area * density * 0.01)
+	for i in range(min(count, 200)): # Cap to avoid performance hit
+		var px := rect.position.x + rng.randf() * rect.size.x
+		var py := rect.position.y + rng.randf() * rect.size.y
+		var psize := rng.randf_range(1.0, 3.0)
+		draw_rect(Rect2(px, py, psize, psize), color, true)
+
+
+func _draw_weathering_streak(pos: Vector2, length: float, color: Color) -> void:
+	# Draws a vertical stain/leak streak
+	var width := 3.0
+	for i in range(3):
+		var alpha := color.a * (1.0 - i * 0.3)
+		var c := Color(color.r, color.g, color.b, alpha)
+		draw_line(pos + Vector2(i*2 - 2, 0), pos + Vector2(i*2 - 2, length * (1.1 - i*0.1)), c, 1.5)
+
+
+func _draw_jittered_rect(rect: Rect2, color: Color, jitter: float) -> void:
+	# Draws a rectangle with slightly irregular corners
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(rect.position.x + rect.position.y)
+	var pts := PackedVector2Array([
+		rect.position + Vector2(rng.randf_range(-jitter, jitter), rng.randf_range(-jitter, jitter)),
+		Vector2(rect.end.x, rect.position.y) + Vector2(rng.randf_range(-jitter, jitter), rng.randf_range(-jitter, jitter)),
+		rect.end + Vector2(rng.randf_range(-jitter, jitter), rng.randf_range(-jitter, jitter)),
+		Vector2(rect.position.x, rect.end.y) + Vector2(rng.randf_range(-jitter, jitter), rng.randf_range(-jitter, jitter))
+	])
+	draw_colored_polygon(pts, color)
+
+
+func _draw_hydraulic_piston(rect: Rect2, color: Color) -> void:
+	# Outer casing (Painted metal)
+	draw_rect(rect, color, true)
+	draw_rect(rect, color.darkened(0.4), false, 1.0)
+	# Shiny inner rod (Chrome/Silver) - occupying bottom half usually
+	var rod_w := rect.size.x * 0.6
+	var rod_rect := Rect2(rect.position.x + (rect.size.x - rod_w) * 0.5, rect.position.y + rect.size.y * 0.3, rod_w, rect.size.y * 0.7)
+	draw_rect(rod_rect, Color(0.85, 0.88, 0.9), true)
+	# Rod highlight
+	draw_line(Vector2(rod_rect.position.x + 1, rod_rect.position.y), Vector2(rod_rect.position.x + 1, rod_rect.end.y), Color(1, 1, 1, 0.5), 1.0)
+
+
+func _draw_caution_stripes(rect: Rect2) -> void:
+	# Industrial safety stripes (Yellow/Black)
+	draw_rect(rect, Color(0.08, 0.08, 0.08), true) # Base black
+	var stripe_w := 10.0
+	for i in range(-5, int(rect.size.x / stripe_w) + 5, 2):
+		var x := rect.position.x + i * stripe_w
+		var pts := PackedVector2Array([
+			Vector2(x, rect.position.y),
+			Vector2(x + stripe_w, rect.position.y),
+			Vector2(x + stripe_w - 10, rect.end.y),
+			Vector2(x - 10, rect.end.y)
+		])
+		# Simple intersection with rect to keep it clean
+		var clipped_pts := PackedVector2Array()
+		for p in pts:
+			clipped_pts.append(Vector2(clamp(p.x, rect.position.x, rect.end.x), clamp(p.y, rect.position.y, rect.end.y)))
+		draw_colored_polygon(clipped_pts, Color(0.85, 0.72, 0.05))
+
+
+func _draw_soft_splotch(pos: Vector2, radius: float, color: Color) -> void:
+	# Draws a very soft, blended splotch using concentric circles with decreasing alpha
+	for i in range(8):
+		var r := radius * (1.0 - i * 0.1)
+		var alpha := color.a * (i * 0.15)
+		draw_circle(pos, r, Color(color.r, color.g, color.b, alpha))
+
+
+func _draw_organic_blob(pos: Vector2, radius: float, color: Color, seed_val: int) -> void:
+	# Draws an irregular polygon instead of a circle
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed_val
+	var pts := PackedVector2Array()
+	var sides := 8
+	for i in range(sides):
+		var ang := float(i) / sides * TAU
+		var d := radius * (0.8 + rng.randf() * 0.4)
+		pts.append(pos + Vector2(cos(ang), sin(ang)) * d)
+	
+	# Base blob
+	draw_colored_polygon(pts, color)
+	# Soft edge overlay
+	for i in range(3):
+		var alpha := color.a * 0.3
+		var fade_pts := PackedVector2Array()
+		for p in pts:
+			fade_pts.append(pos + (p - pos) * (1.0 + i * 0.1))
+		draw_polyline(fade_pts, Color(color.r, color.g, color.b, alpha), 2.0)
+
+
 func _draw_ground_grime(pos: Vector2, size: Vector2) -> void:
 	# Oil spills, concrete cracks, and puddles
 	var rng = RandomNumberGenerator.new()
@@ -2831,6 +3030,245 @@ func _draw_wall_prop(facade_rect: Rect2) -> void:
 		draw_line(Vector2(x_ladder - 8, y), Vector2(x_ladder + 8, y), Color(0.15, 0.15, 0.18), 2.0)
 	draw_line(Vector2(x_ladder - 8, facade_rect.position.y), Vector2(x_ladder - 8, facade_rect.end.y), Color(0.1, 0.1, 0.1), 3.0)
 	draw_line(Vector2(x_ladder + 8, facade_rect.position.y), Vector2(x_ladder + 8, facade_rect.end.y), Color(0.1, 0.1, 0.1), 3.0)
+
+
+func _draw_vn_flag(pos: Vector2, size: float) -> void:
+	# Vietnamese National Flag
+	var ratio := 2.0 / 3.0
+	var flag_rect := Rect2(pos.x - size*0.5, pos.y - (size*ratio)*0.5, size, size*ratio)
+	
+	# Flag Pole (Simple line)
+	draw_line(Vector2(flag_rect.position.x, flag_rect.end.y), Vector2(flag_rect.position.x, flag_rect.end.y + size * 1.5), Color(0.15, 0.15, 0.15), 2.0)
+	
+	# Red Field
+	draw_rect(flag_rect, Color(0.86, 0.08, 0.24), true) # Red
+	
+	# Yellow Star
+	var star_center := flag_rect.get_center()
+	var star_r := size * 0.22
+	var star_pts := PackedVector2Array()
+	for i in range(10):
+		var ang := i * PI * 2 / 10.0 - PI/2.0
+		var r := star_r if i % 2 == 0 else star_r * 0.4
+		star_pts.append(star_center + Vector2(cos(ang), sin(ang)) * r)
+	draw_colored_polygon(star_pts, Color(1, 0.84, 0)) # Yellow
+
+
+func _draw_industrial_dumpster(rect: Rect2, color: Color) -> void:
+	# Metal Trash Container
+	var bx := rect.position.x
+	var by := rect.position.y
+	_draw_jittered_rect(rect, color, 1.2)
+	# Lids
+	draw_rect(Rect2(bx, by - 5, rect.size.x, 8), color.darkened(0.2), true)
+	# Metal Side ribs
+	for i in range(4, int(rect.size.x) - 4, 15):
+		draw_line(Vector2(bx + i, by), Vector2(bx + i, rect.end.y), color.darkened(0.35), 2.0)
+	# Rust and Grime
+	_draw_soft_splotch(rect.position + Vector2(10, 15), 15.0, Color(0.4, 0.2, 0.05, 0.15))
+	_draw_grit_texture(rect, 0.08, Color(0, 0, 0, 0.15))
+	# Ground shadow
+	_draw_soft_splotch(Vector2(bx + rect.size.x * 0.5, rect.end.y + 2), rect.size.x * 0.6, Color(0, 0, 0, 0.15))
+
+
+func _draw_concrete_barrier(pos: Vector2) -> void:
+	# Jersey Barrier (Concrete traffic block)
+	var bw := 80.0
+	var bh := 35.0
+	var pts := PackedVector2Array([
+		pos,
+		pos + Vector2(bw, 0),
+		pos + Vector2(bw - 15, -bh),
+		pos + Vector2(15, -bh)
+	])
+	draw_colored_polygon(pts, Color(0.25, 0.25, 0.28))
+	draw_polyline(pts, Color(0.15, 0.15, 0.18), 1.2)
+	# Concrete weathering
+	_draw_soft_splotch(pos + Vector2(bw * 0.5, -bh * 0.5), 25.0, Color(0, 0, 0, 0.08))
+	# Striped hazard marking (subtle)
+	for i in range(2):
+		draw_line(pos + Vector2(20 + i*30, -10), pos + Vector2(30 + i*30, -25), Color(0.7, 0.6, 0.1, 0.4), 4.0)
+
+
+func _draw_electric_cabinet(rect: Rect2) -> void:
+	# Detailed Power Box
+	var grey := Color(0.2, 0.22, 0.25)
+	_draw_jittered_rect(rect, grey, 0.8)
+	# Door panel
+	draw_rect(rect.grow(-4), grey.darkened(0.15), true)
+	# Warning Sign (Yellow triangle hint)
+	var tx := rect.position.x + rect.size.x * 0.5
+	var ty := rect.position.y + rect.size.y * 0.4
+	var tri := PackedVector2Array([Vector2(tx, ty - 8), Vector2(tx - 8, ty + 6), Vector2(tx + 8, ty + 6)])
+	draw_colored_polygon(tri, Color(0.8, 0.7, 0.1))
+	# Vents
+	for i in 3:
+		draw_line(Vector2(rect.position.x + 8, rect.end.y - 15 + i*4), Vector2(rect.end.x - 8, rect.end.y - 15 + i*4), Color(0,0,0,0.3), 1.0)
+	# Grounding cables
+	draw_line(Vector2(rect.position.x + 10, rect.end.y), Vector2(rect.position.x + 10, rect.end.y + 12), Color(0.05, 0.05, 0.05), 1.5)
+
+
+func _draw_hi_fi_forklift(rect: Rect2, color: Color) -> void:
+	# PRESTIGE OVERHAUL - No more plastic geometry
+	var bx := rect.position.x
+	var by := rect.position.y
+	var bw := rect.size.x
+	var bh := rect.size.y
+	var col_dark := color.darkened(0.4)
+	var col_bright := color.lightened(0.2)
+	
+	# 0. Grounding Shadow
+	draw_rect(Rect2(bx - 10, by + bh - 4, bw + 20, 12), Color(0, 0, 0, 0.45), true)
+	
+	# 1. Main Chassis & Counterweight (High Grit)
+	var chassis_rect := Rect2(bx + 10, by + bh * 0.35, bw - 20, bh * 0.55)
+	_draw_jittered_rect(chassis_rect, color, 1.2)
+	_draw_grit_texture(chassis_rect, 0.15, Color(0, 0, 0, 0.25)) # Dirty surface
+	
+	# Back Counterweight (Thanh đối trọng phía sau)
+	var cw_rect := Rect2(bx, by + bh * 0.25, 20, bh * 0.65)
+	draw_rect(cw_rect, col_dark, true)
+	_draw_caution_stripes(Rect2(cw_rect.position.x, cw_rect.position.y + 10, cw_rect.size.x, 30))
+	
+	# 2. Operator Cabin (Detailed)
+	# Roll Cage (Khung bảo vệ)
+	var cage_col := Color(0.12, 0.12, 0.15)
+	var cage_x1 := bx + 18
+	var cage_x2 := bx + 55
+	var cage_top := by + 5
+	var cage_base := by + bh * 0.35
+	# Main pillars
+	draw_line(Vector2(cage_x1, cage_top), Vector2(cage_x1, cage_base), cage_col, 3.5)
+	draw_line(Vector2(cage_x2, cage_top), Vector2(cage_x2, cage_base), cage_col, 3.5)
+	draw_line(Vector2(cage_x1, cage_top), Vector2(cage_x2, cage_top), cage_col, 3.5)
+	# Seat & Steering
+	draw_rect(Rect2(bx + 20, by + bh * 0.28, 22, 10), Color(0.1, 0.1, 0.1), true) # Seat
+	draw_rect(Rect2(bx + 25, by + bh * 0.18, 5, 20), Color(0.15, 0.15, 0.15), true) # Backrest
+	draw_line(Vector2(bx + 48, by + bh * 0.25), Vector2(bx + 52, by + bh * 0.35), Color(0.1, 0.1, 0.1), 2.0) # Column
+	draw_circle(Vector2(bx + 48, by + bh * 0.25), 6.0, Color(0.05, 0.05, 0.05)) # Wheel
+	
+	# 3. Hydraulics & Mast (The "Machine" core)
+	var mast_x := bx + bw - 18
+	var mast_rect1 := Rect2(mast_x, by - 5, 10, bh * 0.95)
+	var mast_rect2 := Rect2(mast_x + 12, by - 5, 10, bh * 0.95)
+	draw_rect(mast_rect1, Color(0.2, 0.2, 0.22), true)
+	draw_rect(mast_rect2, Color(0.2, 0.2, 0.22), true)
+	
+	# Hydraulic Pistons (Thanh thủy lực sáng bóng)
+	_draw_hydraulic_piston(Rect2(mast_x + 2, by + bh * 0.4, 6, bh * 0.4), Color(0.15, 0.15, 0.18))
+	_draw_hydraulic_piston(Rect2(mast_x + 14, by + bh * 0.4, 6, bh * 0.4), Color(0.15, 0.15, 0.18))
+	
+	# 4. Forks (Càng nâng - Weathered Metal)
+	var forks_y := by + bh * 0.85
+	var forks_pts := PackedVector2Array([
+		Vector2(mast_x - 5, forks_y),
+		Vector2(bx + bw + 45, forks_y),
+		Vector2(bx + bw + 45, forks_y + 6),
+		Vector2(mast_x - 5, forks_y + 8)
+	])
+	draw_colored_polygon(forks_pts, Color(0.18, 0.18, 0.2))
+	# Metal Edge Wear (Highlights on the tip of the forks)
+	draw_line(Vector2(bx + bw + 10, forks_y + 1), Vector2(bx + bw + 43, forks_y + 1), Color(1, 1, 1, 0.25), 1.5)
+	_draw_caution_stripes(Rect2(mast_x - 4, forks_y - 20, 8, 20)) # Warning zone on fork base
+	
+	# 5. Engine & Wheels
+	# Exhaust pipe (Ốp ống xả)
+	draw_rect(Rect2(bx + 5, by + 15, 8, 20), Color(0.1, 0.1, 0.1), true)
+	draw_rect(Rect2(bx + 7, by + 5, 4, 15), Color(0.05, 0.05, 0.05), true)
+	
+	# Beacon light (Orange)
+	draw_rect(Rect2(cage_x2 - 5, cage_top - 8, 10, 8), Color(0.8, 0.4, 0.05), true)
+	draw_circle(Vector2(cage_x2, cage_top - 4), 6.0, Color(1, 0.6, 0.1, 0.2)) # Glow
+	
+	# Heavy Duty Wheels
+	for wx in [bx + 25, bx + bw - 25]:
+		draw_circle(Vector2(wx, by + bh), 14.0, Color(0.06, 0.06, 0.08)) # Tire
+		draw_circle(Vector2(wx, by + bh), 8.0, Color(0.2, 0.22, 0.25)) # Hub
+		# Bolts on hub
+		for i in 4:
+			var ang := i * TAU / 4.0
+			draw_circle(Vector2(wx, by + bh) + Vector2(cos(ang), sin(ang)) * 5, 1.5, Color(0.1, 0.1, 0.1))
+	
+	# 6. Final Dithering/Grease Pass
+	_draw_grit_texture(chassis_rect, 0.05, Color(0.4, 0.2, 0.05, 0.12)) # Rust/Grease spots
+
+
+func _draw_cargo_cluster(pos: Vector2) -> void:
+	# ORGANIC CARGO - No more geometric patterns or radiating lines
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(pos.x + pos.y)
+	
+	# 1. Pallet (Painterly Wood)
+	var pallet_rect := Rect2(pos.x, pos.y + 5, 120, 15)
+	_draw_jittered_rect(pallet_rect, Color(0.38, 0.28, 0.18), 1.0)
+	# Continuous, irregular grain instead of bars
+	for i in range(4):
+		var gy := pos.y + 7 + i * 3
+		var pts := PackedVector2Array()
+		for x in range(0, 121, 20):
+			pts.append(Vector2(pos.x + x, gy + rng.randf_range(-1, 1)))
+		draw_polyline(pts, Color(0.2, 0.15, 0.1, 0.3), 1.0)
+	
+	# 2. Cardboard Box (Soft-edged wear)
+	var box_rect := Rect2(pos.x + 10, pos.y - 70, 80, 70)
+	var box_col := Color(0.65, 0.55, 0.42)
+	_draw_jittered_rect(box_rect, box_col, 1.5)
+	# Soft edge scuffing (using blobs, not circles)
+	_draw_soft_splotch(box_rect.position + Vector2(5, 5), 12.0, Color(1.0, 0.9, 0.8, 0.15))
+	_draw_soft_splotch(Vector2(box_rect.end.x, box_rect.position.y) + Vector2(-5, 5), 10.0, Color(1.0, 0.9, 0.8, 0.12))
+	# Subtle dirt
+	_draw_grit_texture(box_rect, 0.08, Color(0, 0, 0, 0.1))
+	
+	# 3. Sacks (Organic lumpy forms)
+	for i in 2:
+		var s_pos := pos + Vector2(-30 + i*20, -18 - i*10)
+		var s_col := Color(0.82, 0.78, 0.7)
+		# No more circles or radiating lines!
+		_draw_organic_blob(s_pos, 22.0, s_col, int(s_pos.x + s_pos.y))
+		# Blended shading layers
+		_draw_soft_splotch(s_pos + Vector2(-4, -4), 10.0, Color(1, 1, 1, 0.1))
+		_draw_soft_splotch(s_pos + Vector2(4, 4), 12.0, Color(0, 0, 0, 0.08))
+		# Tiny tie knot
+		draw_circle(s_pos + Vector2(0, -22), 5.0, s_col.darkened(0.2))
+
+	# 4. Ground Blending (Soft AO)
+	_draw_soft_splotch(pos + Vector2(40, 10), 100.0, Color(0, 0, 0, 0.12))
+
+
+func _draw_industrial_puddle(rect: Rect2) -> void:
+	# Reflective ground puddle with dark edges
+	var puddle_col := Color(0.08, 0.1, 0.15, 0.4)
+	draw_rect(rect, puddle_col, true)
+	draw_rect(rect, Color(0.02, 0.02, 0.05, 0.5), false, 1.5) # Dark edge
+	# Subtle light streak reflection
+	draw_line(Vector2(rect.position.x + 5, rect.position.y + 5), Vector2(rect.end.x - 5, rect.position.y + 8), Color(0.5, 0.6, 0.8, 0.12), 2.0)
+
+
+func _draw_hi_fi_building(rect: Rect2, color: Color) -> void:
+	# Specialized building with weathering and industrial add-ons
+	_draw_building(rect, color, color.darkened(0.2))
+	
+	# 1. Weathering (Vertical streaks)
+	for i in range(5):
+		var sx := rect.position.x + 50 + i * 80
+		var grad_rect := Rect2(sx, rect.position.y, 4, rect.size.y * 0.7)
+		draw_rect(grad_rect, Color(0, 0, 0, 0.08), true)
+	
+	# 2. Pipe network on wall
+	var pipe_col := Color(0.2, 0.22, 0.25)
+	var px := rect.position.x - 5
+	draw_line(Vector2(px, rect.position.y + 40), Vector2(rect.end.x + 5, rect.position.y + 40), pipe_col, 4.0)
+	draw_line(Vector2(px + 40, rect.position.y + 40), Vector2(px + 40, rect.end.y), pipe_col, 4.0)
+	
+	# 3. Electrical Transformer box
+	var e_rect := Rect2(rect.position.x + 20, rect.end.y - 100, 40, 60)
+	draw_rect(e_rect, Color(0.15, 0.15, 0.18), true)
+	draw_rect(e_rect, Color(0.8, 0.8, 0.1, 0.6), false, 1.2) # High voltage symbol hint
+	
+	# 4. Roof Ventilators (Spinning turbine)
+	for vx in [rect.position.x + 60, rect.position.x + rect.size.x - 60]:
+		draw_circle(Vector2(vx, rect.position.y - 20), 12.0, Color(0.1, 0.1, 0.12))
+		draw_rect(Rect2(vx - 14, rect.position.y - 25, 28, 6), Color(0.25, 0.25, 0.28), true)
 
 
 func _draw_overhead_wires(p1: Vector2, p2: Vector2, color: Color) -> void:

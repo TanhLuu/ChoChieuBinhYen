@@ -55,7 +55,7 @@ Người chơi vào vai **Anh**  một thanh niên của khu chợ, cầm theo *
 | `W / A / S / D` | Di chuyển 8 hướng |
 | `Chuột trái` | Chém cận chiến (vùng tròn phía trước nhân vật) |
 | `Chuột phải` | Phóng lợn tầm xa  tốn thể lực |
-| `F` | Hút thuốc lào  buff + hiệu ứng khống chế AoE |
+| `Giữ Q/E/R/F + Cuộn Chuột` | Chọn vật phẩm: `Q` (Ớt), `E` (Thịt), `R` (Rau), `F` (Thuốc lào) |
 | `Space` | Né/lăn  miễn phí thoát đòn, bất khả xâm phạm trong thời gian ngắn |
 | `Z` | **Cậu Vàng tổng tấn công**  Thunder Bark (vòng ánh vàng, hồi chiêu 7s) |
 
@@ -312,12 +312,12 @@ Mở tại tiệm tạp hóa  trò chơi khủng long né vật cản.
 
 **Ở Hub:**
 ```
- mở tương tác / chọn map    TAB    [Z]  Cậu Vàng
+ [E] tương tác/map    TAB [BA LÔ]    [Z] Cậu Vàng    Giữ [Q/E/R/F] + Lăn chuột: Chọn đồ
 ```
 
 **Trong Địa bàn băng đảng:**
 ```
-     TAB    [Z]  Cậu Vàng
+ [R] ra ngoài    TAB [BA LÔ]    [Z] Cậu Vàng    Giữ [Q/E/R/F] + Lăn chuột: Chọn đồ
 ```
 
 ### Start Menu

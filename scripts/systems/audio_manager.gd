@@ -1,4 +1,4 @@
-﻿## AudioManager — autoload singleton
+## AudioManager — autoload singleton
 ## Quản lý nhạc nền và âm thanh hiệu ứng toàn game.
 ## Sử dụng:
 ##   AudioManager.play_bgm("dark")      # phát nhạc nền
@@ -86,6 +86,7 @@ func play_map_bgm(map_id: String) -> void:
 @export var sfx_volume_db: float = 0.0
 
 var bgm_enabled: bool = true
+var sfx_enabled: bool = true
 var _music_player: AudioStreamPlayer
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_pool_size: int = 6
@@ -164,6 +165,8 @@ func toggle_bgm() -> bool:
 
 ## Phát SFX theo tên ("attack" | "dodge" | "smoke" | "spear").
 func play_sfx(sfx_name: String) -> void:
+	if not sfx_enabled:
+		return
 	if not SFX_MAP.has(sfx_name):
 		push_warning("AudioManager: không tìm thấy SFX '%s'" % sfx_name)
 		return
@@ -185,4 +188,3 @@ func set_sfx_volume(db: float) -> void:
 	sfx_volume_db = db
 	for p in _sfx_players:
 		p.volume_db = db
-

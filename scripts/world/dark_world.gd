@@ -66,27 +66,36 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(1900-100, 1160-30, 200, 60),
 		Rect2(2500-100, 1160-30, 200, 60)
 	],
-		"kho_hang": [
-		Rect2(10, 54, 210, 240),     # Tòa nhà trái - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
-		Rect2(1965, 54, 210, 240),   # Tòa nhà phải - Va chạm toàn bộ thân (trừ 1 ít lề để tránh kẹt)
-		# Container phía Bắc (Khớp với chiều cao vẽ 180px)
-		Rect2(460, 40, 280, 180),
-		Rect2(760, 40, 280, 180),
-		Rect2(1080, 40, 280, 180),
-		Rect2(1400, 40, 280, 180),
-		Rect2(1680, 40, 260, 180),
-		# Container phía Nam (Khớp với chiều cao vẽ 200px)
-		Rect2(460, 1100, 300, 200),
-		Rect2(800, 1100, 300, 200),
-		Rect2(1140, 1100, 280, 200),
-		Rect2(1460, 1100, 280, 200),
-		Rect2(1760, 1100, 260, 200)
+	"kho_hang": [
+		# --- PERIMETER BARRIERS (Rào chắn biên giới) ---
+		Rect2(0, 0, 2400, 240),      # Northern Barrier (Top Fence)
+		Rect2(0, 1260, 2400, 140),   # Southern Barrier (Bottom Fence)
+		
+		# --- STRUCTURES (Công trình) ---
+		Rect2(4, 250, 300, 320),      # Tòa nhà trái
+		Rect2(1900, 190, 450, 420),   # Tòa nhà phải
+		
+		# Container/Hàng hóa phía Bắc
+		Rect2(450, 300, 240, 95),
+		Rect2(850, 280, 250, 95),
+		Rect2(1350, 480, 60, 100),
+		# Shifted container block to avoid building overlap
+		Rect2(1630, 310, 240, 95),
+		
+		# --- VEHICLES (Xe cộ) ---
+		Rect2(260, 640, 380, 110),    # Truck 1
+		Rect2(1410, 840, 380, 110),   # Truck 2
+		Rect2(810, 560, 380, 110),    # Truck 3
+		
+		# Nhà bảo vệ
+		Rect2(200, 560, 60, 80),
+		Rect2(1400, 560, 60, 80)
 	]
 }
 
 const MAP_ZONE_COLORS := {
 	"khu_tu_tri": {"bg": Color(0.06, 0.05, 0.08), "fill": Color(0.12, 0.1, 0.15), "border": Color(0.4, 0.35, 0.5), "grid": Color(0.1, 0.08, 0.12)},
-	"kho_hang": {"bg": Color(0.11, 0.11, 0.14), "fill": Color(0.22, 0.2, 0.28), "border": Color(0.72, 0.7, 0.86), "grid": Color(0.17, 0.16, 0.2)},
+	"kho_hang": {"bg": Color(0.05, 0.06, 0.08), "fill": Color(0.1, 0.12, 0.18), "border": Color(0.45, 0.5, 0.65), "grid": Color(0.12, 0.14, 0.2)},
 	"dojo_ngam": {"bg": Color(0.11, 0.08, 0.11), "fill": Color(0.23, 0.14, 0.22), "border": Color(0.82, 0.52, 0.72), "grid": Color(0.17, 0.11, 0.19)},
 	"song_bai": {"bg": Color(0.12, 0.09, 0.1), "fill": Color(0.26, 0.18, 0.2), "border": Color(0.78, 0.6, 0.34), "grid": Color(0.2, 0.16, 0.15)},
 	"ben_cang_den": {"bg": Color(0.08, 0.1, 0.13), "fill": Color(0.15, 0.18, 0.24), "border": Color(0.57, 0.81, 0.98), "grid": Color(0.14, 0.16, 0.2)},
@@ -1784,82 +1793,94 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng
 		# ══════════════════════════════════════════════════════
 		"kho_hang":
-			# nền nhà kho + đường nội bộ
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.12, 0.13, 0.16), true)
-			_draw_street_with_sidewalk(610, 115, Color(0.18, 0.19, 0.22), Color(0.72, 0.70, 0.56), Color(0.85, 0.78, 0.6))
-
-			# === BÓNG TỐI DI CHUYỂN ĐỘC LẬP (Đã gỡ bỏ vì gây ra "lỗ") ===
-			# var t := Time.get_ticks_msec() * 0.001
-			# ...
-
-			# === CONTAINER BLOCKS (Giữ lại vị trí zone nhưng vẽ chi tiết hơn) ===
-			# Hàng container Bắc
-			_draw_container_block(Rect2(460, 40, 280, 180), Color(0.5, 0.32, 0.26))
-			_draw_container_block(Rect2(760, 40, 280, 180), Color(0.26, 0.44, 0.54))
-			_draw_container_block(Rect2(1080, 40, 280, 180), Color(0.36, 0.46, 0.28))
-			_draw_container_block(Rect2(1400, 40, 280, 180), Color(0.52, 0.42, 0.26))
-			_draw_container_block(Rect2(1680, 40, 260, 180), Color(0.3, 0.38, 0.52))
-
-			# Hàng container Nam
-			_draw_container_block(Rect2(460, 1100, 300, 200), Color(0.44, 0.3, 0.24))
-			_draw_container_block(Rect2(800, 1100, 300, 200), Color(0.24, 0.4, 0.52))
-			_draw_container_block(Rect2(1140, 1100, 280, 200), Color(0.34, 0.44, 0.26))
-			_draw_container_block(Rect2(1460, 1100, 280, 200), Color(0.5, 0.4, 0.24))
-			_draw_container_block(Rect2(1760, 1100, 260, 200), Color(0.28, 0.36, 0.5))
-
-			# === TOÀ NHÀ VĂN PHÒNG (TRẢ LẠI 2 BÊN) ===
-			_draw_building(Rect2(4, 54, 220, 240), Color(0.18, 0.16, 0.22), Color(0.28, 0.26, 0.32))
-			_draw_building(Rect2(1960, 54, 220, 240), Color(0.18, 0.16, 0.22), Color(0.28, 0.26, 0.32))
-
-			# xe nâng, xe tải
-			# Xe nâng lân cận đường bến
-			_draw_forklift(Rect2(540, 650, 80, 40), Color(0.78, 0.58, 0.32))
-			_draw_forklift(Rect2(860, 650, 80, 40), Color(0.5, 0.62, 0.82))
-			_draw_forklift(Rect2(1380, 650, 80, 40), Color(0.72, 0.34, 0.26))
-			_draw_forklift(Rect2(1700, 650, 80, 40), Color(0.32, 0.52, 0.72))
-			# hàng rào điện bảo vệ kho
-			# _draw_electric_fence(0, world_size.x, 370, Color(0.56, 0.74, 0.92))
-			# _draw_electric_fence(0, world_size.x, 900, Color(0.56, 0.74, 0.92))
-			# đèn kho sáng trắng
-			for lx in [300, 680, 1060, 1440, 1820, 2180]:
-				_draw_lamp(Vector2(lx, 600), Color(0.88, 0.9, 0.94))
-			# bóng người
-			_draw_npc_silhouette(Vector2(700, 590), Color(0.88, 0.82, 0.7))
-			_draw_npc_silhouette(Vector2(1100, 585), Color(0.7, 0.82, 0.92))
-			_draw_npc_silhouette(Vector2(1500, 590), Color(0.84, 0.78, 0.66))
-
-			# === THÊM CHI TIẾT CHO CÁC KHU VỰC TRỐNG (CẢI THIỆN) ===
-			# Di chuyển các chi tiết vào lối đi (Y=820-900) để không đè lên container
+			# 0. Nền & Hạ tầng (Warehouse/Storage Yard)
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.04, 0.05, 0.08), true)
 			
-			# Thùng phuy, phế liệu và rác trang trí - Dọc theo lối đi chính
-			for rx in [350, 650, 1000, 1350, 1700, 2050]:
-				draw_rect(Rect2(rx, 820, 30, 40), Color(0.22, 0.22, 0.25), true) # Thùng phuy
-				draw_rect(Rect2(rx + 40, 840, 20, 20), Color(0.35, 0.2, 0.1), true) # Kiện hàng nhỏ
-				# Vẽ thêm một vài đống phế liệu
-				var scrap_pts := PackedVector2Array([
-					Vector2(rx - 20, 870), Vector2(rx + 10, 850), 
-					Vector2(rx + 30, 880), Vector2(rx, 890)
-				])
-				draw_colored_polygon(scrap_pts, Color(0.2, 0.2, 0.2, 0.4))
+			# Hậu cảnh xa (Distant Skyline Silhouettes)
+			_draw_industrial_skyline(world_size)
 			
-			# Xe nâng công nghiệp rải rác ở lối đi
-			_draw_forklift(Rect2(600, 850, 70, 32), Color(0.85, 0.45, 0.1)) # Cam
-			_draw_forklift(Rect2(1200, 820, 70, 32), Color(0.8, 0.7, 0.1)) # Vàng
-			_draw_forklift(Rect2(1900, 860, 70, 32), Color(0.2, 0.5, 0.8)) # Xanh
+			var road_y := 630.0
+			var road_h := 480.0
 			
-			# Thêm các cụm kiện hàng (crates) xếp chồng ở các góc trống
-			for cx in [780, 1280, 1880]:
-				# Kiện to ở dưới
-				draw_rect(Rect2(cx, 840, 50, 50), Color(0.4, 0.3, 0.2), true) 
-				draw_rect(Rect2(cx, 840, 50, 50), Color(0.1, 0.1, 0.1, 0.3), false, 1.5)
-				# Kiện nhỏ chồng lên
-				draw_rect(Rect2(cx + 8, 815, 34, 34), Color(0.45, 0.35, 0.25), true)
-				draw_rect(Rect2(cx + 8, 815, 34, 34), Color(0.1, 0.1, 0.1, 0.2), false, 1.0)
+			# 1. FAR BACKGROUND (Warehouse Rooflines & Haze)
+			for rx in [300, 1100, 1900]:
+				_draw_warehouse_roofline(Vector2(rx, 20), 500, 140, Color(0.12, 0.15, 0.22))
+			
+			# Industrial Haze layer
+			draw_rect(Rect2(0, 0, world_size.x, 300), Color(0.02, 0.03, 0.05, 0.35), true)
+
+			# 2. BOUNDARY & SECURITY
+			_draw_chain_link_fence(Rect2(0, 180, world_size.x, 60), Color(0.25, 0.3, 0.35, 0.6))
+			_draw_security_booth(Vector2(200, 560), Color(0.18, 0.22, 0.28))
+			_draw_security_booth(Vector2(1400, 560), Color(0.18, 0.22, 0.28))
+
+			# 3. VỈA HÈ & ĐƯỜNG XÁ
+			draw_rect(Rect2(0, road_y - 20, world_size.x, 20), Color(0.15, 0.15, 0.18), true)
+			_draw_detailed_road(Rect2(0, road_y, world_size.x, road_h), Color(0.1, 0.1, 0.12), Color(0.5, 0.5, 0.55), Color(1, 1, 1))
+			draw_rect(Rect2(0, road_y + road_h, world_size.x, 20), Color(0.15, 0.15, 0.18), true)
+			
+			# Ground Grime (Vết bẩn, nứt nẻ mặt đường)
+			for gx in [300, 800, 1200, 1800, 2200]:
+				_draw_ground_grime(Vector2(gx, road_y + randf_range(50, 400)), Vector2(40, 20))
+
+			# 4. NHÀ KHO & BÃI HÀNG (Storage focus)
+			# Tòa nhà Trái
+			_draw_building(Rect2(4, 250, 300, 320), Color(0.15, 0.2, 0.25), Color(0.28, 0.35, 0.42))
+			_draw_alley_sign(Rect2(10, 230, 240, 40), Color(0.7, 0.05, 0.05), "TONG KHO PheJourney", Color.WHITE)
+			
+			# Tòa nhà Phải
+			_draw_building(Rect2(1900, 190, 450, 420), Color(0.18, 0.22, 0.28), Color(0.32, 0.4, 0.48))
+
+			# Dây điện chăng ngang
+			_draw_overhead_wires(Vector2(300, 250), Vector2(1100, 220), Color(0.05, 0.05, 0.05, 0.8))
+			_draw_overhead_wires(Vector2(1100, 220), Vector2(1900, 190), Color(0.05, 0.05, 0.05, 0.8))
+
+			# Các cụm Container & Hàng hóa (Fixed overlaps)
+			var bcol1 := Color(0.55, 0.3, 0.25)
+			var bcol2 := Color(0.3, 0.45, 0.55)
+			_draw_container_block(Rect2(450, 300, 240, 95), bcol1)
+			_draw_cargo_stack(Vector2(720, 450), Color(0.45, 0.35, 0.25))
+			_draw_container_block(Rect2(850, 280, 250, 95), bcol2)
+			_draw_cargo_stack(Vector2(1150, 460), Color(0.4, 0.3, 0.2))
+			_draw_industrial_tank(Rect2(1350, 480, 60, 100), Color(0.2, 0.3, 0.4))
+			_draw_cargo_stack(Vector2(1550, 480), Color(0.5, 0.4, 0.3))
+			# Shifting this block left to avoid overlap with right building (x=1900)
+			_draw_container_block(Rect2(1630, 310, 240, 95), bcol1.lightened(0.1))
+
+			# 5. ÁNH SÁNG & CHI TIẾT
+			for lx in [450, 1100, 1750, 2300]:
+				var lpos := Vector2(lx, road_y - 15)
+				_draw_volumetric_beam(lpos, Color(0.8, 0.9, 1.0), 0.0, 550.0, 220.0)
+				_draw_lamp(lpos, Color(1.0, 1.0, 0.95))
+				# Light Dust (Bụi sáng quanh đèn)
+				for di in range(4):
+					draw_circle(lpos + Vector2(randf_range(-20, 20), randf_range(20, 100)), randf_range(1, 3), Color(1, 1, 1, 0.15))
+
+			_draw_container_truck(Vector2(450, road_y + 120), Color(0.6, 0.15, 0.15), false)
+			_draw_container_truck(Vector2(1600, road_y + 320), Color(0.15, 0.25, 0.6), true) # Thêm xe container xanh
+			_draw_container_truck(Vector2(1000, road_y + 40), Color(0.1, 0.45, 0.1), false)  # Thêm xe container xanh lá
+			
+			_draw_forklift(Rect2(1100, road_y + 150, 85, 45), Color(0.85, 0.5, 0.1))
+			
+			for px in [700, 1300, 1800]:
+				draw_rect(Rect2(px, road_y - 12, 45, 12), Color(0.4, 0.3, 0.2), true)
+
+			# 6. TIỀN CẢNH & HÀNG RÀO
+			_draw_chain_link_fence(Rect2(0, world_size.y - 140, world_size.x, 140), Color(0.3, 0.35, 0.45, 0.35))
+			for mx in [400, 1400]:
+				draw_rect(Rect2(mx, world_size.y - 145, 260, 145), Color(0.05, 0.06, 0.08, 0.48), true)
 
 		# ══════════════════════════════════════════════════════
 		# DOJO NGẦM — sàn tập đối xứng, đèn đỏ, kiếm trên tường
 		# ══════════════════════════════════════════════════════
+		"dojo_ngam":
+			# Nền sàn gỗ tối
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.11, 0.08, 0.11), true)
+			
+			# Các cột gỗ dojo
+			for cx in [200, 440, 1500, 1740, 2100]:
 				_draw_shrine_column(cx, 480, 420, Color(0.38, 0.22, 0.2))
+				
 			# biểu ngữ dojo
 			_draw_dojo_banner(Rect2(200, 200, 32, 140), Color(0.82, 0.28, 0.26))
 			_draw_dojo_banner(Rect2(440, 200, 32, 140), Color(0.82, 0.28, 0.26))
@@ -2047,9 +2068,36 @@ func _draw_detailed_road(rect: Rect2, road_color: Color, lane_color: Color, neon
 	for i in range(5):
 		var cx := rect.position.x + randf() * rect.size.x
 		var cy := rect.position.y + randf() * rect.size.y
-		var clen := randf_range(20.0, 60.0)
-		draw_line(Vector2(cx, cy), Vector2(cx + clen, cy + randf_range(-5, 5)), Color(0, 0, 0, 0.2), 1.0)
+		var clen := randf_range(20.0, 80.0)
+		draw_line(Vector2(cx, cy), Vector2(cx + clen, cy + randf_range(-10, 10)), Color(0, 0, 0, 0.25), 1.2)
 		
+	#  INDUSTRIAL GRIT (Xe container)
+	if _active_map_id == "kho_hang":
+		# Textured concrete noise (Specks)
+		for i in range(25):
+			var sx := rect.position.x + randf() * rect.size.x
+			var sy := rect.position.y + randf() * rect.size.y
+			draw_rect(Rect2(sx, sy, 2, 2), Color(0, 0, 0, 0.1), true)
+			
+		# Metal Plates (Tấm đan sắt/nắp cống)
+		for i in range(3):
+			var px := rect.position.x + 200 + randf() * (rect.size.x - 400)
+			var py := rect.position.y + 40 + randf() * (rect.size.y - 80)
+			_draw_metal_plate(Rect2(px, py, 40, 40), Color(0.15, 0.15, 0.18))
+
+		# Vết bánh xe (Tire marks / Skid marks)
+		for i in range(8):
+			var tx := rect.position.x + randf() * rect.size.x
+			var ty := rect.position.y + randf() * rect.size.y
+			var tw := randf_range(100.0, 300.0)
+			draw_line(Vector2(tx, ty), Vector2(tx + tw, ty + 2), Color(0, 0, 0, 0.15), 15.0)
+			draw_line(Vector2(tx, ty + 25), Vector2(tx + tw, ty + 27), Color(0, 0, 0, 0.15), 15.0)
+		# Vết dầu loang (Oil spills)
+		for i in range(4):
+			var ox := rect.position.x + randf() * rect.size.x
+			var oy := rect.position.y + randf() * rect.size.y
+			draw_circle(Vector2(ox, oy), randf_range(15, 40), Color(0, 0, 0, 0.2))
+
 	# Vũng nước phản chiếu Neon
 	var puddle_positions := [Vector2(300, 40), Vector2(1000, 70), Vector2(1800, 30)]
 	for pos_offset in puddle_positions:
@@ -2119,11 +2167,24 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 
 	# Subtle facade texture: horizontal courses (less noisy)
 	var course_h := 10
+	var is_warehouse := _active_map_id == "kho_hang"
+	# AO Shadow (Grounding)
+	_draw_ao_shadow(facade)
+	
 	for by in range(12, int(facade.size.y) - 12, course_h):
-		# draw faint course line to suggest masonry without busy detail
 		var line_y := facade.position.y + by + int(course_h * 0.6)
 		var line_col := body_color.darkened(0.06)
-		draw_line(Vector2(facade.position.x + 8, line_y), Vector2(facade.end.x - 8, line_y), line_col, 1.0)
+		if is_warehouse:
+			# Dọc (Tôn kẽm) cho nhà kho
+			for bx in range(10, int(facade.size.x), 8):
+				draw_line(Vector2(facade.position.x + bx, facade.position.y + 10), Vector2(facade.position.x + bx, facade.end.y - 10), body_color.darkened(0.12), 1.0)
+			break 
+		else:
+			draw_line(Vector2(facade.position.x + 8, line_y), Vector2(facade.end.x - 8, line_y), line_col, 1.0)
+	
+	# Wall mounted props
+	if is_warehouse:
+		_draw_wall_prop(facade)
 
 	# Roof with small parapet and highlights
 	var roof_rect := Rect2(facade.position.x - 6, facade.position.y - 18, facade.size.x + 12, 18)
@@ -2138,9 +2199,51 @@ func _draw_building(rect: Rect2, body_color: Color, roof_color: Color) -> void:
 	var door_h: float = float(clamp(facade.size.y * 0.18, 40.0, 120.0))
 	var door_x: float = facade.position.x + (facade.size.x - door_w) * 0.5
 	var door_y: float = facade.end.y - door_h - 6.0
-	draw_rect(Rect2(door_x, door_y, door_w, door_h), body_color.darkened(0.35), true)
-	draw_rect(Rect2(door_x, door_y, door_w, door_h), Color(0.16, 0.12, 0.08), false, 1.5)
+	var door_rect := Rect2(door_x, door_y, door_w, door_h)
+	
+	# Loading Dock (Sàn bốc dỡ hàng - Warehouse focus)
+	if is_warehouse:
+		var dock_h := 32.0
+		var dock_rect := Rect2(facade.position.x - 10, facade.end.y - dock_h, facade.size.x + 20, dock_h)
+		# Shadow
+		draw_rect(Rect2(dock_rect.position + Vector2(6, 6), dock_rect.size), Color(0, 0, 0, 0.35), true)
+		# Deck
+		draw_rect(dock_rect, Color(0.14, 0.14, 0.18), true)
+		draw_rect(dock_rect, Color(0.22, 0.22, 0.28), false, 1.2)
+		# Leg supports
+		for lx in [dock_rect.position.x + 20, dock_rect.end.x - 20]:
+			draw_rect(Rect2(lx, dock_rect.end.y, 8, 10), Color(0.1, 0.1, 0.1), true)
+
+	draw_rect(door_rect, body_color.darkened(0.35), true)
+	draw_rect(door_rect, Color(0.16, 0.12, 0.08), false, 1.5)
+	
+	# Rolling Door texture (Cửa cuốn)
+	if is_warehouse:
+		for dy in range(4, int(door_h) - 4, 6):
+			draw_line(Vector2(door_x + 2, door_y + dy), Vector2(door_x + door_w - 2, door_y + dy), body_color.darkened(0.5), 1.0)
+	
 	draw_circle(Vector2(door_x + door_w - 14, door_y + door_h * 0.5), 3.0, Color(1, 0.84, 0.22))
+	
+	# Industrial Clutter (Ống dẫn, quạt thông gió, hộp điện)
+	if is_warehouse:
+		# Ống dẫn (Pipes)
+		var pipe_color := body_color.darkened(0.25)
+		draw_line(Vector2(facade.position.x - 5, facade.position.y + 40), Vector2(facade.end.x + 5, facade.position.y + 40), pipe_color, 4.0)
+		draw_line(Vector2(facade.position.x - 5, facade.position.y + 40), Vector2(facade.end.x + 5, facade.position.y + 40), Color.WHITE.lerp(pipe_color, 0.6), 1.0) # Highlight
+		
+		# Hộp điện (Electrical Boxes)
+		draw_rect(Rect2(facade.position.x + 18, facade.position.y + 110, 26, 34), Color(0.12, 0.12, 0.15), true)
+		draw_line(Vector2(facade.position.x + 31, facade.position.y + 144), Vector2(facade.position.x + 31, facade.end.y), Color(0.1, 0.1, 0.1), 1.5) # Dây diện
+		
+		# Quạt thông gió (Ventilation Fans)
+		var fan_pos := Vector2(facade.end.x - 45, facade.position.y + 70)
+		draw_circle(fan_pos, 22.0, Color(0.05, 0.05, 0.05)) # Viền quạt
+		draw_circle(fan_pos, 18.0, body_color.darkened(0.42)) # Hố quạt
+		# Cánh quạt (Hiệu ứng xoay)
+		var f_t := Time.get_ticks_msec() * 0.008
+		for i in 3:
+			var ang := f_t + i * TAU / 3.0
+			draw_line(fan_pos, fan_pos + Vector2(cos(ang), sin(ang)) * 16, Color(0.1, 0.12, 0.15), 3.5)
 
 	# Window grid (multiple floors) with awnings and balcony details
 	var rows: int = max(2, int((facade.size.y - 60.0) / 62.0))
@@ -2383,34 +2486,78 @@ func _draw_neon_sign(rect: Rect2, text: String, frame_color: Color) -> void:
 
 
 func _draw_container_block(rect: Rect2, color: Color) -> void:
-	# Ánh xạ màu sang texture cho map kho_hang
-	var tex_name := ""
-	if color.r > 0.45 and color.g < 0.35: tex_name = "container_red.png"
-	elif color.b > 0.5: tex_name = "container_blue.png"
-	elif color.g > 0.4: tex_name = "container_green.png"
-	elif color.r > 0.5 and color.g > 0.4: tex_name = "container_yellow.png"
-	else: tex_name = "container_grey.png"
+	# 0. Grounding (AO Shadow)
+	_draw_ao_shadow(rect)
 	
-	var tex_path := "res://assets/art/props/" + tex_name
-	var tex := _get_prop_tex(tex_path)
+	# 1. 3D Depth Edges
+	var depth_val := 10.0
+	var side_col := color.darkened(0.35)
+	var top_col := color.darkened(0.15)
 	
-	if tex:
-		# Vẽ bóng đổ mờ bên dưới
-		draw_rect(Rect2(rect.position + Vector2(10, rect.size.y - 10), Vector2(rect.size.x, 20)), Color(0, 0, 0, 0.3), true)
-		# Vẽ texture
-		draw_texture_rect(tex, rect, false)
-		# số thùng (ID nhãn)
-		draw_string(ThemeDB.fallback_font, rect.position + Vector2(12, 32), "CTR-%02d" % (int(rect.position.x) % 99),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.7))
-		# đèn báo hiệu đỏ góc
-		draw_circle(rect.position + Vector2(rect.size.x - 12, 12), 4.0, Color(1, 0.2, 0.2))
-	else:
-		# Fallback nếu không có texture
-		var row_height: float = rect.size.y * 0.48
-		draw_rect(Rect2(rect.position, Vector2(rect.size.x, row_height)), color, true)
-		draw_rect(Rect2(rect.position + Vector2(0, row_height + 6), Vector2(rect.size.x, row_height - 6)), color.darkened(0.1), true)
-		for x in range(int(rect.position.x) + 14, int(rect.end.x) - 16, 36):
-			draw_line(Vector2(x, rect.position.y + 6), Vector2(x, rect.end.y - 8), color.lightened(0.2), 1.0)
+	# Side Face
+	var side_pts := PackedVector2Array([
+		rect.end,
+		rect.end + Vector2(depth_val, -depth_val),
+		Vector2(rect.end.x + depth_val, rect.position.y - depth_val),
+		Vector2(rect.end.x, rect.position.y)
+	])
+	draw_colored_polygon(side_pts, side_col)
+	
+	# Top Face
+	var top_pts := PackedVector2Array([
+		rect.position,
+		rect.position + Vector2(depth_val, -depth_val),
+		Vector2(rect.end.x + depth_val, rect.position.y - depth_val),
+		Vector2(rect.end.x, rect.position.y)
+	])
+	draw_colored_polygon(top_pts, top_col)
+
+	# 2. Main Body with Metal Gradient
+	for i in range(0, int(rect.size.y), 4):
+		var t := float(i) / rect.size.y
+		var stripe_col := color.lerp(color.darkened(0.2), t)
+		draw_rect(Rect2(rect.position.x, rect.position.y + i, rect.size.x, 4), stripe_col, true)
+	
+	# Border frame
+	draw_rect(rect, color.darkened(0.4), false, 1.5)
+
+	# 3. Horizontal Support Beams (Thanh gia cố - Thêm chi tiết cơ khí)
+	var beam_h := 6.0
+	for by in [rect.position.y + 10, rect.position.y + rect.size.y * 0.5 - 3, rect.end.y - 12]:
+		draw_rect(Rect2(rect.position.x, by, rect.size.x, beam_h), color.lightened(0.1), true)
+		draw_rect(Rect2(rect.position.x, by + beam_h, rect.size.x, 1.5), color.darkened(0.5), true)
+
+	# 4. Vertical Corrugation (Dập nổi dọc)
+	for x in range(int(rect.position.x) + 12, int(rect.end.x) - 12, 16):
+		draw_line(Vector2(x, rect.position.y + 2), Vector2(x, rect.end.y - 2), color.darkened(0.25), 1.0)
+		draw_line(Vector2(x + 1, rect.position.y + 2), Vector2(x + 1, rect.end.y - 2), color.lightened(0.08), 1.0)
+
+	# 5. Logo & Branding
+	var logo_text := "VINALINES"
+	if color.r > 0.45: logo_text = "GEMADEPT"
+	elif color.b > 0.5: logo_text = "VINALINES"
+	elif color.g > 0.4: logo_text = "SITC"
+	
+	var logo_pos := rect.position + Vector2(25, 65)
+	# Drop shadow for logo
+	draw_string(ThemeDB.fallback_font, logo_pos + Vector2(2, 2), logo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0, 0, 0, 0.4))
+	draw_string(ThemeDB.fallback_font, logo_pos, logo_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 1, 1, 0.85))
+	
+	# ID Tag
+	draw_string(ThemeDB.fallback_font, rect.position + Vector2(15, 28), "ID:%04d" % (int(rect.position.x) + int(rect.position.y)),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+
+	# 6. Corner Locks (Cục gù)
+	var lock_size := 14.0
+	for corner in [rect.position, Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), rect.end]:
+		draw_rect(Rect2(corner - Vector2(lock_size*0.5, lock_size*0.5), Vector2(lock_size, lock_size)), Color(0.1, 0.1, 0.12), true)
+		draw_rect(Rect2(corner - Vector2(lock_size*0.3, lock_size*0.3), Vector2(lock_size*0.6, lock_size*0.6)), Color(0.3, 0.3, 0.35), false, 1.0)
+	
+	# 7. Red Warning Light (Glow)
+	var light_pos := rect.position + Vector2(rect.size.x - 12, 12)
+	draw_circle(light_pos, 4.0, Color(1, 0.2, 0.2))
+	draw_circle(light_pos, 10.0, Color(1, 0.2, 0.2, 0.25))
+
 
 
 func _draw_dojo_banner(rect: Rect2, color: Color) -> void:
@@ -2426,6 +2573,250 @@ func _draw_casino_chip(center: Vector2, radius: float, color_a: Color, color_b: 
 		var angle: float = TAU * float(i) / 12.0
 		var p: Vector2 = center + Vector2(cos(angle), sin(angle)) * radius * 0.84
 		draw_circle(p, 4.0, color_b)
+
+
+func _draw_container_truck(pos: Vector2, container_color: Color, flip: bool) -> void:
+	var dir := 1.0 if !flip else -1.0
+	var truck_w := 380.0
+	var cab_w := 90.0
+	var cont_w := 280.0
+	var truck_h := 95.0
+	
+	# 1. Shadow
+	draw_rect(Rect2(pos.x - truck_w*0.5, pos.y + 2, truck_w, 15), Color(0, 0, 0, 0.4), true)
+	
+	# 2. Chassis (Khung gầm)
+	draw_rect(Rect2(pos.x - truck_w*0.5, pos.y - 15, truck_w, 15), Color(0.1, 0.1, 0.12), true)
+	
+	# 3. Cabin (Đầu kéo)
+	var cab_x := pos.x - truck_w*0.5 if !flip else pos.x + truck_w*0.5 - cab_w
+	var cab_rect := Rect2(cab_x, pos.y - truck_h, cab_w, truck_h)
+	draw_rect(cab_rect, Color(0.15, 0.18, 0.22), true)
+	draw_rect(cab_rect, Color(0.05, 0.05, 0.05), false, 1.5)
+	
+	# Cabin window
+	var win_x := cab_x + (cab_w * 0.55 if !flip else 5.0)
+	draw_rect(Rect2(win_x, pos.y - truck_h + 10, cab_w * 0.4, 35), Color(0.05, 0.1, 0.2, 0.9), true)
+	
+	# Grille & Lights
+	var grille_x := cab_x + (0.0 if !flip else cab_w - 5.0)
+	draw_rect(Rect2(grille_x, pos.y - 40, 5, 25), Color(0.05, 0.05, 0.05), true)
+	draw_rect(Rect2(grille_x, pos.y - 15, 8, 8), Color(1, 1, 0.8), true) # Headlight
+	
+	# 4. Container (Thùng hàng)
+	var cont_x := pos.x - truck_w*0.5 + (cab_w + 10.0 if !flip else 0.0)
+	_draw_container_block(Rect2(cont_x, pos.y - truck_h - 10, cont_w, 90), container_color)
+	
+	# 5. Wheels
+	var wheel_radius := 14.0
+	var wheels := [pos.x - truck_w*0.4, pos.x - truck_w*0.1, pos.x + truck_w*0.2, pos.x + truck_w*0.4]
+	for wx in wheels:
+		draw_circle(Vector2(wx, pos.y), wheel_radius, Color(0.02, 0.02, 0.02))
+		draw_circle(Vector2(wx, pos.y), wheel_radius*0.6, Color(0.3, 0.3, 0.3))
+
+
+func _draw_warehouse_roofline(pos: Vector2, width: float, height: float, color: Color) -> void:
+	# Sawtooth roof (Mái răng cưa công nghiệp)
+	var pts := PackedVector2Array()
+	var teeth := 4
+	var tooth_w := width / teeth
+	pts.append(pos + Vector2(0, height))
+	for i in range(teeth):
+		pts.append(pos + Vector2(i * tooth_w, 0))
+		pts.append(pos + Vector2((i + 1) * tooth_w, height * 0.4))
+	pts.append(pos + Vector2(width, height))
+	draw_colored_polygon(pts, color)
+	
+	# Chimney/Ventilator
+	draw_rect(Rect2(pos.x + width * 0.7, pos.y - 40, 30, 60), color.darkened(0.2), true)
+	draw_rect(Rect2(pos.x + width * 0.68, pos.y - 42, 34, 10), color.darkened(0.4), true)
+
+
+func _draw_security_booth(pos: Vector2, color: Color) -> void:
+	# Small guard shack (Nhà bảo vệ)
+	var booth_w := 60.0
+	var booth_h := 80.0
+	# Shadow
+	draw_rect(Rect2(pos.x + 4, pos.y + booth_h - 4, booth_w, 8), Color(0, 0, 0, 0.4), true)
+	# Body
+	draw_rect(Rect2(pos, Vector2(booth_w, booth_h)), color, true)
+	draw_rect(Rect2(pos, Vector2(booth_w, booth_h)), color.darkened(0.3), false, 1.5)
+	# Window
+	draw_rect(Rect2(pos.x + 10, pos.y + 10, booth_w - 20, 30), Color(0.1, 0.2, 0.3), true)
+	# Roof
+	draw_rect(Rect2(pos.x - 6, pos.y - 8, booth_w + 12, 12), color.lightened(0.2), true)
+	# Barrier arm (Thanh chắn barrier)
+	draw_line(pos + Vector2(booth_w, booth_h - 20), pos + Vector2(booth_w + 120, booth_h - 20), Color(0.8, 0.1, 0.1), 6.0)
+	for i in range(0, 120, 20):
+		draw_line(pos + Vector2(booth_w + i, booth_h - 20), pos + Vector2(booth_w + i + 10, booth_h - 20), Color.WHITE, 6.0)
+
+
+func _draw_cargo_stack(pos: Vector2, color: Color) -> void:
+	# Stacks of cardboard boxes and sacks (Hàng hóa lưu kho)
+	# Large Box
+	draw_rect(Rect2(pos + Vector2(0, -50), Vector2(60, 50)), color, true)
+	draw_rect(Rect2(pos + Vector2(0, -50), Vector2(60, 50)), color.darkened(0.3), false, 1.0)
+	draw_line(pos + Vector2(5, -25), pos + Vector2(55, -25), color.darkened(0.4), 1.0) # Tape
+	
+	# Sacks (Bao gạo/hàng)
+	var sack_col := Color(0.6, 0.55, 0.45)
+	for i in range(2):
+		var sx := pos.x + 70 + i * 45
+		var pts := PackedVector2Array([
+			Vector2(sx, pos.y),
+			Vector2(sx + 40, pos.y),
+			Vector2(sx + 35, pos.y - 40),
+			Vector2(sx + 5, pos.y - 40)
+		])
+		draw_colored_polygon(pts, sack_col)
+		draw_circle(Vector2(sx + 20, pos.y - 42), 6.0, sack_col.darkened(0.1)) # Tied top
+	
+	# Ground Shadow
+	draw_rect(Rect2(pos.x, pos.y - 2, 120, 6), Color(0, 0, 0, 0.3), true)
+
+
+func _draw_gantry_crane(pos: Vector2, color: Color) -> void:
+	# Keep helper but we will likely call it less or not at all
+	pass
+
+
+func _draw_industrial_tank(rect: Rect2, color: Color) -> void:
+	# Ground shadow
+	draw_rect(Rect2(rect.position.x + 5, rect.end.y - 2, rect.size.x - 10, 8), Color(0, 0, 0, 0.4), true)
+	# Cylindrical body
+	draw_rect(rect, color, true)
+	# Highlights/Gradients
+	draw_rect(Rect2(rect.position.x + 2, rect.position.y, 4, rect.size.y), Color.WHITE.lerp(color, 0.5), true)
+	# Metal bands
+	for y in [rect.position.y + 10, rect.end.y - 10]:
+		draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), Color(0.1, 0.1, 0.1), 2.0)
+
+
+func _draw_industrial_skyline(world_size: Vector2) -> void:
+	# Far background silhouettes for depth
+	var sky_col := Color(0.02, 0.03, 0.05)
+	for i in range(5):
+		var sx := 100 + i * 500
+		var sw := 300.0
+		var sh := 400.0 + (i % 3) * 100
+		var s_rect := Rect2(sx, 100, sw, sh)
+		draw_rect(s_rect, sky_col.lightened(0.02), true)
+		# Chimneys on silhouettes
+		draw_rect(Rect2(sx + sw * 0.7, 100 - 40, 30, 40), sky_col.lightened(0.02), true)
+
+
+func _draw_ao_shadow(rect: Rect2) -> void:
+	# Soft grounding shadow (Ambient Occlusion) at the base of objects
+	var shadow_h := 12.0
+	var shadow_rect := Rect2(rect.position.x, rect.end.y - shadow_h * 0.5, rect.size.x, shadow_h)
+	for i in range(4):
+		var alpha := 0.25 - i * 0.05
+		draw_rect(shadow_rect.grow(i * 2), Color(0, 0, 0, alpha), true)
+
+
+func _draw_ground_grime(pos: Vector2, size: Vector2) -> void:
+	# Oil spills, concrete cracks, and puddles
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(pos.x + pos.y)
+	
+	# Oil stain
+	if rng.randf() > 0.5:
+		draw_circle(pos, size.x * 0.5, Color(0.02, 0.02, 0.03, 0.45))
+		draw_circle(pos + Vector2(2, 2), size.x * 0.3, Color(0.05, 0.05, 0.08, 0.3))
+	
+	# Concrete crack
+	var pts := PackedVector2Array()
+	var cur := pos - size * 0.5
+	for i in 5:
+		pts.append(cur)
+		cur += Vector2(rng.randf_range(5, 15), rng.randf_range(-5, 5))
+	for i in range(pts.size() - 1):
+		draw_line(pts[i], pts[i+1], Color(0.08, 0.08, 0.1, 0.6), 1.2)
+
+
+func _draw_wall_prop(facade_rect: Rect2) -> void:
+	# Add AC units and ladders to building facades
+	var ac_col := Color(0.3, 0.32, 0.35)
+	# AC Unit
+	var ac_rect := Rect2(facade_rect.position.x + facade_rect.size.x * 0.15, facade_rect.position.y + 100, 32, 24)
+	draw_rect(ac_rect, ac_col, true)
+	draw_rect(ac_rect, ac_col.darkened(0.2), false, 1.2)
+	for i in 3:
+		draw_line(Vector2(ac_rect.position.x + 4, ac_rect.position.y + 6 + i*6), Vector2(ac_rect.end.x - 4, ac_rect.position.y + 6 + i*6), ac_col.darkened(0.4), 1.0)
+	
+	# Ladder (External)
+	var x_ladder := facade_rect.end.x - 20
+	for y in range(int(facade_rect.position.y), int(facade_rect.end.y), 15):
+		draw_line(Vector2(x_ladder - 8, y), Vector2(x_ladder + 8, y), Color(0.15, 0.15, 0.18), 2.0)
+	draw_line(Vector2(x_ladder - 8, facade_rect.position.y), Vector2(x_ladder - 8, facade_rect.end.y), Color(0.1, 0.1, 0.1), 3.0)
+	draw_line(Vector2(x_ladder + 8, facade_rect.position.y), Vector2(x_ladder + 8, facade_rect.end.y), Color(0.1, 0.1, 0.1), 3.0)
+
+
+func _draw_overhead_wires(p1: Vector2, p2: Vector2, color: Color) -> void:
+	# Drawing sagging wires (Bezier curves)
+	var mid := (p1 + p2) * 0.5 + Vector2(0, 30.0)
+	var pts := PackedVector2Array()
+	var steps := 10
+	for i in range(steps + 1):
+		var t := i / float(steps)
+		var q0 := p1.lerp(mid, t)
+		var q1 := mid.lerp(p2, t)
+		pts.append(q0.lerp(q1, t))
+	
+	for i in range(pts.size() - 1):
+		draw_line(pts[i], pts[i+1], color, 1.2)
+
+
+func _draw_chain_link_fence(rect: Rect2, color: Color) -> void:
+	# 1. Main Posts (Cọc hàng rào)
+	for x in range(int(rect.position.x), int(rect.end.x) + 1, 200):
+		var post_rect := Rect2(x - 4, rect.position.y, 8, rect.size.y)
+		draw_rect(post_rect, color.darkened(0.2), true)
+		draw_rect(post_rect, Color.WHITE.lerp(color, 0.7), false, 1.0) # Side highlight
+	
+	# 2. Horizontal Rails
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 6), color.darkened(0.1), true)
+	draw_rect(Rect2(rect.position.x, rect.end.y - 6, rect.size.x, 6), color.darkened(0.1), true)
+	
+	# 3. Chain Link Mesh (Lưới thép)
+	var step := 15.0
+	for x in range(int(rect.position.x), int(rect.end.x), int(step)):
+		for y in range(int(rect.position.y), int(rect.end.y), int(step)):
+			# Draw diamond pattern
+			draw_line(Vector2(x, y), Vector2(x + step, y + step), color, 0.5)
+			draw_line(Vector2(x + step, y), Vector2(x, y + step), color, 0.5)
+
+
+func _draw_metal_plate(rect: Rect2, color: Color) -> void:
+	# Metal base
+	draw_rect(rect, color, true)
+	# Structural frame
+	draw_rect(rect, color.darkened(0.2), false, 1.0)
+	# Rivets/Bolts
+	var bolt_col := color.lightened(0.3)
+	for offset in [Vector2(4, 4), Vector2(rect.size.x-4, 4), Vector2(4, rect.size.y-4), Vector2(rect.size.x-4, rect.size.y-4)]:
+		draw_circle(rect.position + offset, 1.5, bolt_col)
+	# Grip texture (Cross-hatch)
+	for i in range(2, int(rect.size.x), 6):
+		draw_line(rect.position + Vector2(i, 2), rect.position + Vector2(i, rect.size.y-2), color.darkened(0.15), 0.5)
+
+
+func _draw_volumetric_beam(pos: Vector2, color: Color, angle: float = 0.0, length: float = 400.0, width: float = 120.0) -> void:
+	var beam_color := Color(color.r, color.g, color.b, 0.15)
+	var end_color := Color(color.r, color.g, color.b, 0.0)
+	
+	var dir := Vector2.DOWN.rotated(angle)
+	var perp := dir.rotated(PI/2)
+	
+	var pts := PackedVector2Array([
+		pos - perp * width * 0.15,
+		pos + perp * width * 0.15,
+		pos + dir * length + perp * width * 0.5,
+		pos + dir * length - perp * width * 0.5
+	])
+	
+	var colors := PackedColorArray([beam_color, beam_color, end_color, end_color])
+	draw_primitive(pts, colors, PackedVector2Array())
 
 
 func _draw_water_strip(rect: Rect2, base_color: Color, wave_color: Color) -> void:

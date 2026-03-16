@@ -91,6 +91,7 @@ var _market_trade_action: String = "buy"
 var _buy_option_keys: Array[String] = []
 var _map_select_open: bool = false
 var _dark_map_ids: Array[String] = []
+var _current_dark_map_index: int = 0
 var _smoke_buff_timer: float = 0.0
 var _smoke_buff_damage_bonus: float = 0.0
 var _smoke_buff_crit_bonus: float = 0.0
@@ -223,6 +224,8 @@ var _is_restoring_save: bool = false
 
 
 func _ready() -> void:
+	_redesign_dark_map_panel()
+
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_extra_input_actions()
 	_is_restoring_save = true
@@ -341,30 +344,17 @@ func _refresh_dark_map_selector() -> void:
 		var map_id: String = String(entry.get("id", ""))
 		if map_id == "":
 			continue
-		var title: String = String(entry.get("title", map_id))
-		var tier: int = int(entry.get("tier", 1))
-		var npc_count: int = int(entry.get("npc_count", 0))
-		var boss_count: int = int(entry.get("boss_count", 0))
 		_dark_map_ids.append(map_id)
-		var idx: int = _dark_map_ids.size() - 1
-		var unlocked: bool = _is_map_unlocked(map_id, idx)
-		var cleared: bool = progression != null and progression.maps_cleared.has(map_id)
-		var lock_prefix: String = "" if unlocked else "🔒 "
-		var clear_mark: String = " ✅" if cleared else ""
-		dark_map_list.add_item("%sLv.%d · %s  (%d NPC / %d Boss)%s" % [lock_prefix, tier, title, npc_count, boss_count, clear_mark])
-		if !unlocked:
-			dark_map_list.set_item_custom_fg_color(idx, Color(0.55, 0.55, 0.55, 0.75))
 
 	if _dark_map_ids.size() > 0:
 		var active_id: String = dark_world.get_active_map_id()
-		var select_index: int = 0
+		_current_dark_map_index = 0
 		for i in _dark_map_ids.size():
 			if _dark_map_ids[i] == active_id:
-				select_index = i
+				_current_dark_map_index = i
 				break
-		dark_map_list.select(select_index)
-		_update_dark_map_info(select_index)
-
+		_update_custom_map_nav_ui()
+		_update_dark_map_info(_current_dark_map_index)
 
 func _update_dark_map_info(index: int) -> void:
 	if dark_map_info_label == null or dark_world == null:
@@ -1843,27 +1833,23 @@ func _close_dark_map_selector(restore_pause: bool = true) -> void:
 
 
 func _start_selected_dark_map() -> void:
-	if dark_map_list == null or _dark_map_ids.is_empty():
+	if _dark_map_ids.is_empty():
 		return
-	var selected_items: PackedInt32Array = dark_map_list.get_selected_items()
-	var selected_index: int = 0 if selected_items.is_empty() else int(selected_items[0])
-	selected_index = clampi(selected_index, 0, _dark_map_ids.size() - 1)
+	var selected_index: int = clampi(_current_dark_map_index, 0, _dark_map_ids.size() - 1)
 	var map_id: String = _dark_map_ids[selected_index]
 	if !_is_map_unlocked(map_id, selected_index):
 		var prev_name: String = ""
 		if selected_index > 0:
 			for entry in dark_world.get_map_entries():
 				if String(entry.get("id", "")) == _dark_map_ids[selected_index - 1]:
-					prev_name = String(entry.get("title", "Lv trước"))
+					prev_name = String(entry.get("title", "Lv truoc"))
 					break
-		_show_top_notice("🔒 Cần hoàn thành [%s] trước để mở khoá bản đồ này!" % prev_name, 2.5)
+		_show_top_notice("Khoa", 2.5)
 		return
 	if !dark_world.set_active_map(map_id):
-		_show_top_notice("Không thể mở bản đồ này.")
 		return
 	_close_dark_map_selector(false)
 	_enter_dark_world()
-
 
 func _open_market_menu(mode: String) -> void:
 	if butcher_menu_panel == null:
@@ -2899,3 +2885,267 @@ func _consume_dialogue_interaction() -> bool:
 
 	_hide_dialogue()
 	return true
+
+
+func _redesign_dark_map_panel() -> void:
+	if dark_map_select_panel == null: return
+	
+	for child in dark_map_select_panel.get_children():
+		if child is Panel and child.name not in ["DarkMapList"]:
+			child.queue_free()
+		elif child is Label and child != dark_map_info_label:
+			child.queue_free()
+			
+	dark_map_select_panel.self_modulate = Color(1,1,1,1)
+	dark_map_select_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dark_map_select_panel.offset_left = 180
+	dark_map_select_panel.offset_right = -180
+	dark_map_select_panel.offset_top = 160
+	dark_map_select_panel.offset_bottom = -160
+	
+	# --- THEME PHIÊN CHỢ CHIỀU (WARM SUNSET/WOOD RUSTIC) ---
+	var main_style = StyleBoxFlat.new()
+	main_style.bg_color = Color(0.25, 0.12, 0.06, 0.95)
+	main_style.border_width_left = 4
+	main_style.border_width_top = 4
+	main_style.border_width_right = 4
+	main_style.border_width_bottom = 4
+	main_style.border_color = Color(0.8, 0.45, 0.15, 0.9)
+	main_style.corner_radius_top_left = 12
+	main_style.corner_radius_top_right = 12
+	main_style.corner_radius_bottom_left = 12
+	main_style.corner_radius_bottom_right = 12
+	main_style.shadow_color = Color(0.1, 0.04, 0.0, 0.6)
+	main_style.shadow_size = 25
+	
+	dark_map_select_panel.add_theme_stylebox_override("panel", main_style)
+		
+	var header = Label.new()
+	header.text = "Địa Bàn Băng Đảng"
+	header.show()
+	header.add_theme_font_size_override("font_size", 24)
+	header.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3, 1.0))
+	header.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	header.offset_left = 0
+	header.offset_top = 20
+	header.offset_right = 0
+	header.offset_bottom = 60
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dark_map_select_panel.add_child(header)
+	
+	# LINE SEPARATOR
+	var line = ColorRect.new()
+	line.color = Color(0.8, 0.45, 0.2, 0.6)
+	line.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	line.offset_left = 50
+	line.offset_top = 60
+	line.offset_right = -50
+	line.offset_bottom = 62
+	dark_map_select_panel.add_child(line)
+	
+	if dark_map_list != null:
+		dark_map_list.hide()
+	
+	var nav_vbox = VBoxContainer.new()
+	nav_vbox.name = "CustomMapNavBox"
+	nav_vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	nav_vbox.anchor_right = 0.45
+	nav_vbox.offset_left = 30
+	nav_vbox.offset_top = 80
+	nav_vbox.offset_right = -10
+	nav_vbox.offset_bottom = -90
+	nav_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	dark_map_select_panel.add_child(nav_vbox)
+	
+	var btn_up = Button.new()
+	btn_up.name = "MapNavUp"
+	btn_up.text = "▲"
+	btn_up.custom_minimum_size = Vector2(0, 50)
+	btn_up.add_theme_font_size_override("font_size", 28)
+	var btn_style = StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.2, 0.1, 0.05, 0.8)
+	btn_style.border_width_left = 2
+	btn_style.border_width_top = 2
+	btn_style.border_width_right = 2
+	btn_style.border_width_bottom = 2
+	btn_style.border_color = Color(0.8, 0.5, 0.2, 0.8)
+	btn_style.corner_radius_top_left = 8
+	btn_style.corner_radius_top_right = 8
+	btn_style.corner_radius_bottom_left = 0
+	btn_style.corner_radius_bottom_right = 0
+	btn_up.add_theme_stylebox_override("normal", btn_style)
+	btn_up.add_theme_stylebox_override("hover", btn_style)
+	btn_up.add_theme_stylebox_override("pressed", btn_style)
+	nav_vbox.add_child(btn_up)
+	
+	var map_card = VBoxContainer.new()
+	map_card.custom_minimum_size = Vector2(0, 100)
+	map_card.alignment = BoxContainer.ALIGNMENT_CENTER
+	var card_style = StyleBoxFlat.new()
+	card_style.bg_color = Color(0.15, 0.06, 0.02, 0.8)
+	card_style.border_width_left = 2
+	card_style.border_width_right = 2
+	card_style.border_color = Color(0.8, 0.5, 0.2, 0.8)
+	var map_panel = PanelContainer.new()
+	map_panel.name = "PanelContainer"
+	map_panel.name = "PanelContainer"
+	map_panel.add_theme_stylebox_override("panel", card_style)
+	map_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	
+	var map_lbl = Label.new()
+	map_lbl.name = "MapNavLabel"
+	map_lbl.text = "Loading..."
+	map_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	map_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	map_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	map_lbl.add_theme_font_size_override("font_size", 22)
+	map_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	map_panel.add_child(map_lbl)
+	nav_vbox.add_child(map_panel)
+	
+	var btn_down = Button.new()
+	btn_down.name = "MapNavDown"
+	btn_down.text = "▼"
+	btn_down.custom_minimum_size = Vector2(0, 50)
+	btn_down.add_theme_font_size_override("font_size", 28)
+	var btn_style2 = btn_style.duplicate()
+	btn_style2.corner_radius_top_left = 0
+	btn_style2.corner_radius_top_right = 0
+	btn_style2.corner_radius_bottom_left = 8
+	btn_style2.corner_radius_bottom_right = 8
+	btn_down.add_theme_stylebox_override("normal", btn_style2)
+	btn_down.add_theme_stylebox_override("hover", btn_style2)
+	btn_down.add_theme_stylebox_override("pressed", btn_style2)
+	nav_vbox.add_child(btn_down)
+	
+	if !btn_up.pressed.is_connected(_on_map_nav_up):
+		btn_up.pressed.connect(_on_map_nav_up)
+	if !btn_down.pressed.is_connected(_on_map_nav_down):
+		btn_down.pressed.connect(_on_map_nav_down)
+
+	var info_bg = Panel.new()
+	var info_style = StyleBoxFlat.new()
+	info_style.bg_color = Color(0.12, 0.05, 0.02, 0.8)
+	info_style.border_width_left = 2
+	info_style.border_width_top = 2
+	info_style.border_width_right = 2
+	info_style.border_width_bottom = 2
+	info_style.border_color = Color(0.6, 0.3, 0.1, 0.5)
+	info_style.corner_radius_top_left = 6
+	info_style.corner_radius_top_right = 6
+	info_style.corner_radius_bottom_left = 6
+	info_style.corner_radius_bottom_right = 6
+	info_bg.add_theme_stylebox_override("panel", info_style)
+	
+	info_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	info_bg.anchor_left = 0.45
+	info_bg.offset_left = 10
+	info_bg.offset_top = 80
+	info_bg.offset_right = -30
+	info_bg.offset_bottom = -90
+	dark_map_select_panel.add_child(info_bg)
+	
+	if dark_map_info_label != null:
+		if dark_map_info_label.get_parent() != null:
+			dark_map_info_label.get_parent().remove_child(dark_map_info_label)
+		
+		# --- TẠO THANH CUỘN (SCROLL) ĐỂ KHÔNG TRÀN CHỮ ---
+		var scroll = ScrollContainer.new()
+		scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+		scroll.offset_left = 25
+		scroll.offset_top = 20
+		scroll.offset_right = -15
+		scroll.offset_bottom = -20
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		info_bg.add_child(scroll)
+		
+		var vbox = VBoxContainer.new()
+		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_child(vbox)
+		
+		vbox.add_child(dark_map_info_label)
+		dark_map_info_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		dark_map_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dark_map_info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dark_map_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		dark_map_info_label.custom_minimum_size = Vector2(0, 0)
+		dark_map_info_label.add_theme_font_size_override("font_size", 18)
+		dark_map_info_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.75))
+		dark_map_info_label.add_theme_constant_override("line_spacing", 14)
+	
+	if dark_map_enter_button != null:
+		dark_map_enter_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		dark_map_enter_button.offset_left = -210
+		dark_map_enter_button.offset_top = -70
+		dark_map_enter_button.offset_right = -30
+		dark_map_enter_button.offset_bottom = -25
+		dark_map_enter_button.text = "LÊN ĐƯỜNG"
+		dark_map_enter_button.add_theme_font_size_override("font_size", 18)
+		
+		var btn_enter = StyleBoxFlat.new()
+		btn_enter.bg_color = Color(0.7, 0.25, 0.1, 0.9)
+		btn_enter.corner_radius_top_left = 6
+		btn_enter.corner_radius_top_right = 6
+		btn_enter.corner_radius_bottom_left = 6
+		btn_enter.corner_radius_bottom_right = 6
+		btn_enter.border_width_bottom = 3
+		btn_enter.border_color = Color(0.4, 0.1, 0.0, 1.0)
+		dark_map_enter_button.add_theme_stylebox_override("normal", btn_enter)
+		dark_map_enter_button.add_theme_color_override("font_color", Color(1.0, 0.9, 0.8))
+		
+	if dark_map_back_button != null:
+		dark_map_back_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		dark_map_back_button.offset_left = -340
+		dark_map_back_button.offset_top = -70
+		dark_map_back_button.offset_right = -225
+		dark_map_back_button.offset_bottom = -25
+		dark_map_back_button.text = "Rời đi"
+		dark_map_back_button.add_theme_font_size_override("font_size", 18)
+		
+		var btn_back = StyleBoxFlat.new()
+		btn_back.bg_color = Color(0.3, 0.18, 0.12, 0.9)
+		btn_back.corner_radius_top_left = 6
+		btn_back.corner_radius_top_right = 6
+		btn_back.corner_radius_bottom_left = 6
+		btn_back.corner_radius_bottom_right = 6
+		btn_back.border_width_bottom = 3
+		btn_back.border_color = Color(0.15, 0.08, 0.04, 1.0)
+		dark_map_back_button.add_theme_stylebox_override("normal", btn_back)
+		dark_map_back_button.add_theme_color_override("font_color", Color(0.8, 0.7, 0.6))
+
+func _update_custom_map_nav_ui() -> void:
+	if dark_map_select_panel == null: return
+	var nav_box = dark_map_select_panel.get_node_or_null("CustomMapNavBox")
+	if nav_box == null: return
+	
+	var map_lbl = nav_box.get_node_or_null("PanelContainer/MapNavLabel")
+	if map_lbl != null and _dark_map_ids.size() > 0:
+		var cur_id = _dark_map_ids[_current_dark_map_index]
+		var entries = dark_world.get_map_entries()
+		var title = "Unknown"
+		var tier = 1
+		for e in entries:
+			if String(e.get("id", "")) == cur_id:
+				title = String(e.get("title", ""))
+				tier = int(e.get("tier", 1))
+				break
+		
+		var unlocked = _is_map_unlocked(cur_id, _current_dark_map_index)
+		var lock_mark = "" if unlocked else "🔒 "
+		map_lbl.text = "%sLv.%d\n\n%s" % [lock_mark, tier, title]
+func _on_map_nav_up() -> void:
+	if _dark_map_ids.is_empty(): return
+	_current_dark_map_index -= 1
+	if _current_dark_map_index < 0:
+		_current_dark_map_index = _dark_map_ids.size() - 1
+	_update_custom_map_nav_ui()
+	_update_dark_map_info(_current_dark_map_index)
+
+func _on_map_nav_down() -> void:
+	if _dark_map_ids.is_empty(): return
+	_current_dark_map_index += 1
+	if _current_dark_map_index >= _dark_map_ids.size():
+		_current_dark_map_index = 0
+	_update_custom_map_nav_ui()
+	_update_dark_map_info(_current_dark_map_index)

@@ -1241,44 +1241,115 @@ func _draw_hanging_sign(pos: Vector2, seed_val: int) -> void:
 	draw_string(ThemeDB.fallback_font, sign_rect.position + Vector2(5, 20), "HOT", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.RED)
 
 func _draw_supercar(pos: Vector2, color: Color, neon_col: Color, flip: bool) -> void:
-	# Thiết kế siêu xe hầm hố gầm thấp
+	# High-end supercar design (low profile, aggressive look)
 	var dir := 1.0 if !flip else -1.0
-	var car_w := 220.0
-	var car_h := 65.0
-	
-	# 1. NEON UNDERGLOW (Sleek linear glow - NO BUBBLES)
-	var glow_rect := Rect2(pos.x - car_w*0.45, pos.y + 2, car_w*0.9, 8)
-	draw_rect(glow_rect, Color(neon_col.r, neon_col.g, neon_col.b, 0.4), true)
-	draw_rect(Rect2(pos.x - car_w*0.45, pos.y + 2, car_w*0.9, 8), Color(neon_col.r, neon_col.g, neon_col.b, 0.2), false, 4.0)
-	
-	# 2. THÂN XE (Aerodynamic body)
-	var body_pts := PackedVector2Array([
-		pos + Vector2(-car_w*0.5 * dir, 0),             # Mũi xe
-		pos + Vector2(-car_w*0.3 * dir, -car_h*0.4),    # Nắp capo
-		pos + Vector2(-car_w*0.05 * dir, -car_h),       # Đỉnh kính chắn gió
-		pos + Vector2(car_w*0.35 * dir, -car_h),        # Nóc xe
-		pos + Vector2(car_w*0.5 * dir, -car_h*0.3),     # Đuôi xe
-		pos + Vector2(car_w*0.5 * dir, 0),              # Gầm sau
-	])
-	draw_colored_polygon(body_pts, color)
-	draw_polyline(body_pts, color.darkened(0.5), 1.5)
-	
-	# 3. KÍNH XE (Dark glass)
-	var glass_pts := PackedVector2Array([
-		pos + Vector2(-car_w*0.25 * dir, -car_h*0.45),
-		pos + Vector2(-car_w*0.03 * dir, -car_h * 0.95),
-		pos + Vector2(car_w*0.3 * dir, -car_h * 0.95),
-		pos + Vector2(car_w*0.33 * dir, -car_h * 0.45),
-	])
-	draw_colored_polygon(glass_pts, Color(0.02, 0.02, 0.05, 0.95))
-	
-	# (Removed blocky headlights and spoiler for a cleaner look)
+	var cw := 220.0
+	var ch := 65.0
 
-	# 6. BÁNH XE
-	for wx in [-car_w*0.3, car_w*0.3]:
+	# 1. UNDERGLOW / SHADOW
+	var glow_rect := Rect2(pos.x - cw*0.42, pos.y - 2, cw*0.84, 12)
+	draw_rect(glow_rect, Color(neon_col.r, neon_col.g, neon_col.b, 0.5), true)
+	draw_rect(Rect2(pos.x - cw*0.48, pos.y, cw*0.96, 6), Color(neon_col.r, neon_col.g, neon_col.b, 0.25), true)
+
+	# 2. CAR BODY (AERODYNAMIC PROFILE)
+	var base_color = color
+	var dark_color = color.darkened(0.4)
+	var light_color = color.lightened(0.3)
+
+	var points = PackedVector2Array([
+		pos + Vector2(-cw*0.48 * dir, 0),             # Front bumper
+		pos + Vector2(-cw*0.45 * dir, -ch*0.25),      # Front nose
+		pos + Vector2(-cw*0.25 * dir, -ch*0.35),      # Hood
+		pos + Vector2(-cw*0.05 * dir, -ch*0.85),      # Windshield base
+		pos + Vector2(cw*0.25 * dir, -ch*0.9),        # Roof
+		pos + Vector2(cw*0.45 * dir, -ch*0.45),       # Rear window
+		pos + Vector2(cw*0.50 * dir, -ch*0.35),       # Rear tail
+		pos + Vector2(cw*0.48 * dir, -ch*0.1),        # Rear bumper
+		pos + Vector2(cw*0.45 * dir, 0),              # Rear undercarriage
+	])
+	draw_colored_polygon(points, base_color)
+	draw_polyline(points, dark_color, 2.0)
+
+	# Body highlights
+	var highlight_pts = PackedVector2Array([
+		pos + Vector2(-cw*0.45 * dir, -ch*0.25),
+		pos + Vector2(-cw*0.25 * dir, -ch*0.35),
+		pos + Vector2(-cw*0.05 * dir, -ch*0.85),
+		pos + Vector2(cw*0.25 * dir, -ch*0.9),
+		pos + Vector2(cw*0.10 * dir, -ch*0.82),
+		pos + Vector2(-cw*0.08 * dir, -ch*0.75),
+		pos + Vector2(-cw*0.28 * dir, -ch*0.30),
+	])
+	draw_colored_polygon(highlight_pts, light_color)
+
+	# 3. WINDOWS AND GLASS
+	var glass_col = Color(0.05, 0.05, 0.08, 0.95)
+	var glass_highlight = Color(0.8, 0.9, 1.0, 0.15)
+
+	var front_glass = PackedVector2Array([
+		pos + Vector2(-cw*0.20 * dir, -ch*0.38),
+		pos + Vector2(-cw*0.04 * dir, -ch*0.82),
+		pos + Vector2(cw*0.10 * dir, -ch*0.86),
+		pos + Vector2(cw*0.12 * dir, -ch*0.42),
+	])
+	draw_colored_polygon(front_glass, glass_col)
+
+	var glass_refl = PackedVector2Array([
+		pos + Vector2(-cw*0.02 * dir, -ch*0.82),
+		pos + Vector2(cw*0.08 * dir, -ch*0.85),
+		pos + Vector2(cw*0.05 * dir, -ch*0.65),
+		pos + Vector2(-cw*0.05 * dir, -ch*0.60),
+	])
+	draw_colored_polygon(glass_refl, glass_highlight)
+
+	var rear_glass = PackedVector2Array([
+		pos + Vector2(cw*0.15 * dir, -ch*0.42),
+		pos + Vector2(cw*0.13 * dir, -ch*0.86),
+		pos + Vector2(cw*0.23 * dir, -ch*0.88),
+		pos + Vector2(cw*0.35 * dir, -ch*0.42),
+	])
+	draw_colored_polygon(rear_glass, glass_col)
+
+	# 4. DOOR DETAILS AND TRIM
+	draw_line(pos + Vector2(cw*0.14 * dir, -ch*0.40), pos + Vector2(cw*0.14 * dir, -ch*0.15), dark_color, 1.5)
+	draw_line(pos + Vector2(-cw*0.25 * dir, -ch*0.40), pos + Vector2(-cw*0.25 * dir, -ch*0.15), dark_color, 1.5)
+	draw_line(pos + Vector2(0 * dir, -ch*0.28), pos + Vector2(cw*0.05 * dir, -ch*0.28), color.lightened(0.5), 2.0)
+
+	# 5. LIGHTS
+	var head_color = Color(1.0, 0.95, 0.8)
+	var headlight = PackedVector2Array([
+		pos + Vector2(-cw*0.47 * dir, -ch*0.15),
+		pos + Vector2(-cw*0.42 * dir, -ch*0.23),
+		pos + Vector2(-cw*0.35 * dir, -ch*0.25),
+		pos + Vector2(-cw*0.40 * dir, -ch*0.12),
+	])
+	draw_colored_polygon(headlight, head_color)
+
+
+	# Taillights
+	var tail_color = Color(1.0, 0.1, 0.2)
+	var tail_light = PackedVector2Array([
+		pos + Vector2(cw*0.49 * dir, -ch*0.32),
+		pos + Vector2(cw*0.46 * dir, -ch*0.35),
+		pos + Vector2(cw*0.42 * dir, -ch*0.35),
+		pos + Vector2(cw*0.48 * dir, -ch*0.28),
+	])
+	draw_colored_polygon(tail_light, tail_color)
+
+	# 6. WHEELS AND RIMS (Deep-set wheel wells)
+	draw_circle(pos + Vector2(-cw*0.3 * dir, 0), 23.0, Color(0.01, 0.01, 0.02))
+	draw_circle(pos + Vector2(cw*0.3 * dir, 0), 23.0, Color(0.01, 0.01, 0.02))
+
+	for wx in [-cw*0.3, cw*0.3]:
 		var wheel_pos := pos + Vector2(wx * dir, 2)
-		draw_circle(wheel_pos, 20.0, Color(0.02, 0.02, 0.02)) # Lốp
-		draw_circle(wheel_pos, 12.0, Color(0.6, 0.6, 0.65))   # Vành
+		draw_circle(wheel_pos, 20.0, Color(0.1, 0.1, 0.12))  # Tire
+		draw_circle(wheel_pos, 15.0, Color(0.7, 0.7, 0.75))  # Outer rim
+		draw_circle(wheel_pos, 11.0, Color(0.2, 0.2, 0.25))  # Inner hub
+		for i in range(5):
+			var angle = i * PI * 2.0 / 5.0
+			var offset1 = Vector2(cos(angle), sin(angle)) * 6.0
+			var offset2 = Vector2(cos(angle), sin(angle)) * 14.0
+			draw_line(wheel_pos + offset1, wheel_pos + offset2, Color(0.8, 0.8, 0.85), 2.5)
 
 func _draw_street_food_cart(pos: Vector2) -> void:
 	# Xe đẩy hàng rong (Bánh mì, cá viên chiên...)
@@ -1773,21 +1844,31 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			# 4. SIÊU XE (8 chiếc)
 			# Top side
 			_draw_supercar(Vector2(300, street_y), Color(0.8, 0.1, 0.1), Color(1, 0.2, 0.2), false)
-			_draw_supercar(Vector2(900, street_y), Color(0.1, 0.4, 0.8), Color(0.2, 0.6, 1.0), false)
+			_draw_container_truck(Vector2(950, street_y + 20), Color(0.2, 0.3, 0.6), false)
 			_draw_supercar(Vector2(1600, street_y), Color(0.2, 0.7, 0.2), Color(0.4, 1.0, 0.4), false)
 			_draw_supercar(Vector2(2200, street_y), Color(0.8, 0.8, 0.1), Color(1, 1, 0.2), false)
 			# Bottom side
 			_draw_supercar(Vector2(600, street_y + street_h + 10), Color(0.6, 0.1, 0.7), Color(0.9, 0.3, 1.0), true)
-			_draw_supercar(Vector2(1250, street_y + street_h + 10), Color(0.9, 0.4, 0.1), Color(1.0, 0.7, 0.2), true)
+			_draw_container_truck(Vector2(1250, street_y + street_h + 30), Color(0.6, 0.2, 0.2), true)
 			_draw_supercar(Vector2(1900, street_y + street_h + 10), Color(0.1, 0.7, 0.7), Color(0.3, 1.0, 1.0), true)
 			_draw_supercar(Vector2(2500, street_y + street_h + 10), Color(0.5, 0.5, 0.5), Color(0.8, 0.8, 0.9), true)
 			
 			# 5. NHÀ TIỀN CẢNH (Bottom)
 			_draw_vietnam_foreground_bases()
+
+			# ��n khu v?c l? du?ng du?i (V? sau xe d? d� l�n)
+
+			# ��n khu v?c l? du?ng du?i (V? sau xe d? d� l�n)
+
+			# ��n khu v?c l? du?ng du?i (V? sau xe d? d� l�n)
+			for _lx in [440, 835, 1225, 1618, 2010]:
+				_draw_lamp(Vector2(float(_lx), 1180.0), Color(1.0, 0.85, 0.4))
 			
 			# Hiệu ứng đèn đường (Đã bỏ vệt sáng tròn/vệt bẩn)
 			for _lx in [246, 640, 1028, 1422, 1812, 2196]:
-				_draw_lamp(Vector2(float(_lx), 684.0), Color(1.0, 0.85, 0.4))
+				_draw_lamp(Vector2(float(_lx), 735.0), Color(1.0, 0.85, 0.4))
+			for _lx in [440, 835, 1225, 1618, 2010]:
+				_draw_lamp(Vector2(float(_lx), 1180.0), Color(1.0, 0.85, 0.4))
 
 		# ══════════════════════════════════════════════════════
 		# KHO HÀNG — kho bãi container công nghiệp, tối và rộng
@@ -2400,7 +2481,7 @@ func _draw_lamp(position: Vector2, light_color: Color) -> void:
 	
 	# Thân cột (Pole)
 	var pole_w := 4.0
-	var pole_h := 48.0
+	var pole_h := 85.0
 	draw_rect(Rect2(position.x - pole_w/2, position.y - pole_h, pole_w, pole_h), Color(0.22, 0.22, 0.25), true)
 	
 	# Đầu đèn (Lamp Head / Reflector)
@@ -2895,8 +2976,12 @@ func _draw() -> void:
 				zone_tex = _get_prop_tex(tex_path)
 			_draw_zone(zone_rects[zone_index], zone_title, zone_tex)
 
-	draw_rect(Rect2(return_gate_point - Vector2(40, 75), Vector2(80, 150)), Color(0.25, 0.7, 1.0), false, 4.0)
-	draw_string(ThemeDB.fallback_font, return_gate_point + Vector2(-90, 95), "Rut lui ve Hub [R]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.85, 0.95, 1.0))
+	var portal_tex: Texture2D = load("res://assets/art/hub/portal_door_original.svg")
+	if portal_tex != null:
+		draw_texture_rect(portal_tex, Rect2(return_gate_point - Vector2(45, 65), Vector2(90, 130)), false)
+	else:
+		draw_rect(Rect2(return_gate_point - Vector2(40, 75), Vector2(80, 150)), Color(0.25, 0.7, 1.0), false, 4.0)
+	draw_string(ThemeDB.fallback_font, return_gate_point + Vector2(-45, 90), "Trở về [R]", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.85, 0.95, 1.0))
 
 	for profile_data in _spawn_profiles:
 		# (Removed circle markers for spawns)

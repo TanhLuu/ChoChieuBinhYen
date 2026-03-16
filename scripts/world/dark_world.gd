@@ -100,9 +100,9 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(1430, 1240, 120, 85),         # Cluster 5
 		
 		# --- NEW FOREGROUND PROPS (Bottom side expansion) ---
-		Rect2(450-190, 1250-50, 380, 110),  # New Truck 1 (Parked)
-		Rect2(1150-190, 1240-50, 380, 110), # New Truck 2
-		Rect2(1950-190, 1250-50, 380, 110), # New Truck 3
+		Rect2(450-190, 1250-110, 380, 110), # New Truck 1 (Parked)
+		Rect2(1150-190, 1240-110, 380, 110), # New Truck 2
+		Rect2(1950-190, 1250-110, 380, 110), # New Truck 3
 		Rect2(450, 1280, 90, 60),           # Dumpster 1
 		Rect2(1200, 1285, 90, 60),          # Dumpster 2
 		Rect2(760, 1305, 35, 55),           # Electric Cabinet 1

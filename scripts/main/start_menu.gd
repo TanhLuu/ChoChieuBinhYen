@@ -40,7 +40,7 @@ func _ready() -> void:
 	if start_button != null:
 		start_button.visible = FileAccess.file_exists(SAVE_FILE_PATH)
 	_setup_menu_bgm()
-	_refresh_music_toggle_button(true)
+	_refresh_music_toggle_button(AudioManager.bgm_enabled)
 
 
 func _on_start_pressed() -> void:
@@ -72,13 +72,13 @@ func _on_guide_pressed() -> void:
 
 
 func _on_music_toggle_pressed() -> void:
-	var is_on := false
+	var is_on := AudioManager.toggle_bgm()
 	if _menu_bgm_player != null:
-		if _menu_bgm_player.playing:
-			_menu_bgm_player.stop()
+		if is_on:
+			if not _menu_bgm_player.playing:
+				_menu_bgm_player.play()
 		else:
-			_menu_bgm_player.play()
-			is_on = true
+			_menu_bgm_player.stop()
 	_refresh_music_toggle_button(is_on)
 
 
@@ -96,7 +96,8 @@ func _setup_menu_bgm() -> void:
 	_menu_bgm_player.volume_db = -6.0
 	_menu_bgm_player.bus = "Master"
 	add_child(_menu_bgm_player)
-	_menu_bgm_player.play()
+	if AudioManager.bgm_enabled:
+		_menu_bgm_player.play()
 
 
 func _refresh_music_toggle_button(is_on: bool) -> void:

@@ -7,7 +7,6 @@ const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
 const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
 const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 
-var _settings_popup: Panel = null
 
 
 @onready var hub_world = $Worlds/HubWorld
@@ -66,6 +65,30 @@ var _settings_popup: Panel = null
 @onready var dino_area: Panel = $UI/DinoGamePopup/GameArea
 @onready var dino_actor: Control = $UI/DinoGamePopup/GameArea/Dino
 @onready var dino_obstacle: Control = $UI/DinoGamePopup/GameArea/Obstacle
+
+var _settings_popup: Panel = null
+var _chili_types_list: Array = ["ot_bot", "ot_kho", "ot_ngam", "ot_hiem"]
+var _current_chili_index: int = 0
+var _chili_scrolled: bool = false
+var _chili_auto_use_timer: float = 0.0
+
+var _tobacco_types_list: Array = ["tien_lang", "vinh_bao", "nghe_an"]
+var _current_tobacco_index: int = 0
+var _tobacco_scrolled: bool = false
+var _tobacco_auto_use_timer: float = 0.0
+
+var _meat_types_list: Array = ["thit_ga", "thit_lon", "thit_bo"]
+var _current_meat_index: int = 0
+var _meat_scrolled: bool = false
+var _meat_auto_use_timer: float = 0.0
+
+var _veggie_types_list: Array = ["rau_song", "rau_xanh"]
+var _current_veggie_index: int = 0
+var _veggie_scrolled: bool = false
+var _veggie_auto_use_timer: float = 0.0
+
+const MEAT_DISPLAY_NAME = { "thit_ga": "Thịt gà", "thit_lon": "Thịt lợn", "thit_bo": "Thịt bò" }
+const VEGGIE_DISPLAY_NAME = { "rau_song": "Rau sống", "rau_xanh": "Rau xanh" }
 
 var run_manager: RunManager
 var progression: ProgressionSystem
@@ -224,6 +247,7 @@ const AUTO_SAVE_INTERVAL: float = 6.0
 
 var _auto_save_timer: float = AUTO_SAVE_INTERVAL
 var _is_restoring_save: bool = false
+var _last_fit_viewport_width: float = -1.0
 
 
 func _ready() -> void:
@@ -549,6 +573,69 @@ func _set_gameplay_pause_modes() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if Input.is_key_pressed(KEY_Q):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_chili_index = (_current_chili_index - 1 + 4) % 4
+				_show_top_notice("🌶️ Đã chọn " + CHILI_DISPLAY_NAME.get(_chili_types_list[_current_chili_index], ""), 1.0)
+				_chili_scrolled = true
+				_chili_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_chili_index = (_current_chili_index + 1) % 4
+				_show_top_notice("🌶️ Đã chọn " + CHILI_DISPLAY_NAME.get(_chili_types_list[_current_chili_index], ""), 1.0)
+				_chili_scrolled = true
+				_chili_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_F):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_tobacco_index = (_current_tobacco_index - 1 + 3) % 3
+				_show_top_notice("🚬 Đã chọn " + progression.get_tobacco_display_name(_tobacco_types_list[_current_tobacco_index]), 1.0)
+				_tobacco_scrolled = true
+				_tobacco_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_tobacco_index = (_current_tobacco_index + 1) % 3
+				_show_top_notice("🚬 Đã chọn " + progression.get_tobacco_display_name(_tobacco_types_list[_current_tobacco_index]), 1.0)
+				_tobacco_scrolled = true
+				_tobacco_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_E):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_meat_index = (_current_meat_index - 1 + 3) % 3
+				_show_top_notice("🥩 Đã chọn " + MEAT_DISPLAY_NAME.get(_meat_types_list[_current_meat_index], ""), 1.0)
+				_meat_scrolled = true
+				_meat_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_meat_index = (_current_meat_index + 1) % 3
+				_show_top_notice("🥩 Đã chọn " + MEAT_DISPLAY_NAME.get(_meat_types_list[_current_meat_index], ""), 1.0)
+				_meat_scrolled = true
+				_meat_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_R):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_veggie_index = (_current_veggie_index - 1 + 2) % 2
+				_show_top_notice("🥬 Đã chọn " + VEGGIE_DISPLAY_NAME.get(_veggie_types_list[_current_veggie_index], ""), 1.0)
+				_veggie_scrolled = true
+				_veggie_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_veggie_index = (_current_veggie_index + 1) % 2
+				_show_top_notice("🥬 Đã chọn " + VEGGIE_DISPLAY_NAME.get(_veggie_types_list[_current_veggie_index], ""), 1.0)
+				_veggie_scrolled = true
+				_veggie_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+
+
 	if !(event is InputEventKey):
 		return
 
@@ -719,6 +806,8 @@ func _process(delta: float) -> void:
 			_show_top_notice("Cậu Vàng kỹ năng hồi sức: %.1fs" % cd_left)
 	_process_cheat_keys()
 	_process_chili_hotkeys()
+	_process_smoke_hotkeys()
+	_process_food_hotkeys()
 	if _god_mode:
 		player.hp = player.hp_max
 		player.stamina = player.stamina_max
@@ -750,7 +839,10 @@ func _process(delta: float) -> void:
 	_butcher_reopen_lock_timer = maxf(0.0, _butcher_reopen_lock_timer - delta)
 
 	_update_dialogue(delta)
-	_fit_top_cards()
+	var viewport_width_now: float = get_viewport_rect().size.x
+	if absf(viewport_width_now - _last_fit_viewport_width) > 0.5:
+		_last_fit_viewport_width = viewport_width_now
+		_fit_top_cards()
 	_update_top_notice(delta)
 
 	if _bag_open:
@@ -816,6 +908,34 @@ func _measure_label_text_width(label: Label, text: String) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + float(outline_size * 2)
 
 
+func _measure_label_text_width_at_size(label: Label, text: String, font_size: int) -> float:
+	if label == null:
+		return 0.0
+	var font: Font = label.get_theme_font("font")
+	var outline_size: int = label.get_theme_constant("outline_size")
+	if font == null:
+		return label.get_minimum_size().x
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + float(outline_size * 2)
+
+
+func _fit_label_font_to_width(label: Label, text: String, max_text_width: float, preferred_size: int, min_size: int) -> int:
+	if label == null:
+		return preferred_size
+	var font: Font = label.get_theme_font("font")
+	if font == null:
+		return preferred_size
+	var outline_size: int = label.get_theme_constant("outline_size")
+	var fit_size: int = preferred_size
+	for size in range(preferred_size, min_size - 1, -1):
+		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + float(outline_size * 2)
+		if width <= max_text_width:
+			fit_size = size
+			break
+	label.add_theme_font_size_override("font_size", fit_size)
+	label.clip_text = true
+	return fit_size
+
+
 func _set_hint_text(text: String) -> void:
 	if hint_label == null:
 		return
@@ -833,7 +953,7 @@ func _spawn_player_and_companion() -> void:
 	if player_sprite != null and bag_character_preview != null:
 		bag_character_preview.texture = player_sprite.texture
 	player.spear_thrown.connect(_on_player_spear_thrown)
-	player.smoke_used.connect(_on_player_smoke_used)
+	#player.smoke_used.connect(...) removed
 	player.player_died.connect(_on_player_died)
 	player.health_changed.connect(_on_player_health_changed)
 	player.stamina_changed.connect(func(_current: float, _max_v: float) -> void:
@@ -1184,19 +1304,6 @@ func _clear_chili_buff() -> void:
 
 
 # ─── Xử LÝ ỜT (hotkey + dùng từ ba lô) ────────────────────────────────────────
-func _process_chili_hotkeys() -> void:
-	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
-		return
-	if Input.is_action_just_pressed("use_ot_bot"):
-		_use_chili("ot_bot")
-	elif Input.is_action_just_pressed("use_ot_kho"):
-		_use_chili("ot_kho")
-	elif Input.is_action_just_pressed("use_ot_ngam"):
-		_use_chili("ot_ngam")
-	elif Input.is_action_just_pressed("use_ot_hiem"):
-		_use_chili("ot_hiem")
-
-
 func _use_chili(chili_type: String) -> void:
 	if player == null or progression == null:
 		return
@@ -1499,26 +1606,41 @@ func _fit_top_cards() -> void:
 	if hud_card == null or hint_card == null or hud_label == null or hint_label == null:
 		return
 
+	var left_margin: float = 20.0
+	var right_margin: float = 14.0
+	var hud_inner_padding: float = 14.0
+	var hint_inner_padding: float = 12.0
+
 	var viewport_width: float = get_viewport_rect().size.x
-	var hud_max_width: float = maxf(260.0, viewport_width - 24.0)
+	var hud_min_width: float = 260.0
+	var hud_max_width: float = maxf(hud_min_width, viewport_width - left_margin - right_margin)
 	if top_action_buttons != null and top_action_buttons.visible:
-		hud_max_width = maxf(260.0, top_action_buttons.position.x - 24.0)
+		hud_max_width = maxf(hud_min_width, top_action_buttons.position.x - left_margin - 4.0)
 
-	var hud_width: float = clampf(_measure_label_text_width(hud_label, hud_label.text) + 28.0, 260.0, hud_max_width)
-	hud_card.position = Vector2(12, 10)
+	var hud_text_max_width: float = maxf(80.0, hud_max_width - (hud_inner_padding * 2.0))
+	var hud_font_size: int = _fit_label_font_to_width(hud_label, hud_label.text, hud_text_max_width - 4.0, 16, 12)
+	var hud_text_width: float = _measure_label_text_width_at_size(hud_label, hud_label.text, hud_font_size)
+	var hud_width: float = clampf(hud_text_width + (hud_inner_padding * 2.0), hud_min_width, hud_max_width)
+	hud_card.position = Vector2(left_margin, 10)
 	hud_card.size = Vector2(hud_width, 46)
-	hud_label.position = Vector2(16, 21)
-	hud_label.size = Vector2(hud_width - 20.0, 32)
+	hud_label.position = Vector2(left_margin + hud_inner_padding, 21)
+	hud_label.size = Vector2(hud_width - (hud_inner_padding * 2.0), 32)
+	hud_label.clip_text = true
 
-	var hint_max_width: float = maxf(96.0, viewport_width - 24.0)
+	var hint_min_width: float = 96.0
+	var hint_max_width: float = maxf(hint_min_width, viewport_width - left_margin - right_margin)
 	if boss_hud_panel != null and boss_hud_panel.visible:
-		hint_max_width = maxf(96.0, boss_hud_panel.position.x - 24.0)
+		hint_max_width = maxf(hint_min_width, boss_hud_panel.position.x - left_margin - 4.0)
 
-	var hint_width: float = clampf(_measure_label_text_width(hint_label, hint_label.text) + 28.0, 96.0, hint_max_width)
-	hint_card.position = Vector2(12, 60)
+	var hint_text_max_width: float = maxf(60.0, hint_max_width - (hint_inner_padding * 2.0))
+	var hint_font_size: int = _fit_label_font_to_width(hint_label, hint_label.text, hint_text_max_width - 4.0, 14, 11)
+	var hint_text_width: float = _measure_label_text_width_at_size(hint_label, hint_label.text, hint_font_size)
+	var hint_width: float = clampf(hint_text_width + (hint_inner_padding * 2.0), hint_min_width, hint_max_width)
+	hint_card.position = Vector2(left_margin, 60)
 	hint_card.size = Vector2(hint_width, 38)
-	hint_label.position = Vector2(16, 66)
-	hint_label.size = Vector2(hint_width - 24.0, 26)
+	hint_label.position = Vector2(left_margin + hint_inner_padding, 66)
+	hint_label.size = Vector2(hint_width - (hint_inner_padding * 2.0), 26)
+	hint_label.clip_text = true
 
 	if boss_hud_panel != null and boss_hud_panel.visible:
 		boss_hud_panel.position = Vector2(maxf(16.0, get_viewport_rect().size.x - boss_hud_panel.size.x - 14.0), 60.0)
@@ -3163,114 +3285,215 @@ func _setup_settings_popup() -> void:
 			save_game_button.pressed.disconnect(_on_save_game_button_pressed)
 		if not save_game_button.pressed.is_connected(_show_settings):
 			save_game_button.pressed.connect(_show_settings)
-	
+
 	if music_toggle_button != null: music_toggle_button.visible = false
 	if back_to_menu_button != null: back_to_menu_button.visible = false
-	
+
 	_settings_popup = Panel.new()
-	_settings_popup.custom_minimum_size = Vector2(340, 480)
+	_settings_popup.custom_minimum_size = Vector2(400, 650)
 	_settings_popup.process_mode = Node.PROCESS_MODE_ALWAYS
-	
+
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.12, 0.12, 0.98)
+	style.bg_color = Color(0.14, 0.17, 0.22, 0.95)
 	style.border_width_left = 3
 	style.border_width_right = 3
 	style.border_width_top = 3
 	style.border_width_bottom = 3
-	style.border_color = Color(0.85, 0.65, 0.1, 1.0)
+	style.border_color = Color(1.0, 0.82, 0.30, 1.0)
 	style.corner_radius_top_left = 12
 	style.corner_radius_top_right = 12
 	style.corner_radius_bottom_left = 12
 	style.corner_radius_bottom_right = 12
 	_settings_popup.add_theme_stylebox_override("panel", style)
-	
+
 	var margin = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 30)
-	margin.add_theme_constant_override("margin_right", 30)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
 	margin.add_theme_constant_override("margin_top", 25)
 	margin.add_theme_constant_override("margin_bottom", 25)
 	_settings_popup.add_child(margin)
-	
+
 	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 18)
 	margin.add_child(vbox)
-	
+
 	var title = Label.new()
 	title.text = "CÀI ĐẶT"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
 	vbox.add_child(title)
-	
+
 	var btn_save = Button.new()
 	btn_save.text = "Lưu Game"
 	btn_save.pressed.connect(func(): _on_save_game_button_pressed(); _hide_settings())
 	vbox.add_child(btn_save)
-	
+
 	# --- Sound Section ---
 	var separator = HSeparator.new()
 	separator.add_theme_constant_override("separation", 5)
 	vbox.add_child(separator)
-	
-	var btn_sound = CheckButton.new()
-	btn_sound.text = "Âm thanh: Bật" if AudioManager.bgm_enabled else "Âm thanh: Tắt"
-	btn_sound.button_pressed = AudioManager.bgm_enabled
-	btn_sound.toggled.connect(func(toggled_on: bool):
-		AudioManager.bgm_enabled = toggled_on
-		if toggled_on:
-			if AudioManager.get("_current_bgm") != null and AudioManager.get("_current_bgm") != "":
-				AudioManager.play_bgm(AudioManager._current_bgm)
-		else:
-			if AudioManager.has_method("stop_bgm"): AudioManager.stop_bgm()
-		btn_sound.text = "Âm thanh: Bật" if toggled_on else "Âm thanh: Tắt"
+
+	var sound_card = PanelContainer.new()
+	var sound_style = StyleBoxFlat.new()
+	sound_style.bg_color = Color(0.20, 0.24, 0.30, 0.92)
+	sound_style.border_width_left = 1
+	sound_style.border_width_right = 1
+	sound_style.border_width_top = 1
+	sound_style.border_width_bottom = 1
+	sound_style.border_color = Color(0.58, 0.67, 0.78, 0.9)
+	sound_style.corner_radius_top_left = 10
+	sound_style.corner_radius_top_right = 10
+	sound_style.corner_radius_bottom_left = 10
+	sound_style.corner_radius_bottom_right = 10
+	sound_card.add_theme_stylebox_override("panel", sound_style)
+	vbox.add_child(sound_card)
+
+	var sound_margin = MarginContainer.new()
+	sound_margin.add_theme_constant_override("margin_left", 14)
+	sound_margin.add_theme_constant_override("margin_right", 14)
+	sound_margin.add_theme_constant_override("margin_top", 12)
+	sound_margin.add_theme_constant_override("margin_bottom", 12)
+	sound_card.add_child(sound_margin)
+
+	var sound_box = VBoxContainer.new()
+	sound_box.add_theme_constant_override("separation", 10)
+	sound_margin.add_child(sound_box)
+
+	var sound_title = Label.new()
+	sound_title.text = "ÂM THANH"
+	sound_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sound_title.add_theme_font_size_override("font_size", 16)
+	sound_title.add_theme_color_override("font_color", Color(1.0, 0.91, 0.45, 1.0))
+	sound_box.add_child(sound_title)
+
+	var row_bgm = HBoxContainer.new()
+	row_bgm.add_theme_constant_override("separation", 8)
+	sound_box.add_child(row_bgm)
+
+	var lbl_bgm = Label.new()
+	lbl_bgm.text = "Nhạc nền"
+	lbl_bgm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_bgm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row_bgm.add_child(lbl_bgm)
+
+	var state_bgm = Label.new()
+	state_bgm.text = "Bật" if AudioManager.bgm_enabled else "Tắt"
+	state_bgm.custom_minimum_size = Vector2(42, 0)
+	state_bgm.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row_bgm.add_child(state_bgm)
+
+	var btn_bgm = CheckButton.new()
+	btn_bgm.text = ""
+	btn_bgm.button_pressed = AudioManager.bgm_enabled
+	btn_bgm.focus_mode = Control.FOCUS_NONE
+	btn_bgm.toggled.connect(func(toggled_on: bool):
+		if AudioManager.bgm_enabled != toggled_on:
+			AudioManager.toggle_bgm()
+		state_bgm.text = "Bật" if toggled_on else "Tắt"
 	)
-	vbox.add_child(btn_sound)
-	
+	row_bgm.add_child(btn_bgm)
+
+	var row_sfx = HBoxContainer.new()
+	row_sfx.add_theme_constant_override("separation", 8)
+	sound_box.add_child(row_sfx)
+
+	var lbl_sfx = Label.new()
+	lbl_sfx.text = "Hiệu ứng"
+	lbl_sfx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_sfx.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row_sfx.add_child(lbl_sfx)
+
+	var state_sfx = Label.new()
+	state_sfx.text = "Bật" if AudioManager.sfx_enabled else "Tắt"
+	state_sfx.custom_minimum_size = Vector2(42, 0)
+	state_sfx.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row_sfx.add_child(state_sfx)
+
+	var btn_sfx = CheckButton.new()
+	btn_sfx.text = ""
+	btn_sfx.button_pressed = AudioManager.sfx_enabled
+	btn_sfx.focus_mode = Control.FOCUS_NONE
+	btn_sfx.toggled.connect(func(toggled_on: bool):
+		AudioManager.sfx_enabled = toggled_on
+		state_sfx.text = "Bật" if toggled_on else "Tắt"
+	)
+	row_sfx.add_child(btn_sfx)
+
 	var vol_label = Label.new()
 	vol_label.text = "Âm lượng tổng:"
 	vol_label.add_theme_font_size_override("font_size", 16)
-	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(vol_label)
-	
+	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sound_box.add_child(vol_label)
+
 	var vol_slider = HSlider.new()
 	vol_slider.min_value = 0.001
 	vol_slider.max_value = 1.0
 	vol_slider.step = 0.05
 	vol_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
-	vol_slider.value_changed.connect(func(v: float): AudioServer.set_bus_volume_db(0, linear_to_db(v)))
-	vbox.add_child(vol_slider)
-	
+	vol_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound_box.add_child(vol_slider)
+
+	var vol_value = Label.new()
+	vol_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vol_value.text = str(int(round(vol_slider.value * 100.0))) + "%"
+	vol_value.add_theme_color_override("font_color", Color(0.84, 0.88, 0.95, 1.0))
+	sound_box.add_child(vol_value)
+
+	vol_slider.value_changed.connect(func(v: float):
+		AudioServer.set_bus_volume_db(0, linear_to_db(v))
+		vol_value.text = str(int(round(v * 100.0))) + "%"
+	)
+
 	var separator2 = HSeparator.new()
 	separator2.add_theme_constant_override("separation", 5)
 	vbox.add_child(separator2)
 	# --- End Sound ---
-	
+
 	var btn_menu = Button.new()
 	btn_menu.text = "Về Menu Chính"
 	btn_menu.pressed.connect(func(): get_tree().paused=false; _on_back_to_menu_button_pressed())
 	vbox.add_child(btn_menu)
-	
+
 	var btn_quit = Button.new()
 	btn_quit.text = "Thoát Game"
 	btn_quit.pressed.connect(func(): get_tree().quit())
 	vbox.add_child(btn_quit)
-	
+
 	var btn_close = Button.new()
 	btn_close.text = "Đóng"
 	btn_close.pressed.connect(_hide_settings)
 	vbox.add_child(btn_close)
-	
+
 	var base_buttons = [btn_save, btn_menu, btn_quit, btn_close]
 	for btn in base_buttons:
 		btn.add_theme_font_size_override("font_size", 18)
 		btn.custom_minimum_size.y = 40
-	
-	btn_sound.add_theme_font_size_override("font_size", 18)
-	btn_sound.custom_minimum_size.y = 40
-	
+		btn.focus_mode = Control.FOCUS_NONE
+
+	var btn_style = StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.27, 0.32, 0.40, 0.96)
+	btn_style.corner_radius_top_left = 7
+	btn_style.corner_radius_top_right = 7
+	btn_style.corner_radius_bottom_left = 7
+	btn_style.corner_radius_bottom_right = 7
+
+	var btn_style_hover = btn_style.duplicate()
+	btn_style_hover.bg_color = Color(0.35, 0.41, 0.51, 0.98)
+
+	for btn in base_buttons:
+		btn.add_theme_stylebox_override("normal", btn_style)
+		btn.add_theme_stylebox_override("hover", btn_style_hover)
+		btn.add_theme_stylebox_override("pressed", btn_style_hover)
+
+	btn_bgm.add_theme_font_size_override("font_size", 18)
+	btn_bgm.custom_minimum_size.y = 40
+	btn_sfx.add_theme_font_size_override("font_size", 18)
+	btn_sfx.custom_minimum_size.y = 40
+
 	_settings_popup.visible = false
-	
+
 	var ui_node = get_node_or_null("UI")
 	if ui_node: ui_node.add_child(_settings_popup)
 
@@ -3287,3 +3510,90 @@ func _hide_settings() -> void:
 		_settings_popup.visible = false
 		if not is_inventory_open:
 			get_tree().paused = false
+
+func _process_chili_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _chili_auto_use_timer > 0.0:
+		_chili_auto_use_timer -= get_process_delta_time()
+		if _chili_auto_use_timer <= 0.0:
+			_use_chili(_chili_types_list[_current_chili_index])
+
+func _process_smoke_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _tobacco_auto_use_timer > 0.0:
+		_tobacco_auto_use_timer -= get_process_delta_time()
+		if _tobacco_auto_use_timer <= 0.0:
+			_execute_smoke_action(_tobacco_types_list[_current_tobacco_index])
+
+func _process_food_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _meat_auto_use_timer > 0.0:
+		_meat_auto_use_timer -= get_process_delta_time()
+		if _meat_auto_use_timer <= 0.0:
+			_execute_meat_action(_meat_types_list[_current_meat_index])
+	if _veggie_auto_use_timer > 0.0:
+		_veggie_auto_use_timer -= get_process_delta_time()
+		if _veggie_auto_use_timer <= 0.0:
+			_execute_veggie_action(_veggie_types_list[_current_veggie_index])
+
+func _execute_smoke_action(tobacco_type: String) -> void:
+	if player == null or progression == null:
+		return
+	if player.stamina < 5.0:
+		_show_top_notice("❌ Không đủ thể lực!", 2.0)
+		return
+	if !progression.consume_tobacco(tobacco_type):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	player.stamina -= 5.0
+	player.stamina_changed.emit(player.stamina, player.stamina_max)
+	AudioManager.play_sfx("smoke")
+	var position: Vector2 = player.global_position
+	var pipe_tier: int = progression.smoke_tier
+	var stamina_gain: float = _get_tobacco_stamina_gain(tobacco_type, pipe_tier)
+	player.recover_stamina(stamina_gain)
+	var stun_time := progression.get_smoke_stun_time() * progression.get_tobacco_power_multiplier(tobacco_type)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is GangEnemy:
+			var enemy := node as GangEnemy
+			if enemy.global_position.distance_to(position) <= 180.0:
+				enemy.apply_stun(stun_time)
+	var buff_summary: String = _apply_smoke_combo_buff(tobacco_type, pipe_tier)
+	if hint_label:
+		hint_label.text = "Hút %s (Điếu T%d) | còn %d điếu" % [
+			progression.get_tobacco_display_name(tobacco_type),
+			pipe_tier,
+			progression.get_tobacco_count(tobacco_type)
+		]
+	_show_top_notice("🚬 Đã hút %s | %s" % [progression.get_tobacco_display_name(tobacco_type), buff_summary], 2.5)
+	_update_bag_panel()
+	_update_hud()
+
+func _execute_meat_action(type_name: String) -> void:
+	if player == null or progression == null: return
+	if !progression.consume_meat(type_name):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	var heal_amt = progression.get_meat_heal_amount(type_name)
+	player.heal(heal_amt)
+	if hint_label:
+		hint_label.text = "🥩 Đã ăn %s (+%.0f HP) | còn %d miếng" % [MEAT_DISPLAY_NAME[type_name], heal_amt, progression.get_meat_count(type_name)]
+	_show_top_notice("🥩 Đã ăn %s (+%.0f HP)" % [MEAT_DISPLAY_NAME[type_name], heal_amt], 2.0)
+	_update_bag_panel()
+	_update_hud()
+
+func _execute_veggie_action(type_name: String) -> void:
+	if player == null or progression == null: return
+	if !progression.consume_veggie(type_name):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	var sta_amt = progression.get_veggie_stamina_recover(type_name)
+	player.recover_stamina(sta_amt)
+	if hint_label:
+		hint_label.text = "🥬 Đã ăn %s (+%.0f Thể lực) | còn %d món" % [VEGGIE_DISPLAY_NAME[type_name], sta_amt, progression.get_veggie_count(type_name)]
+	_show_top_notice("🥬 Đã ăn %s (+%.0f Thể Lực)" % [VEGGIE_DISPLAY_NAME[type_name], sta_amt], 2.0)
+	_update_bag_panel()
+	_update_hud()

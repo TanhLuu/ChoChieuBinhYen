@@ -2114,49 +2114,98 @@ func _draw_map_environment(palette: Dictionary) -> void:
 		# BẾN CẢNG ĐEN — cảng tối, sóng biển, tàu hàng, cần cẩu
 		# ══════════════════════════════════════════════════════
 		"ben_cang_den":
-			# vùng nước phía bắc
-			_draw_water_strip(Rect2(0, 0, world_size.x, 280), Color(0.07, 0.14, 0.22), Color(0.18, 0.34, 0.5))
-			# tàu hàng cập bến
-			_draw_cargo_ship(Rect2(120, 180, 380, 90), Color(0.26, 0.32, 0.4))
-			_draw_cargo_ship(Rect2(700, 160, 440, 100), Color(0.22, 0.28, 0.36))
-			_draw_cargo_ship(Rect2(1300, 170, 400, 90), Color(0.28, 0.34, 0.42))
-			_draw_cargo_ship(Rect2(1840, 175, 360, 88), Color(0.24, 0.3, 0.38))
-			# bến tàu / cầu cảng
-			draw_rect(Rect2(0, 260, world_size.x, 40), Color(0.22, 0.26, 0.32), true)
-			for px in range(0, int(world_size.x), 120):
-				draw_rect(Rect2(px, 262, 8, 36), Color(0.15, 0.18, 0.24), true)
-			# đường bến cảng
-			_draw_street_with_sidewalk(600, 110, Color(0.14, 0.17, 0.22), Color(0.54, 0.74, 0.9), Color(0.66, 0.88, 1.0))
-			# nhà kho dọc bến
-			_draw_building(Rect2(0, 300, 440, 240), Color(0.16, 0.2, 0.28), Color(0.22, 0.28, 0.38))
-			_draw_building(Rect2(460, 300, 420, 240), Color(0.15, 0.19, 0.27), Color(0.2, 0.26, 0.36))
-			_draw_building(Rect2(1460, 300, 420, 240), Color(0.16, 0.2, 0.28), Color(0.22, 0.28, 0.38))
-			_draw_building(Rect2(1900, 300, 500, 240), Color(0.15, 0.19, 0.27), Color(0.2, 0.26, 0.36))
-			# container khu bốc dỡ
-			_draw_container_block(Rect2(900, 340, 280, 190), Color(0.28, 0.4, 0.54))
-			_draw_container_block(Rect2(1200, 340, 240, 190), Color(0.44, 0.3, 0.24))
-			# container phía nam
-			_draw_container_block(Rect2(460, 900, 320, 220), Color(0.26, 0.38, 0.52))
-			_draw_container_block(Rect2(820, 900, 280, 220), Color(0.46, 0.3, 0.22))
-			_draw_container_block(Rect2(1160, 900, 280, 220), Color(0.3, 0.42, 0.32))
-			_draw_container_block(Rect2(1480, 900, 280, 220), Color(0.52, 0.36, 0.22))
-			# cần cẩu cảng lớn
-			_draw_crane_arm(Vector2(580, 280), Color(0.6, 0.68, 0.78))
-			_draw_crane_arm(Vector2(1100, 280), Color(0.58, 0.66, 0.76))
-			_draw_crane_arm(Vector2(1660, 280), Color(0.6, 0.68, 0.78))
-			# hàng rào an ninh
-			_draw_electric_fence(0, world_size.x, 870, Color(0.5, 0.72, 0.9))
-			# xe bến
-			_draw_vehicle(Rect2(580, 640, 130, 54), Color(0.7, 0.58, 0.32))
-			_draw_vehicle(Rect2(1050, 640, 140, 54), Color(0.44, 0.62, 0.82))
-			_draw_vehicle(Rect2(1700, 640, 130, 54), Color(0.66, 0.34, 0.26))
-			# đèn cảng
-			for lx in [200, 580, 960, 1340, 1720, 2100]:
-				_draw_lamp(Vector2(lx, 590), Color(0.68, 0.9, 1.0))
-			# bóng người
-			_draw_npc_silhouette(Vector2(700, 580), Color(0.82, 0.86, 0.94))
-			_draw_npc_silhouette(Vector2(1200, 585), Color(0.72, 0.84, 0.92))
-			_draw_npc_silhouette(Vector2(1600, 580), Color(0.84, 0.78, 0.68))
+			# 0. Nền công nghiệp đêm + silhouette xa (theo style map 2)
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.03, 0.05, 0.08), true)
+			_draw_industrial_skyline(world_size)
+			for rx in [220, 960, 1700]:
+				_draw_warehouse_roofline(Vector2(rx, 14), 520, 150, Color(0.08, 0.11, 0.16))
+			draw_rect(Rect2(0, 0, world_size.x, 320), Color(0.01, 0.02, 0.04, 0.45), true)
+			draw_rect(Rect2(0, 130, world_size.x, 230), Color(0.02, 0.04, 0.06, 0.32), true)
+
+			# 1. Nước cảng + tàu (giữ bản sắc map 4)
+			_draw_water_strip(Rect2(0, 0, world_size.x, 305), Color(0.05, 0.12, 0.19), Color(0.18, 0.36, 0.52))
+			_draw_cargo_ship(Rect2(70, 164, 350, 84), Color(0.22, 0.3, 0.38))
+			_draw_cargo_ship(Rect2(550, 146, 470, 102), Color(0.2, 0.28, 0.36))
+			_draw_cargo_ship(Rect2(1200, 158, 410, 92), Color(0.24, 0.31, 0.4))
+			_draw_cargo_ship(Rect2(1770, 166, 420, 90), Color(0.2, 0.29, 0.37))
+
+			# 2. Cầu cảng, biên an ninh và booth kiểm soát
+			draw_rect(Rect2(0, 272, world_size.x, 66), Color(0.18, 0.22, 0.28), true)
+			draw_rect(Rect2(0, 332, world_size.x, 8), Color(0.11, 0.14, 0.2), true)
+			for px in range(0, int(world_size.x), 105):
+				draw_rect(Rect2(px, 278, 9, 50), Color(0.1, 0.13, 0.18), true)
+			_draw_chain_link_fence(Rect2(0, 340, world_size.x, 55), Color(0.2, 0.25, 0.3, 0.7))
+			_draw_security_booth(Vector2(180, 560), Color(0.14, 0.19, 0.24))
+			_draw_security_booth(Vector2(1450, 560), Color(0.14, 0.19, 0.24))
+
+			# 3. Trục giao tranh chính giống map 2 (grit + puddle + grime)
+			var road_y := 616.0
+			var road_h := 474.0
+			draw_rect(Rect2(0, road_y - 22, world_size.x, 22), Color(0.11, 0.12, 0.15), true)
+			_draw_detailed_road(Rect2(0, road_y, world_size.x, road_h), Color(0.07, 0.09, 0.12), Color(0.4, 0.54, 0.66, 0.18), Color(0.64, 0.84, 0.98))
+			draw_rect(Rect2(0, road_y + road_h, world_size.x, 22), Color(0.11, 0.12, 0.15), true)
+			_draw_industrial_puddle(Rect2(520, road_y + 140, 140, 34))
+			_draw_industrial_puddle(Rect2(1690, road_y + 332, 180, 44))
+			for gx in [390, 920, 1490, 2060]:
+				_draw_ground_grime(Vector2(gx, road_y + randf_range(30, 400)), Vector2(56, 26))
+
+			# 4. Khối kho và container dày đặc (map 2 language, map 4 content)
+			_draw_hi_fi_building(Rect2(10, 348, 340, 250), Color(0.13, 0.17, 0.22))
+			_draw_hi_fi_building(Rect2(1910, 318, 480, 302), Color(0.14, 0.18, 0.23))
+			_draw_alley_sign(Rect2(32, 326, 260, 42), Color(0.12, 0.44, 0.62), "BEN CANG DEN", Color(0.9, 0.97, 1.0))
+			_draw_overhead_wires(Vector2(312, 344), Vector2(1120, 320), Color(0.02, 0.02, 0.02, 0.9))
+			_draw_overhead_wires(Vector2(1120, 320), Vector2(1910, 320), Color(0.02, 0.02, 0.02, 0.9))
+
+			var bcol1 := Color(0.27, 0.41, 0.55)
+			var bcol2 := Color(0.48, 0.32, 0.24)
+			_draw_container_block(Rect2(860, 370, 250, 176), bcol1)
+			_draw_container_block(Rect2(1128, 370, 238, 176), bcol2)
+			_draw_container_block(Rect2(1368, 372, 220, 170), Color(0.3, 0.44, 0.34))
+			_draw_cargo_cluster(Vector2(690, 488))
+			_draw_cargo_cluster(Vector2(1260, 496))
+			_draw_industrial_tank(Rect2(1570, 452, 68, 110), Color(0.17, 0.24, 0.34))
+			_draw_hi_fi_forklift(Rect2(820, 452, 64, 46), Color(0.84, 0.52, 0.1))
+
+			# 5. Cần cẩu và phương tiện vận chuyển
+			_draw_crane_arm(Vector2(420, 292), Color(0.56, 0.66, 0.76))
+			_draw_crane_arm(Vector2(840, 286), Color(0.58, 0.68, 0.78))
+			_draw_crane_arm(Vector2(1260, 290), Color(0.56, 0.66, 0.76))
+			_draw_crane_arm(Vector2(1710, 296), Color(0.58, 0.68, 0.78))
+			_draw_container_truck(Vector2(500, road_y + 150), Color(0.54, 0.14, 0.14), false)
+			_draw_container_truck(Vector2(1040, road_y + 62), Color(0.08, 0.36, 0.12), false)
+			_draw_container_truck(Vector2(1660, road_y + 350), Color(0.12, 0.24, 0.54), true)
+			_draw_hi_fi_forklift(Rect2(940, road_y + 398, 68, 48), Color(0.74, 0.46, 0.08))
+
+			# 6. Đèn volumetric kiểu map 2 + hàng rào đôi
+			for lx in [430, 1080, 1700, 2290]:
+				var lpos := Vector2(float(lx), road_y - 16)
+				_draw_volumetric_beam(lpos, Color(0.8, 0.9, 1.0), 0.0, 600.0, 240.0)
+				_draw_lamp(lpos, Color(0.94, 0.98, 1.0))
+				draw_circle(lpos, 14.0, Color(1, 1, 1, 0.14))
+			for lx in [320, 700, 1080, 1460, 1840, 2220]:
+				_draw_lamp(Vector2(float(lx), 902), Color(0.54, 0.8, 0.98))
+			_draw_electric_fence(0, world_size.x, 884, Color(0.5, 0.72, 0.9))
+			_draw_electric_fence(0, world_size.x, 1140, Color(0.42, 0.62, 0.8))
+
+			# 7. Foreground clutter dày đặc, cùng ngôn ngữ với map 2
+			_draw_chain_link_fence(Rect2(0, world_size.y - 150, world_size.x, 150), Color(0.1, 0.12, 0.15, 0.4))
+			for bx2 in range(100, int(world_size.x), 280):
+				_draw_concrete_barrier(Vector2(bx2, world_size.y - 65))
+			_draw_container_block(Rect2(360, 916, 302, 214), Color(0.24, 0.36, 0.52))
+			_draw_container_block(Rect2(690, 900, 294, 228), Color(0.46, 0.3, 0.22))
+			_draw_container_block(Rect2(1010, 906, 286, 220), Color(0.3, 0.42, 0.32))
+			_draw_container_block(Rect2(1324, 904, 280, 224), Color(0.52, 0.36, 0.22))
+			_draw_container_block(Rect2(1630, 920, 292, 208), Color(0.24, 0.38, 0.54))
+			_draw_industrial_dumpster(Rect2(446, world_size.y - 120, 90, 60), Color(0.15, 0.28, 0.2))
+			_draw_electric_cabinet(Rect2(758, world_size.y - 95, 35, 55))
+			_draw_cargo_cluster(Vector2(1440, world_size.y - 104))
+
+			# bóng người canh cảng + haze mặn cuối khung
+			_draw_npc_silhouette(Vector2(650, 584), Color(0.82, 0.86, 0.94))
+			_draw_npc_silhouette(Vector2(1180, 586), Color(0.72, 0.84, 0.92))
+			_draw_npc_silhouette(Vector2(1620, 584), Color(0.84, 0.78, 0.68))
+			_draw_npc_silhouette(Vector2(1980, 912), Color(0.78, 0.88, 0.94))
+			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.75, 0.9, 1.0, 0.05), true)
 
 		# ══════════════════════════════════════════════════════
 		# PHỐ BẢO KÊ — đường phố chật hẹp, barricade, nhà dày đặc
@@ -3377,10 +3426,10 @@ func _draw_stone_garden(rect: Rect2, soil_color: Color, stone_color: Color) -> v
 func _draw() -> void:
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("khu_tu_tri", {}))
 	var bg_color: Color = palette.get("bg", Color(0.1, 0.08, 0.14))
-	var uses_bespoke_background: bool = ["khu_tu_tri", "kho_hang"].has(_active_map_id)
+	var uses_bespoke_background: bool = ["khu_tu_tri", "kho_hang", "ben_cang_den"].has(_active_map_id)
 	draw_rect(Rect2(Vector2.ZERO, world_size), bg_color, true)
 	var background_texture: Texture2D = _get_map_background_texture(_active_map_id)
-	if background_texture != null:
+	if background_texture != null and _active_map_id != "ben_cang_den":
 		draw_texture_rect(background_texture, Rect2(Vector2.ZERO, world_size), false)
 	if !uses_bespoke_background:
 		_draw_map_grid()

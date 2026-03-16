@@ -114,6 +114,50 @@ const MAP_CUSTOM_COLLIDERS := {
 		# Security & Misc
 		Rect2(200, 560, 60, 80),            # Security booth 1
 		Rect2(1400, 560, 60, 80)            # Security booth 2
+	],
+	"ben_cang_den": [
+		# --- LARGE STRUCTURES / BUILDINGS ---
+		Rect2(10, 348, 340, 250),           # Hi-Fi Building Left
+		Rect2(1910, 318, 480, 302),         # Hi-Fi Building Right
+
+		# --- SECURITY BOOTHS ---
+		Rect2(180, 560, 60, 80),            # Security booth left
+		Rect2(1450, 560, 60, 80),           # Security booth right
+
+		# --- FENCES (segmented with gates for navigation) ---
+		Rect2(0, 880, 240, 10),
+		Rect2(480, 880, 40, 10),
+		Rect2(760, 880, 700, 10),
+		Rect2(1700, 880, 420, 10),
+		Rect2(2320, 880, 80, 10),
+		Rect2(0, 1136, 640, 10),
+		Rect2(900, 1136, 640, 10),
+		Rect2(1780, 1136, 620, 10),
+
+		# --- TOP YARD CONTAINERS / PROPS ---
+		Rect2(860, 370, 250, 176),
+		Rect2(1128, 370, 238, 176),
+		Rect2(1368, 372, 220, 170),
+		Rect2(640, 430, 120, 82),           # Cargo cluster left
+		Rect2(1210, 430, 120, 82),          # Cargo cluster middle
+		Rect2(1570, 452, 68, 110),          # Industrial tank
+		Rect2(820, 452, 64, 46),            # Forklift top
+
+		# --- VEHICLES ON BATTLE LANE ---
+		Rect2(500 - 190, 766 - 50, 380, 110),   # Container truck 1
+		Rect2(1040 - 190, 678 - 50, 380, 110),  # Container truck 2
+		Rect2(1660 - 190, 966 - 50, 380, 110),  # Container truck 3
+		Rect2(940, 1014, 68, 48),                # Forklift middle
+
+		# --- SOUTH YARD CONTAINERS / PROPS ---
+		Rect2(360, 916, 302, 214),
+		Rect2(690, 900, 294, 228),
+		Rect2(1010, 906, 286, 220),
+		Rect2(1324, 904, 280, 224),
+		Rect2(1630, 920, 292, 208),
+		Rect2(446, 1280, 90, 60),           # Dumpster
+		Rect2(758, 1305, 35, 55),           # Electric cabinet
+		Rect2(1380, 1240, 120, 85)          # Cargo cluster bottom
 	]
 }
 
@@ -2184,7 +2228,13 @@ func _draw_map_environment(palette: Dictionary) -> void:
 				draw_circle(lpos, 14.0, Color(1, 1, 1, 0.14))
 			for lx in [320, 700, 1080, 1460, 1840, 2220]:
 				_draw_lamp(Vector2(float(lx), 902), Color(0.54, 0.8, 0.98))
-			_draw_electric_fence(0, world_size.x, 884, Color(0.5, 0.72, 0.9))
+			# Chừa 2 cổng hở trên hàng rào: một gần spawn bên trái, một gần cửa Trở về [R]
+			var left_spawn_gate_center := 360.0
+			var left_spawn_gate_half := 120.0
+			var return_gate_gap_half := 100.0
+			_draw_electric_fence(0, left_spawn_gate_center - left_spawn_gate_half, 884, Color(0.5, 0.72, 0.9))
+			_draw_electric_fence(left_spawn_gate_center + left_spawn_gate_half, return_gate_point.x - return_gate_gap_half, 884, Color(0.5, 0.72, 0.9))
+			_draw_electric_fence(return_gate_point.x + return_gate_gap_half, world_size.x, 884, Color(0.5, 0.72, 0.9))
 			_draw_electric_fence(0, world_size.x, 1140, Color(0.42, 0.62, 0.8))
 
 			# 7. Foreground clutter dày đặc, cùng ngôn ngữ với map 2

@@ -7,6 +7,9 @@ const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
 const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
 const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 
+var _settings_popup: Panel = null
+
+
 @onready var hub_world = $Worlds/HubWorld
 @onready var dark_world = $Worlds/DarkWorld
 @onready var entities: Node2D = $Entities
@@ -242,6 +245,9 @@ func _ready() -> void:
 	_enter_hub(true)
 	_on_progression_changed()
 	_update_hud()
+	_setup_settings_popup()
+
+	get_tree().create_timer(1.2).timeout.connect(func(): if player: player.say("Ngủ ngon quá,\nđến lúc vui chơi rồi!", 4.0))
 	_update_bag_panel()
 	backpack_panel.visible = false
 	top_notice_panel.visible = false
@@ -3149,3 +3155,135 @@ func _on_map_nav_down() -> void:
 		_current_dark_map_index = 0
 	_update_custom_map_nav_ui()
 	_update_dark_map_info(_current_dark_map_index)
+
+func _setup_settings_popup() -> void:
+	if save_game_button != null:
+		save_game_button.text = "⚙ Cài đặt"
+		if save_game_button.pressed.is_connected(_on_save_game_button_pressed):
+			save_game_button.pressed.disconnect(_on_save_game_button_pressed)
+		if not save_game_button.pressed.is_connected(_show_settings):
+			save_game_button.pressed.connect(_show_settings)
+	
+	if music_toggle_button != null: music_toggle_button.visible = false
+	if back_to_menu_button != null: back_to_menu_button.visible = false
+	
+	_settings_popup = Panel.new()
+	_settings_popup.custom_minimum_size = Vector2(340, 480)
+	_settings_popup.process_mode = Node.PROCESS_MODE_ALWAYS
+	
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.12, 0.12, 0.98)
+	style.border_width_left = 3
+	style.border_width_right = 3
+	style.border_width_top = 3
+	style.border_width_bottom = 3
+	style.border_color = Color(0.85, 0.65, 0.1, 1.0)
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_left = 12
+	style.corner_radius_bottom_right = 12
+	_settings_popup.add_theme_stylebox_override("panel", style)
+	
+	var margin = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 30)
+	margin.add_theme_constant_override("margin_right", 30)
+	margin.add_theme_constant_override("margin_top", 25)
+	margin.add_theme_constant_override("margin_bottom", 25)
+	_settings_popup.add_child(margin)
+	
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	margin.add_child(vbox)
+	
+	var title = Label.new()
+	title.text = "CÀI ĐẶT"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
+	vbox.add_child(title)
+	
+	var btn_save = Button.new()
+	btn_save.text = "Lưu Game"
+	btn_save.pressed.connect(func(): _on_save_game_button_pressed(); _hide_settings())
+	vbox.add_child(btn_save)
+	
+	# --- Sound Section ---
+	var separator = HSeparator.new()
+	separator.add_theme_constant_override("separation", 5)
+	vbox.add_child(separator)
+	
+	var btn_sound = CheckButton.new()
+	btn_sound.text = "Âm thanh: Bật" if AudioManager.bgm_enabled else "Âm thanh: Tắt"
+	btn_sound.button_pressed = AudioManager.bgm_enabled
+	btn_sound.toggled.connect(func(toggled_on: bool):
+		AudioManager.bgm_enabled = toggled_on
+		if toggled_on:
+			if AudioManager.get("_current_bgm") != null and AudioManager.get("_current_bgm") != "":
+				AudioManager.play_bgm(AudioManager._current_bgm)
+		else:
+			if AudioManager.has_method("stop_bgm"): AudioManager.stop_bgm()
+		btn_sound.text = "Âm thanh: Bật" if toggled_on else "Âm thanh: Tắt"
+	)
+	vbox.add_child(btn_sound)
+	
+	var vol_label = Label.new()
+	vol_label.text = "Âm lượng tổng:"
+	vol_label.add_theme_font_size_override("font_size", 16)
+	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(vol_label)
+	
+	var vol_slider = HSlider.new()
+	vol_slider.min_value = 0.001
+	vol_slider.max_value = 1.0
+	vol_slider.step = 0.05
+	vol_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
+	vol_slider.value_changed.connect(func(v: float): AudioServer.set_bus_volume_db(0, linear_to_db(v)))
+	vbox.add_child(vol_slider)
+	
+	var separator2 = HSeparator.new()
+	separator2.add_theme_constant_override("separation", 5)
+	vbox.add_child(separator2)
+	# --- End Sound ---
+	
+	var btn_menu = Button.new()
+	btn_menu.text = "Về Menu Chính"
+	btn_menu.pressed.connect(func(): get_tree().paused=false; _on_back_to_menu_button_pressed())
+	vbox.add_child(btn_menu)
+	
+	var btn_quit = Button.new()
+	btn_quit.text = "Thoát Game"
+	btn_quit.pressed.connect(func(): get_tree().quit())
+	vbox.add_child(btn_quit)
+	
+	var btn_close = Button.new()
+	btn_close.text = "Đóng"
+	btn_close.pressed.connect(_hide_settings)
+	vbox.add_child(btn_close)
+	
+	var base_buttons = [btn_save, btn_menu, btn_quit, btn_close]
+	for btn in base_buttons:
+		btn.add_theme_font_size_override("font_size", 18)
+		btn.custom_minimum_size.y = 40
+	
+	btn_sound.add_theme_font_size_override("font_size", 18)
+	btn_sound.custom_minimum_size.y = 40
+	
+	_settings_popup.visible = false
+	
+	var ui_node = get_node_or_null("UI")
+	if ui_node: ui_node.add_child(_settings_popup)
+
+func _show_settings() -> void:
+	if _settings_popup:
+		_settings_popup.visible = true
+		var screen_size = get_viewport_rect().size
+		_settings_popup.position = (screen_size - _settings_popup.custom_minimum_size) / 2.0
+		get_tree().paused = true
+
+func _hide_settings() -> void:
+	if _settings_popup:
+		var is_inventory_open = _bag_open if "_bag_open" in self else false
+		_settings_popup.visible = false
+		if not is_inventory_open:
+			get_tree().paused = false

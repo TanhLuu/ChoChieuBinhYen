@@ -312,3 +312,39 @@ func _play_cleaver_slash_effect() -> void:
 	fx_tween.parallel().tween_property(slash, "scale", Vector2(1.12, 1.12), 0.10)
 	fx_tween.parallel().tween_property(slash, "modulate:a", 0.0, 0.12)
 	fx_tween.tween_callback(slash.queue_free)
+
+var _speech_bubble: Label = null
+
+func say(message: String, duration: float = 3.0) -> void:
+	if _speech_bubble == null:
+		_speech_bubble = Label.new()
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color.WHITE
+		style.border_width_left = 2
+		style.border_width_right = 2
+		style.border_width_top = 2
+		style.border_width_bottom = 2
+		style.border_color = Color.BLACK
+		style.corner_radius_top_left = 6
+		style.corner_radius_top_right = 6
+		style.corner_radius_bottom_left = 6
+		style.corner_radius_bottom_right = 6
+		style.content_margin_left = 12
+		style.content_margin_right = 12
+		style.content_margin_top = 8
+		style.content_margin_bottom = 8
+		_speech_bubble.add_theme_stylebox_override("normal", style)
+		_speech_bubble.add_theme_color_override("font_color", Color.BLACK)
+		_speech_bubble.z_index = 4000
+		_speech_bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(_speech_bubble)
+
+	_speech_bubble.text = message
+	_speech_bubble.position = Vector2(-_speech_bubble.size.x / 2, -100)
+	_speech_bubble.modulate.a = 1.0
+	_speech_bubble.show()
+
+	var tween = create_tween()
+	tween.tween_interval(duration)
+	tween.tween_property(_speech_bubble, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(_speech_bubble.hide)

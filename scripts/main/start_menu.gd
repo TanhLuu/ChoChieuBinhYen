@@ -54,7 +54,7 @@ func _on_new_game_pressed() -> void:
 		DirAccess.remove_absolute(SAVE_FILE_PATH)
 	if _menu_bgm_player != null:
 		_menu_bgm_player.stop()
-	get_tree().change_scene_to_file(GAME_SCENE_PATH)
+	get_tree().change_scene_to_file("res://scenes/main/IntroVideoScene.tscn")
 
 
 func _on_quit_pressed() -> void:

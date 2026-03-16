@@ -781,7 +781,7 @@ func _process(delta: float) -> void:
 		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
 		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
 		hub_world.set_gate_prompt_visible(is_near_gate)
-		_set_hint_text("🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
+		_set_hint_text("🅴 Mở tương tác/Map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ")
 		if hit_by_bike:
 			_set_hint_text("💥 -10❤️")
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
@@ -793,7 +793,7 @@ func _process(delta: float) -> void:
 					_show_top_notice("Không có gì để tương tác ở đây.")
 	else:
 		hub_world.set_gate_prompt_visible(false)
-		_set_hint_text("🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
+		_set_hint_text("🆁 Thoát   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ")
 		var _victory_showing: bool = _victory_overlay != null and _victory_overlay.visible
 		if Input.is_action_just_pressed("return_portal") and (_victory_showing or _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0)):
 			_withdraw_to_hub(false, 0)

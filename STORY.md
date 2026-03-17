@@ -101,17 +101,6 @@ Mặt nước cảng biến thành một lớp chất lỏng tối đặc như h
 
 ---
 
-### 5. Phố Bảo Kê *(Pho_Bao_Ke)*
-
-**Bối cảnh thực:** Một khu dân cư cũ bị chia thành lãnh thổ của nhiều băng nhóm bảo kê chồng chéo — không ai hoàn toàn làm chủ, ai cũng đánh ai.
-
-**Địa bàn băng đảng phản chiếu:**
-Các tòa nhà chung cư nát bị kéo ra vô tận, các ban công bị lật ngược, thang cứu hỏa leo đến không đâu. Graffiti trên tường tự viết lại theo thời gian thực. Quái ở đây là những **tay anh chị địa bàn bị hóa** — vẫn đang bảo vệ lãnh thổ cho một ông trùm không còn tồn tại nữa, đánh bất kỳ ai đặt chân vào đất của chúng.
-
-**Boss khu vực:** Trùm Không Mặt — không còn hình hài cụ thể. Nó là khu phố. Tấn công bằng cách điều khiển không gian xung quanh, triệu hồi quái từ tường và sàn nhà.
-
----
-
 ## Phần V — Các Nhân Vật Hub: Chân Dung Chợ Chiều
 
 ### Bảy Lé — Sạp thịt

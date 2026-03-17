@@ -136,7 +136,6 @@ Khu an toàn trung tâm. Bắt đầu ở đây và quay về sau mỗi lần r�
 | **Kho Hàng** | `kho_hang` | Kho công nghiệp bỏ hoang, không gian méo |  |
 | **Sòng Bài** | `song_bai` | Cờ bạc ngầm, xác suất hỗn loạn |  |
 | **Bến Cảng Đen** | `ben_cang_den` | Cảng đêm, hải tặc biến dạng |  |
-| **Phố Bảo Kê** | `pho_bao_ke` | Chung cư nát, băng nhóm địa bàn |  |
 
  Xem nguồn gốc và bí ẩn từng vùng trong [STORY.md](STORY.md).
 

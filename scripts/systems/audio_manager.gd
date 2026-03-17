@@ -15,7 +15,6 @@ const BGM_KHU_TU_TRI   := preload("res://assets/audio/music/bgm_khu_tu_tri.wav")
 const BGM_KHO_HANG     := preload("res://assets/audio/music/bgm_kho_hang.wav")
 const BGM_SONG_BAI     := preload("res://assets/audio/music/bgm_song_bai.wav")
 const BGM_BEN_CANG_DEN := preload("res://assets/audio/music/bgm_ben_cang_den.wav")
-const BGM_PHO_BAO_KE   := preload("res://assets/audio/music/bgm_pho_bao_ke.wav")
 
 # --- preload SFX ---
 const SFX_ATTACK    := preload("res://assets/audio/sfx/sfx_attack.wav")
@@ -40,7 +39,6 @@ const MAP_BGM: Dictionary = {
 	"kho_hang":      "kho_hang",
 	"song_bai":      "song_bai",
 	"ben_cang_den":  "ben_cang_den",
-	"pho_bao_ke":    "pho_bao_ke",
 }
 
 # Map tên → stream
@@ -53,7 +51,6 @@ const BGM_MAP: Dictionary = {
 	"kho_hang":      BGM_KHO_HANG,
 	"song_bai":      BGM_SONG_BAI,
 	"ben_cang_den":  BGM_BEN_CANG_DEN,
-	"pho_bao_ke":    BGM_PHO_BAO_KE,
 }
 
 const SFX_MAP: Dictionary = {

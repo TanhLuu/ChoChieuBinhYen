@@ -187,6 +187,8 @@ func configure_profile(profile: Dictionary) -> void:
 
 
 func take_damage(amount: float) -> void:
+	if hp <= 0.0:
+		return
 	var incoming: float = amount
 	if _guard_timer > 0.0:
 		incoming *= 0.5

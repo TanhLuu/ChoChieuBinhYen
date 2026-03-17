@@ -1421,6 +1421,8 @@ func _on_player_health_changed(current: float, max_value: float) -> void:
 func _try_auto_consume_meat(current: float, max_value: float) -> void:
 	if progression == null or player == null:
 		return
+	if run_manager == null or run_manager.current_world != "darkworld":
+		return
 	if current >= max_value * 0.85:
 		return
 

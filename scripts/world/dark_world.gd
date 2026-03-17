@@ -80,7 +80,7 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(950, 280, 250, 95),           # Container block 2
 		Rect2(1680, 320, 230, 90),          # Container block 3
 		Rect2(1450, 460, 70, 110),          # Industrial Tank Top
-		Rect2(820, 450, 60, 45),            # Forklift Top
+		Rect2(755, 440, 60, 45),            # Forklift Top
 		
 		# Cargo Clusters Top (Rough bounding boxes)
 		Rect2(680, 400, 120, 85),           # Cluster 1
@@ -160,7 +160,7 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(640, 430, 120, 82),           # Cargo cluster left
 		Rect2(1210, 430, 120, 82),          # Cargo cluster middle
 		Rect2(1570, 452, 68, 110),          # Industrial tank
-		Rect2(820, 452, 64, 46),            # Forklift top
+		Rect2(755, 440, 64, 46),            # Forklift top
 
 		# --- VEHICLES ON BATTLE LANE ---
 		Rect2(500 - 190, 766 - 50, 380, 110),   # Container truck 1
@@ -2396,20 +2396,19 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_overhead_wires(Vector2(1100, 220), Vector2(1920, 190), Color(0.02, 0.02, 0.02, 0.9))
 			_draw_overhead_wires(Vector2(50, 250), Vector2(400, 200), Color(0, 0, 0, 0.85))
 
-			# Dense Cargo Clusters & Storage
+			# Dense Cargo Clusters & Storage (Sorted by Y coordinates)
 			var bcol1 := Color(0.5, 0.28, 0.22)
 			var bcol2 := Color(0.28, 0.4, 0.5)
 			
-			_draw_container_block(Rect2(450, 310, 240, 95), bcol1)
-			_draw_cargo_cluster(Vector2(700, 460))
-			_draw_hi_fi_forklift(Rect2(820, 450, 60, 45), Color(0.85, 0.5, 0.1))
-			
 			_draw_container_block(Rect2(950, 280, 250, 95), bcol2)
-			_draw_cargo_cluster(Vector2(1250, 480))
-			_draw_industrial_tank(Rect2(1450, 460, 70, 110), Color(0.18, 0.25, 0.35))
-			
-			_draw_cargo_cluster(Vector2(1650, 480))
+			_draw_container_block(Rect2(450, 310, 240, 95), bcol1)
 			_draw_container_block(Rect2(1680, 320, 230, 90), bcol1.lightened(0.12))
+			
+			_draw_hi_fi_forklift(Rect2(755, 440, 60, 45), Color(0.85, 0.5, 0.1))
+			_draw_cargo_cluster(Vector2(1250, 480))
+			_draw_cargo_cluster(Vector2(1650, 480))
+			
+			_draw_industrial_tank(Rect2(1450, 460, 70, 110), Color(0.18, 0.25, 0.35))
 
 			# 5. VEHICLES & LIGHTING
 			for lx in [450, 1150, 1850, 2350]:
@@ -2732,13 +2731,13 @@ func _draw_map_environment(palette: Dictionary) -> void:
 
 			var bcol1 := Color(0.27, 0.41, 0.55)
 			var bcol2 := Color(0.48, 0.32, 0.24)
-			_draw_container_block(Rect2(860, 370, 250, 176), bcol1)
-			_draw_container_block(Rect2(1128, 370, 238, 176), bcol2)
-			_draw_container_block(Rect2(1368, 372, 220, 170), Color(0.3, 0.44, 0.34))
+			_draw_hi_fi_forklift(Rect2(755, 440, 64, 46), Color(0.84, 0.52, 0.1))
 			_draw_cargo_cluster(Vector2(690, 488))
 			_draw_cargo_cluster(Vector2(1260, 496))
+			_draw_container_block(Rect2(1368, 372, 220, 170), Color(0.3, 0.44, 0.34))
+			_draw_container_block(Rect2(860, 370, 250, 176), bcol1)
+			_draw_container_block(Rect2(1128, 370, 238, 176), bcol2)
 			_draw_industrial_tank(Rect2(1570, 452, 68, 110), Color(0.17, 0.24, 0.34))
-			_draw_hi_fi_forklift(Rect2(820, 452, 64, 46), Color(0.84, 0.52, 0.1))
 
 			# 5. Cần cẩu và phương tiện vận chuyển
 			_draw_crane_arm(Vector2(420, 292), Color(0.56, 0.66, 0.76))

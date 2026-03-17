@@ -2748,7 +2748,7 @@ func _show_darkworld_defeat_notice(lost_money: int) -> void:
 	var panel := Panel.new()
 	panel.name = "DarkworldDefeatOverlay"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.size = Vector2(520, 200)
+	panel.size = Vector2(580, 228)
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.03, 0.03, 0.93)
@@ -2766,21 +2766,23 @@ func _show_darkworld_defeat_notice(lost_money: int) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var title := Label.new()
-	title.text = "☠️ YẾU QUÁ LUYỆN THÊM ĐII!!!"
-	title.add_theme_font_size_override("font_size", 36)
+	title.text = "☠️ YẾU QUÁ, LUYỆN THÊM ĐI!"
+	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3, 1.0))
 	title.add_theme_color_override("font_shadow_color", Color(0.4, 0.0, 0.0, 0.85))
 	title.add_theme_constant_override("shadow_offset_x", 0)
 	title.add_theme_constant_override("shadow_offset_y", 3)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(0, 26)
-	title.size = Vector2(520, 48)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.position = Vector2(18, 20)
+	title.size = Vector2(544, 72)
 	panel.add_child(title)
 
 	var sep := ColorRect.new()
 	sep.color = Color(0.9, 0.25, 0.25, 0.28)
-	sep.position = Vector2(36, 84)
-	sep.size = Vector2(448, 2)
+	sep.position = Vector2(40, 96)
+	sep.size = Vector2(500, 2)
 	panel.add_child(sep)
 
 	var sub := Label.new()
@@ -2789,9 +2791,10 @@ func _show_darkworld_defeat_notice(lost_money: int) -> void:
 	sub.add_theme_font_size_override("font_size", 19)
 	sub.add_theme_color_override("font_color", Color(0.95, 0.75, 0.75, 1.0))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.position = Vector2(16, 100)
-	sub.size = Vector2(488, 72)
+	sub.position = Vector2(22, 112)
+	sub.size = Vector2(536, 92)
 	panel.add_child(sub)
 
 	var vp: Vector2 = get_viewport_rect().size

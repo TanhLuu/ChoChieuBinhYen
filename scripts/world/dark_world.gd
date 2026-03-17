@@ -154,19 +154,20 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(1780, 1136, 620, 10),
 
 		# --- TOP YARD CONTAINERS / PROPS ---
-		Rect2(860, 370, 250, 176),
-		Rect2(1128, 370, 238, 176),
-		Rect2(1368, 372, 220, 170),
+		Rect2(852, 360, 266, 190),
+		Rect2(1120, 360, 254, 190),
+		Rect2(1360, 362, 236, 184),
 		Rect2(640, 430, 120, 82),           # Cargo cluster left
 		Rect2(1210, 430, 120, 82),          # Cargo cluster middle
 		Rect2(1570, 452, 68, 110),          # Industrial tank
-		Rect2(755, 440, 64, 46),            # Forklift top
+		Rect2(752, 430, 112, 64),           # Forklift top (includes mast/forks)
+		Rect2(822, 338, 790, 28),           # No-walk lip on top container lane
 
 		# --- VEHICLES ON BATTLE LANE ---
-		Rect2(500 - 190, 766 - 50, 380, 110),   # Container truck 1
-		Rect2(1040 - 190, 678 - 50, 380, 110),  # Container truck 2
-		Rect2(1660 - 190, 966 - 50, 380, 110),  # Container truck 3
-		Rect2(940, 1014, 68, 48),                # Forklift middle
+		Rect2(500 - 200, 766 - 118, 400, 136),  # Container truck 1 (full height)
+		Rect2(1040 - 200, 678 - 118, 400, 136), # Container truck 2 (full height)
+		Rect2(1660 - 200, 966 - 118, 400, 136), # Container truck 3 (full height)
+		Rect2(936, 1002, 118, 66),               # Forklift middle (includes forks)
 
 		# --- SOUTH YARD CONTAINERS / PROPS ---
 		Rect2(360, 916, 302, 214),
@@ -212,10 +213,10 @@ const MAP_SPAWN_POINTS := {
 	],
 	# Bến Cảng: dọc bến, canh cần cẩu và kho
 	"ben_cang_den": [
-		Vector2(360, 700), Vector2(580, 340), Vector2(640, 840),
-		Vector2(820, 680), Vector2(1060, 320), Vector2(1120, 860),
-		Vector2(1280, 700), Vector2(1520, 340), Vector2(1600, 840),
-		Vector2(1780, 700), Vector2(1940, 360), Vector2(2100, 860)
+		Vector2(220, 760), Vector2(360, 820), Vector2(760, 760),
+		Vector2(820, 860), Vector2(980, 760), Vector2(1180, 820),
+		Vector2(1320, 760), Vector2(1420, 860), Vector2(1600, 760),
+		Vector2(1760, 760), Vector2(1940, 820), Vector2(2100, 760)
 	],
 	# Phố Bảo Kê: các điểm chặn ngõ, nóc nhà, v.v.
 	"pho_bao_ke": [

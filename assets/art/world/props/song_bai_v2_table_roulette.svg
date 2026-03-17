@@ -1,28 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
   <defs>
     <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7b573f"/>
-      <stop offset="1" stop-color="#5a3d2b"/>
+      <stop offset="0" stop-color="#875f44"/>
+      <stop offset="0.45" stop-color="#694731"/>
+      <stop offset="1" stop-color="#4d3424"/>
+    </linearGradient>
+    <linearGradient id="woodEdge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9f7754"/>
+      <stop offset="0.5" stop-color="#7a543a"/>
+      <stop offset="1" stop-color="#4a3225"/>
     </linearGradient>
     <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2f6b4f"/>
-      <stop offset="1" stop-color="#244f3b"/>
+      <stop offset="0" stop-color="#2f6e50"/>
+      <stop offset="1" stop-color="#214733"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3be8d"/>
+      <stop offset="1" stop-color="#8b6f3d"/>
+    </linearGradient>
+    <linearGradient id="legWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f4b34"/>
+      <stop offset="1" stop-color="#3e2a1f"/>
     </linearGradient>
   </defs>
-  <ellipse cx="200" cy="196" rx="140" ry="14" fill="#1b1412" opacity="0.28"/>
-  <rect x="36" y="36" width="328" height="152" rx="52" fill="url(#wood)"/>
-  <rect x="52" y="50" width="296" height="124" rx="46" fill="url(#felt)"/>
-  <circle cx="200" cy="112" r="44" fill="#3f2b1f"/>
-  <circle cx="200" cy="112" r="34" fill="#d0a356"/>
-  <circle cx="200" cy="112" r="26" fill="#2d2018"/>
-  <rect x="78" y="78" width="76" height="20" rx="7" fill="#b28a4d" opacity="0.78"/>
-  <rect x="246" y="78" width="76" height="20" rx="7" fill="#b28a4d" opacity="0.78"/>
-  <rect x="120" y="130" width="160" height="24" rx="8" fill="#b18544" opacity="0.75"/>
-  <circle cx="146" cy="142" r="6" fill="#8e3240"/>
-  <circle cx="164" cy="142" r="6" fill="#2d5d72"/>
-  <circle cx="182" cy="142" r="6" fill="#2f7b52"/>
-  <circle cx="200" cy="142" r="6" fill="#d2ac5c"/>
-  <circle cx="218" cy="142" r="6" fill="#8e3240"/>
-  <circle cx="236" cy="142" r="6" fill="#2d5d72"/>
-  <circle cx="254" cy="142" r="6" fill="#2f7b52"/>
+
+  <ellipse cx="200" cy="203" rx="134" ry="12" fill="#16100f" opacity="0.34"/>
+
+  <rect x="50" y="48" width="300" height="128" rx="46" fill="url(#wood)"/>
+  <rect x="56" y="54" width="288" height="114" rx="42" fill="url(#woodEdge)" opacity="0.55"/>
+  <rect x="68" y="64" width="264" height="92" rx="34" fill="url(#felt)"/>
+  <rect x="68" y="64" width="264" height="92" rx="34" fill="none" stroke="#9c7f4d" stroke-width="2" opacity="0.65"/>
+
+  <circle cx="200" cy="109" r="32" fill="#3b281d"/>
+  <circle cx="200" cy="109" r="24" fill="url(#metal)"/>
+  <circle cx="200" cy="109" r="17" fill="#251a14"/>
+
+  <rect x="90" y="84" width="60" height="15" rx="6" fill="#b89256" opacity="0.8"/>
+  <rect x="250" y="84" width="60" height="15" rx="6" fill="#b89256" opacity="0.8"/>
+  <rect x="130" y="126" width="140" height="18" rx="7" fill="#b48a4a" opacity="0.76"/>
+
+  <circle cx="150" cy="135" r="5" fill="#8f3040"/>
+  <circle cx="166" cy="135" r="5" fill="#2b5e77"/>
+  <circle cx="182" cy="135" r="5" fill="#2d7b51"/>
+  <circle cx="198" cy="135" r="5" fill="#cfad5a"/>
+  <circle cx="214" cy="135" r="5" fill="#8f3040"/>
+  <circle cx="230" cy="135" r="5" fill="#2b5e77"/>
+  <circle cx="246" cy="135" r="5" fill="#2d7b51"/>
+
+  <rect x="108" y="176" width="20" height="22" rx="4" fill="url(#legWood)"/>
+  <rect x="272" y="176" width="20" height="22" rx="4" fill="url(#legWood)"/>
+  <rect x="105" y="196" width="26" height="7" rx="2" fill="#3a271d"/>
+  <rect x="269" y="196" width="26" height="7" rx="2" fill="#3a271d"/>
+  <rect x="114" y="178" width="4" height="18" rx="2" fill="#b48d60" opacity="0.22"/>
+  <rect x="278" y="178" width="4" height="18" rx="2" fill="#b48d60" opacity="0.22"/>
 </svg>

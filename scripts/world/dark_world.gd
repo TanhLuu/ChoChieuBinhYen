@@ -115,6 +115,25 @@ const MAP_CUSTOM_COLLIDERS := {
 		Rect2(200, 560, 60, 80),            # Security booth 1
 		Rect2(1400, 560, 60, 80)            # Security booth 2
 	],
+	"song_bai": [
+		# Main decorative wall/cashier area
+		Rect2(0, 140, 2400, 398),
+		# Roulette tables (left/right)
+		Rect2(118, 602, 364, 140),
+		Rect2(1938, 602, 364, 140),
+		# Blackjack tables (center row)
+		Rect2(694, 618, 252, 124),
+		Rect2(1074, 618, 252, 124),
+		Rect2(1454, 618, 252, 124),
+		# Slot machine banks (left/right lounge)
+		Rect2(12, 930, 376, 96),
+		Rect2(2008, 930, 380, 96),
+		# Lower game floor props
+		Rect2(452, 1108, 560, 104),
+		Rect2(1388, 1108, 560, 104),
+		Rect2(980, 1140, 200, 92),
+		Rect2(1220, 1140, 200, 92)
+	],
 	"ben_cang_den": [
 		# --- LARGE STRUCTURES / BUILDINGS ---
 		Rect2(10, 348, 340, 250),           # Hi-Fi Building Left
@@ -423,12 +442,7 @@ const _ZONE_PROP_TEXTURES := {
 		"res://assets/art/world/props/building_warehouse.svg",
 		"res://assets/art/world/props/building_warehouse.svg"
 	],
-	"song_bai": [
-		"res://assets/art/world/props/building_casino.svg",
-		"res://assets/art/world/props/building_casino.svg",
-		"res://assets/art/world/props/building_casino.svg",
-		"res://assets/art/world/props/building_casino.svg"
-	],
+	"song_bai": [],
 	"ben_cang_den": [
 		"res://assets/art/world/props/building_dock_house.svg",
 		"res://assets/art/world/props/building_dock_house.svg",
@@ -624,6 +638,11 @@ func _set_active_map_internal(map_id: String) -> void:
 	_prop_tex_cache.clear()
 	_map_background_cache.clear()
 	_active_map_id = map_id
+	# Cửa trở về cho sòng bài đặt ở lối trung tâm, tránh đè lên máy slot.
+	if map_id == "song_bai":
+		return_gate_point = Vector2(1200, 1248)
+	else:
+		return_gate_point = Vector2(2220, 950)
 	_generate_spawn_profiles()
 
 
@@ -1419,6 +1438,59 @@ func _draw_supercar(pos: Vector2, color: Color, neon_col: Color, flip: bool) -> 
 			var offset2 = Vector2(cos(angle), sin(angle)) * 14.0
 			draw_line(wheel_pos + offset1, wheel_pos + offset2, Color(0.8, 0.8, 0.85), 2.5)
 
+
+func _draw_supercar_cover(pos: Vector2, flip: bool, cloth_tint: Color = Color(0.22, 0.24, 0.28)) -> void:
+	# Matte cloth cover for parked supercar (non-plastic look).
+	var dir := 1.0 if !flip else -1.0
+	var cover := PackedVector2Array([
+		pos + Vector2(-104.0 * dir, -4.0),
+		pos + Vector2(-94.0 * dir, -18.0),
+		pos + Vector2(-72.0 * dir, -32.0),
+		pos + Vector2(-38.0 * dir, -56.0),
+		pos + Vector2(-8.0 * dir, -66.0),
+		pos + Vector2(30.0 * dir, -62.0),
+		pos + Vector2(64.0 * dir, -44.0),
+		pos + Vector2(88.0 * dir, -28.0),
+		pos + Vector2(98.0 * dir, -12.0),
+		pos + Vector2(94.0 * dir, 2.0),
+		pos + Vector2(60.0 * dir, 8.0),
+		pos + Vector2(26.0 * dir, 10.0),
+		pos + Vector2(-18.0 * dir, 10.0),
+		pos + Vector2(-56.0 * dir, 8.0),
+		pos + Vector2(-88.0 * dir, 4.0)
+	])
+	var base_col := cloth_tint
+	var fold_col := cloth_tint.lightened(0.18)
+	var deep_col := cloth_tint.darkened(0.25)
+
+	# Grounded shadow under the fabric.
+	draw_rect(Rect2(pos.x - 94.0, pos.y + 3.0, 188.0, 12.0), Color(0, 0, 0, 0.2), true)
+	draw_circle(Vector2(pos.x - 94.0, pos.y + 9.0), 6.0, Color(0, 0, 0, 0.2))
+	draw_circle(Vector2(pos.x + 94.0, pos.y + 9.0), 6.0, Color(0, 0, 0, 0.2))
+
+	# Main cloth silhouette.
+	draw_colored_polygon(cover, base_col)
+	draw_polyline(cover, deep_col, 1.6, true)
+
+	# Broad folds along the body.
+	var fold_offsets: Array[float] = [-68.0, -36.0, -8.0, 22.0, 50.0, 78.0]
+	for fx in fold_offsets:
+		var x: float = fx * dir
+		var x_end: float = x + 8.0 * dir
+		draw_line(pos + Vector2(x, -48.0), pos + Vector2(x_end, 8.0), Color(fold_col.r, fold_col.g, fold_col.b, 0.32), 1.6)
+
+	# Hem and tie straps near wheel zones.
+	draw_line(pos + Vector2(-92.0 * dir, 4.0), pos + Vector2(94.0 * dir, 4.0), Color(0.08, 0.09, 0.1, 0.45), 1.2)
+	var tie_offsets: Array[float] = [-62.0, 60.0]
+	for tx in tie_offsets:
+		var x2: float = tx * dir
+		var x2_end: float = x2 + 4.0 * dir
+		draw_line(pos + Vector2(x2, 5.0), pos + Vector2(x2_end, 14.0), Color(0.08, 0.08, 0.09, 0.55), 1.3)
+
+	# Soft dust and wear on cloth to avoid plastic look.
+	_draw_soft_splotch(pos + Vector2(-26.0 * dir, -34.0), 22.0, Color(1, 1, 1, 0.06))
+	_draw_soft_splotch(pos + Vector2(30.0 * dir, -26.0), 18.0, Color(0, 0, 0, 0.08))
+
 func _draw_street_food_cart(pos: Vector2) -> void:
 	# Xe đẩy hàng rong (Bánh mì, cá viên chiên...)
 	draw_rect(Rect2(pos.x - 25, pos.y - 40, 50, 40), Color(0.9, 0.9, 0.95), true)
@@ -1777,41 +1849,210 @@ func _draw_soft_panel(rect: Rect2, fill_col: Color, border_col: Color, radius: f
 	draw_arc(Vector2(x + w - r, y + h - r), r, 0.0, PI * 0.5, 10, border_col, 1.4)
 
 
-func _draw_song_bai_soft_floor(rect: Rect2, base_col: Color, accent_col: Color) -> void:
-	draw_rect(rect, base_col, true)
-	# smooth banding instead of dense checkerboard
-	for i in range(5):
-		var t := float(i) / 4.0
-		var band_h := rect.size.y / 5.0
-		var by := rect.position.y + band_h * float(i)
-		var alpha := 0.06 + t * 0.06
-		draw_rect(Rect2(rect.position.x, by, rect.size.x, band_h), Color(accent_col.r, accent_col.g, accent_col.b, alpha), true)
-
-	for x in range(int(rect.position.x) + 40, int(rect.end.x), 120):
-		draw_line(Vector2(float(x), rect.position.y + 16), Vector2(float(x) + 42.0, rect.end.y - 16), Color(0.82, 0.66, 0.42, 0.08), 2.0)
-
-	for px in [420.0, 980.0, 1460.0, 2020.0]:
-		draw_circle(Vector2(px, rect.position.y + rect.size.y * 0.5), 88.0, Color(0.92, 0.78, 0.5, 0.05))
-
-
-func _draw_song_bai_table(rect: Rect2, felt_col: Color, wood_col: Color) -> void:
-	_draw_soft_panel(rect, wood_col, wood_col.lightened(0.2), 11.0, 0.24)
-	_draw_soft_panel(Rect2(rect.position + Vector2(6, 6), rect.size - Vector2(12, 12)), felt_col, felt_col.lightened(0.14), 8.0, 0.16)
-	draw_rect(Rect2(rect.position.x + 10, rect.end.y - 12, rect.size.x - 20, 4), wood_col.darkened(0.22), true)
+## Sàn thảm casino chân thật — lưới ô đỏ thẫm có đường kẻ vàng
+func _draw_song_bai_carpet(rect: Rect2) -> void:
+	draw_rect(rect, Color(0.19, 0.07, 0.1), true)
+	var step := 44.0
+	var row_i := 0
+	var ry := rect.position.y
+	while ry < rect.end.y:
+		if row_i % 2 == 0:
+			draw_rect(Rect2(rect.position.x, ry, rect.size.x, step * 0.5), Color(0.24, 0.09, 0.13, 0.28), true)
+		var rx := rect.position.x
+		while rx < rect.end.x:
+			draw_rect(Rect2(rx, ry, 1.5, step), Color(0.42, 0.16, 0.2, 0.16), true)
+			rx += step
+		row_i += 1
+		ry += step
+	var hy := rect.position.y
+	while hy < rect.end.y:
+		draw_line(Vector2(rect.position.x, hy), Vector2(rect.end.x, hy), Color(0.52, 0.36, 0.14, 0.11), 1.0)
+		hy += step
 
 
-func _draw_song_bai_chip_rack(rect: Rect2, base_col: Color, chip_col: Color) -> void:
-	_draw_soft_panel(rect, base_col, base_col.lightened(0.16), 7.0, 0.22)
-	var lane_w: float = rect.size.x / 5.0
-	for i in range(5):
-		var lx: float = rect.position.x + float(i) * lane_w
-		draw_rect(Rect2(lx + 2, rect.position.y + 4, lane_w - 4, rect.size.y - 8), base_col.darkened(0.12), true)
-		for j in range(3):
-			var cx: float = lx + lane_w * 0.5
-			var cy: float = rect.position.y + 10.0 + float(j) * 10.0
-			draw_circle(Vector2(cx, cy), 4.0, chip_col)
-			draw_circle(Vector2(cx, cy), 2.1, chip_col.lightened(0.35))
-	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, 2), Color(1, 1, 1, 0.08), true)
+## Bàn roulette đầy đủ — bánh xe, lưới số, chip
+func _draw_song_bai_roulette_table(rect: Rect2) -> void:
+	draw_rect(Rect2(rect.position + Vector2(6, 7), rect.size), Color(0, 0, 0, 0.32), true)
+	_draw_soft_panel(rect, Color(0.28, 0.16, 0.08), Color(0.56, 0.4, 0.18), 10.0, 0.0)
+	var felt := Rect2(rect.position + Vector2(8, 7), rect.size - Vector2(16, 14))
+	draw_rect(felt, Color(0.1, 0.32, 0.16), true)
+	draw_rect(felt, Color(0.22, 0.54, 0.28, 0.55), false, 1.5)
+	var w_cx := felt.position.x + 50.0
+	var w_cy := felt.position.y + felt.size.y * 0.5
+	draw_circle(Vector2(w_cx, w_cy), 34.0, Color(0.1, 0.06, 0.04))
+	draw_arc(Vector2(w_cx, w_cy), 34.0, 0, TAU, 24, Color(0.58, 0.42, 0.18), 2.5)
+	for seg in 16:
+		var a0 := TAU * float(seg) / 16.0
+		var a1 := TAU * float(seg + 1) / 16.0
+		var sc := Color(0.12, 0.34, 0.18) if seg % 2 == 0 else Color(0.08, 0.06, 0.06)
+		draw_arc(Vector2(w_cx, w_cy), 26.0, a0, a1, 4, sc, 11.0)
+	draw_arc(Vector2(w_cx, w_cy), 14.0, 0, TAU, 18, Color(0.58, 0.42, 0.16), 2.0)
+	draw_circle(Vector2(w_cx, w_cy), 6.0, Color(0.72, 0.58, 0.28))
+	var gx := felt.position.x + 96.0
+	var gw := felt.size.x - 104.0
+	var gh := felt.size.y - 16.0
+	var gy := felt.position.y + 8.0
+	draw_rect(Rect2(gx - 14, gy, 14, gh), Color(0.08, 0.44, 0.16), true)
+	draw_string(ThemeDB.fallback_font, Vector2(gx - 12, gy + gh * 0.6), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.9, 0.9, 0.9))
+	draw_rect(Rect2(gx, gy, gw, gh), Color(0.08, 0.26, 0.13), true)
+	for col in 12:
+		var lx2 := gx + float(col) * (gw / 12.0)
+		draw_line(Vector2(lx2, gy), Vector2(lx2, gy + gh), Color(0.26, 0.56, 0.3, 0.7), 1.0)
+	for row2 in 4:
+		var ly := gy + float(row2) * (gh / 3.0)
+		draw_line(Vector2(gx, ly), Vector2(gx + gw, ly), Color(0.26, 0.56, 0.3, 0.7), 1.0)
+	_draw_casino_chip(Vector2(gx + gw * 0.28, gy + gh * 0.5), 8.0, Color(0.88, 0.22, 0.22), Color(1.0, 0.88, 0.78))
+	_draw_casino_chip(Vector2(gx + gw * 0.62, gy + gh * 0.3), 8.0, Color(0.16, 0.38, 0.82), Color(0.78, 0.9, 1.0))
+	# Table legs (2 pedestal legs visible below table)
+	var leg_col := Color(0.26, 0.16, 0.07)
+	var leg_col_l := Color(0.46, 0.3, 0.13)
+	var leg_y := rect.end.y
+	for lxr in [rect.position.x + 22.0, rect.end.x - 36.0]:
+		draw_rect(Rect2(lxr, leg_y, 14, 26), leg_col, true)
+		draw_rect(Rect2(lxr, leg_y, 14, 26), leg_col_l, false, 1.5)
+		draw_line(Vector2(lxr + 4, leg_y + 2), Vector2(lxr + 4, leg_y + 22), Color(1, 1, 1, 0.08), 1.0)
+		draw_rect(Rect2(lxr - 5, leg_y + 21, 24, 6), leg_col, true)
+		draw_rect(Rect2(lxr - 5, leg_y + 21, 24, 6), leg_col_l, false, 1.0)
+
+
+## Bàn blackjack — cung cược bán nguyệt, 5 vòng đặt chip
+func _draw_song_bai_blackjack_table(rect: Rect2) -> void:
+	draw_rect(Rect2(rect.position + Vector2(5, 6), rect.size), Color(0, 0, 0, 0.28), true)
+	_draw_soft_panel(rect, Color(0.28, 0.16, 0.08), Color(0.56, 0.4, 0.18), 10.0, 0.0)
+	var felt := Rect2(rect.position + Vector2(8, 6), rect.size - Vector2(16, 12))
+	draw_rect(felt, Color(0.1, 0.3, 0.15), true)
+	draw_rect(felt, Color(0.2, 0.52, 0.26, 0.55), false, 1.5)
+	var ac_x := felt.position.x + felt.size.x * 0.5
+	draw_arc(Vector2(ac_x, felt.end.y), felt.size.x * 0.42, PI, TAU, 24, Color(0.3, 0.58, 0.34, 0.65), 2.0)
+	for bi in 5:
+		var bx2 := felt.position.x + 18.0 + float(bi) * (felt.size.x - 36.0) / 4.0
+		draw_circle(Vector2(bx2, felt.end.y - 20.0), 9.0, Color(0.08, 0.22, 0.11))
+		draw_arc(Vector2(bx2, felt.end.y - 20.0), 9.0, 0, TAU, 12, Color(0.52, 0.84, 0.56, 0.75), 1.5)
+	_draw_casino_chip(Vector2(felt.position.x + felt.size.x * 0.4, felt.position.y + 22), 8.0, Color(0.86, 0.72, 0.18), Color(1.0, 0.95, 0.7))
+	draw_string(ThemeDB.fallback_font, felt.position + Vector2(8, 26), "BLACKJACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.38, 0.68, 0.44, 0.5))
+	# Table pedestal legs
+	var leg2_col := Color(0.26, 0.16, 0.07)
+	var leg2_light := Color(0.46, 0.3, 0.13)
+	var leg2_y := rect.end.y
+	for lxb in [rect.position.x + 18.0, rect.end.x - 30.0]:
+		draw_rect(Rect2(lxb, leg2_y, 12, 22), leg2_col, true)
+		draw_rect(Rect2(lxb, leg2_y, 12, 22), leg2_light, false, 1.5)
+		draw_line(Vector2(lxb + 3, leg2_y + 2), Vector2(lxb + 3, leg2_y + 18), Color(1, 1, 1, 0.07), 1.0)
+		draw_rect(Rect2(lxb - 4, leg2_y + 18, 20, 5), leg2_col, true)
+		draw_rect(Rect2(lxb - 4, leg2_y + 18, 20, 5), leg2_light, false, 1.0)
+
+
+## Máy slot đứng — màn hình 3 ô, tay cần, nút bấm
+func _draw_song_bai_slot_machine(pos: Vector2) -> void:
+	var w := 52.0
+	var h := 80.0
+	draw_rect(Rect2(pos.x + 4, pos.y + 5, w, h), Color(0, 0, 0, 0.3), true)
+	draw_rect(Rect2(pos.x, pos.y, w, h), Color(0.14, 0.08, 0.2), true)
+	draw_rect(Rect2(pos.x, pos.y, w, h), Color(0.52, 0.32, 0.72), false, 1.5)
+	draw_rect(Rect2(pos.x + 8, pos.y - 8, w - 16, 10), Color(0.2, 0.12, 0.28), true)
+	draw_circle(Vector2(pos.x + w * 0.5, pos.y - 3), 4.0, Color(0.95, 0.8, 0.2, 0.9))
+	draw_rect(Rect2(pos.x + 6, pos.y + 8, w - 12, 34), Color(0.04, 0.04, 0.1), true)
+	draw_rect(Rect2(pos.x + 6, pos.y + 8, w - 12, 34), Color(0.44, 0.28, 0.66, 0.6), false, 1.0)
+	var sym_cols: Array = [Color(0.9, 0.2, 0.2), Color(0.9, 0.8, 0.1), Color(0.2, 0.75, 0.35)]
+	for si in 3:
+		var sx2 := pos.x + 10.0 + float(si) * 11.0
+		draw_rect(Rect2(sx2, pos.y + 12, 8, 22), (sym_cols[si] as Color).darkened(0.5), true)
+		draw_circle(Vector2(sx2 + 4, pos.y + 23), 4.0, sym_cols[si] as Color)
+	draw_line(Vector2(pos.x + w, pos.y + 22), Vector2(pos.x + w + 10, pos.y + 16), Color(0.6, 0.5, 0.5), 3.0)
+	draw_circle(Vector2(pos.x + w + 10, pos.y + 15), 5.0, Color(0.9, 0.2, 0.2))
+	for ni in 3:
+		draw_circle(Vector2(pos.x + 12.0 + float(ni) * 14.0, pos.y + 52), 5.0, Color(0.7, 0.12, 0.18))
+		draw_arc(Vector2(pos.x + 12.0 + float(ni) * 14.0, pos.y + 52), 5.0, 0, TAU, 8, Color(0.9, 0.22, 0.28), 1.0)
+	draw_rect(Rect2(pos.x + 8, pos.y + h - 12, w - 16, 7), Color(0.08, 0.06, 0.12), true)
+	draw_rect(Rect2(pos.x + 8, pos.y + h - 12, w - 16, 7), Color(0.4, 0.28, 0.6, 0.5), false, 1.0)
+
+
+## Quầy thu ngân — thanh sắt, ô cửa sổ phục vụ, chip đặt sẵn
+func _draw_song_bai_cash_cage(rect: Rect2) -> void:
+	draw_rect(Rect2(rect.position + Vector2(6, 7), rect.size), Color(0, 0, 0, 0.35), true)
+	_draw_soft_panel(rect, Color(0.18, 0.1, 0.13), Color(0.6, 0.46, 0.2), 6.0, 0.0)
+	var sign_rect := Rect2(rect.position.x + 10, rect.position.y + 6, rect.size.x - 20, 26)
+	draw_rect(sign_rect, Color(0.1, 0.06, 0.08), true)
+	draw_string(ThemeDB.fallback_font, sign_rect.position + Vector2(sign_rect.size.x * 0.5 - 32, 17), "CASHIER", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.92, 0.76, 0.38))
+	var bar_top := rect.position.y + 34.0
+	var bar_bot := rect.end.y - 10.0
+	var bx3 := rect.position.x + 12.0
+	while bx3 < rect.end.x - 12.0:
+		draw_line(Vector2(bx3, bar_top), Vector2(bx3, bar_bot), Color(0.54, 0.42, 0.2, 0.75), 2.0)
+		bx3 += 14.0
+	var win_w := rect.size.x * 0.38
+	var win_rect := Rect2(rect.position.x + (rect.size.x - win_w) * 0.5, rect.end.y - 26, win_w, 18)
+	draw_rect(win_rect, Color(0.08, 0.05, 0.07), true)
+	draw_rect(win_rect, Color(0.6, 0.46, 0.2), false, 1.5)
+	for ci in 4:
+		_draw_casino_chip(Vector2(rect.position.x + 30.0 + float(ci) * 24.0, rect.end.y - 50.0), 7.0, Color(0.86, 0.72, 0.18), Color(1.0, 0.92, 0.6))
+
+
+## Cột casino dát vàng — đầu cột, thân, chân
+func _draw_song_bai_casino_column(x: float, y_top: float, height: float) -> void:
+	var gold := Color(0.56, 0.42, 0.18)
+	var lgold := Color(0.78, 0.62, 0.32)
+	draw_rect(Rect2(x - 16.0, y_top - 20.0, 32.0, 22.0), Color(0.5, 0.36, 0.14), true)
+	draw_rect(Rect2(x - 16.0, y_top - 20.0, 32.0, 22.0), lgold, false, 1.5)
+	draw_arc(Vector2(x, y_top - 8.0), 14.0, PI, TAU, 12, lgold, 1.5)
+	draw_rect(Rect2(x - 10.0, y_top, 20.0, height), Color(0.44, 0.32, 0.13), true)
+	draw_rect(Rect2(x - 10.0, y_top, 20.0, height), gold, false, 1.5)
+	draw_line(Vector2(x - 4, y_top + 10), Vector2(x - 4, y_top + height - 10), lgold, 2.0)
+	draw_rect(Rect2(x - 16.0, y_top + height, 32.0, 16.0), Color(0.5, 0.36, 0.14), true)
+	draw_rect(Rect2(x - 16.0, y_top + height, 32.0, 16.0), lgold, false, 1.5)
+
+
+## Đèn chùm pha lê casino — 3 tầng vòng tròn bóng đèn
+func _draw_song_bai_chandelier_fancy(pos: Vector2, radius: float) -> void:
+	draw_rect(Rect2(pos.x - 2, pos.y - 60.0, 4, 48.0), Color(0.36, 0.26, 0.14), true)
+	draw_circle(pos, radius * 0.25, Color(0.54, 0.4, 0.18))
+	draw_arc(pos, radius * 0.25, 0, TAU, 20, Color(0.78, 0.62, 0.34), 2.0)
+	for i in 10:
+		var angle := TAU * float(i) / 10.0
+		var bp := pos + Vector2(cos(angle), sin(angle)) * radius * 0.46
+		draw_line(pos, Vector2(bp.x, pos.y + 12.0), Color(0.62, 0.48, 0.22, 0.5), 1.0)
+		draw_circle(Vector2(bp.x, pos.y + 12.0), 3.5, Color(0.96, 0.9, 0.68))
+		draw_circle(Vector2(bp.x, pos.y + 12.0), 6.0, Color(0.94, 0.84, 0.48, 0.28))
+	for i in 18:
+		var angle2 := TAU * float(i) / 18.0
+		var bp2 := pos + Vector2(cos(angle2), sin(angle2)) * radius * 0.78
+		draw_line(pos, Vector2(bp2.x, pos.y + 24.0), Color(0.58, 0.44, 0.2, 0.35), 1.0)
+		draw_circle(Vector2(bp2.x, pos.y + 24.0), 2.8, Color(0.98, 0.92, 0.72))
+		draw_circle(Vector2(bp2.x, pos.y + 24.0), 5.0, Color(0.96, 0.86, 0.52, 0.22))
+	for i in 26:
+		var angle3 := TAU * float(i) / 26.0
+		var bp3 := pos + Vector2(cos(angle3), sin(angle3)) * radius
+		draw_line(Vector2(bp3.x, pos.y + 14.0), Vector2(bp3.x, pos.y + 34.0), Color(0.56, 0.42, 0.18, 0.4), 1.0)
+		draw_circle(Vector2(bp3.x, pos.y + 34.0), 2.2, Color(0.96, 0.88, 0.64))
+	draw_circle(pos + Vector2(0, 20.0), radius * 0.8, Color(0.96, 0.84, 0.46, 0.06))
+	draw_circle(pos + Vector2(0, 20.0), radius * 1.3, Color(0.94, 0.78, 0.38, 0.035))
+
+
+## Dây nhung VIP — cọc vàng và dây võng đỏ thẫm
+func _draw_song_bai_velvet_rope(from_x: float, to_x: float, y: float) -> void:
+	for px2 in [from_x, from_x + (to_x - from_x) * 0.5, to_x]:
+		draw_rect(Rect2(px2 - 3, y - 38, 6, 40), Color(0.56, 0.42, 0.18), true)
+		draw_circle(Vector2(px2, y - 40), 7.0, Color(0.66, 0.5, 0.22))
+		draw_arc(Vector2(px2, y - 40), 7.0, 0, TAU, 14, Color(0.88, 0.72, 0.38), 1.5)
+	var step2 := 10.0
+	var cur_x := from_x
+	while cur_x < to_x:
+		var t := (cur_x - from_x) / (to_x - from_x)
+		var sag := sin(t * PI) * 10.0
+		var t2 := minf((cur_x + step2 - from_x) / (to_x - from_x), 1.0)
+		var sag2 := sin(t2 * PI) * 10.0
+		draw_line(Vector2(cur_x, y - 36.0 + sag), Vector2(cur_x + step2, y - 36.0 + sag2), Color(0.65, 0.1, 0.28, 0.95), 3.0)
+		cur_x += step2
+
+
+## Ô panel tường trang trí — viền vàng, vòm trên, nội thất trầm
+func _draw_song_bai_wall_panel(rect: Rect2) -> void:
+	_draw_soft_panel(rect, Color(0.25, 0.11, 0.16), Color(0.58, 0.42, 0.2), 6.0, 0.2)
+	var inner := Rect2(rect.position + Vector2(8, 8), rect.size - Vector2(16, 16))
+	draw_rect(inner, Color(0.19, 0.08, 0.12), true)
+	var arc_cx := inner.position.x + inner.size.x * 0.5
+	draw_arc(Vector2(arc_cx, inner.position.y), inner.size.x * 0.4, PI, TAU, 16, Color(0.58, 0.42, 0.2, 0.55), 1.5)
+	draw_rect(inner, Color(0.56, 0.4, 0.18, 0.2), false, 1.0)
 
 
 func _draw_song_bai_bulb_sign(rect: Rect2, text: String, frame_col: Color, bulb_col: Color) -> void:
@@ -1832,43 +2073,208 @@ func _draw_song_bai_hanging_lamp(pos: Vector2, lamp_col: Color) -> void:
 	draw_circle(pos + Vector2(0, -1), 15.0, Color(lamp_col.r, lamp_col.g, lamp_col.b, 0.2))
 
 
-func _draw_song_bai_asset_layout() -> bool:
-	var table_roulette: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_table_roulette.svg")
-	var table_blackjack: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_table_blackjack.svg")
-	var bar_counter: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_bar_counter.svg")
-	var chandelier: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_chandelier.svg")
-	var drew_any: bool = false
+## Rèm nhung hai bên — nếp gấp lớn, dây buộc vàng, tua rua đáy
+func _draw_song_bai_side_curtain(rect: Rect2, tie_y: float) -> void:
+	var fabric := Color(0.46, 0.07, 0.15)
+	var shade := Color(0.3, 0.04, 0.1)
+	var highlight := Color(0.62, 0.12, 0.24)
+	var gold := Color(0.74, 0.58, 0.24)
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 8), Color(0.58, 0.42, 0.18), true)
+	for fold in range(6):
+		var fx := rect.position.x + float(fold) * rect.size.x / 6.0
+		var fw := rect.size.x / 6.0
+		var col := shade if fold % 2 == 0 else fabric
+		draw_rect(Rect2(fx, rect.position.y + 8, fw, rect.size.y - 8), col, true)
+		draw_line(Vector2(fx + fw * 0.75, rect.position.y + 12), Vector2(fx + fw * 0.75, rect.end.y - 22), highlight, 0.9)
+	var tie := Rect2(rect.position.x + 6.0, tie_y, rect.size.x - 12.0, 10.0)
+	draw_rect(tie, gold, true)
+	draw_rect(tie, Color(0.9, 0.78, 0.4), false, 1.0)
+	for knot_x in [tie.position.x + 6.0, tie.end.x - 6.0]:
+		draw_circle(Vector2(knot_x, tie.position.y + 5.0), 4.0, Color(0.86, 0.7, 0.34))
+		draw_line(Vector2(knot_x, tie.end.y), Vector2(knot_x, tie.end.y + 12.0), Color(0.78, 0.62, 0.26), 1.5)
+	for fr in range(8):
+		var fx2 := rect.position.x + 5.0 + float(fr) * (rect.size.x - 10.0) / 7.0
+		draw_line(Vector2(fx2, rect.end.y - 2), Vector2(fx2, rect.end.y + 12), Color(0.74, 0.58, 0.22, 0.9), 1.4)
+		draw_circle(Vector2(fx2, rect.end.y + 12), 1.8, Color(0.86, 0.7, 0.3))
 
-	# Quay thu ngan/bar nam phia bac, dung sau doi ban choi.
-	if bar_counter != null:
-		var bar_rect := Rect2(900, 404, 600, 250)
-		draw_rect(Rect2(bar_rect.position + Vector2(8, 8), bar_rect.size), Color(0, 0, 0, 0.28), true)
-		draw_texture_rect(bar_counter, bar_rect, false, Color(1, 1, 1, 0.95))
-		drew_any = true
 
-	# Den chum chia nhom theo truc trung tam, tao cam giac sanh that.
-	if chandelier != null:
-		for cx in [760.0, 1200.0, 1640.0]:
-			var ch_rect := Rect2(cx - 78.0, 232.0, 156.0, 142.0)
-			draw_texture_rect(chandelier, ch_rect, false, Color(1, 1, 1, 0.94))
-		drew_any = true
+## Máy game lounge — cabinet lớn hơn máy slot thường, có màn hình và marquee
+func _draw_song_bai_arcade_machine(pos: Vector2, body_col: Color, glow_col: Color) -> void:
+	var w := 62.0
+	var h := 98.0
+	draw_rect(Rect2(pos.x + 5, pos.y + 6, w, h), Color(0, 0, 0, 0.34), true)
+	draw_rect(Rect2(pos.x, pos.y, w, h), body_col, true)
+	draw_rect(Rect2(pos.x, pos.y, w, h), body_col.lightened(0.3), false, 1.4)
+	draw_rect(Rect2(pos.x + 10, pos.y - 8, w - 20, 12), Color(0.14, 0.1, 0.18), true)
+	draw_rect(Rect2(pos.x + 11, pos.y - 7, w - 22, 10), Color(glow_col.r, glow_col.g, glow_col.b, 0.42), true)
+	draw_rect(Rect2(pos.x + 8, pos.y + 10, w - 16, 40), Color(0.04, 0.04, 0.08), true)
+	draw_rect(Rect2(pos.x + 10, pos.y + 12, w - 20, 36), Color(glow_col.r, glow_col.g, glow_col.b, 0.22), true)
+	for ix in range(3):
+		draw_circle(Vector2(pos.x + 16.0 + float(ix) * 14.0, pos.y + 59.0), 4.0, Color(0.86, 0.18, 0.24))
+	draw_rect(Rect2(pos.x + 12, pos.y + h - 14, w - 24, 8), Color(0.08, 0.06, 0.12), true)
+	draw_rect(Rect2(pos.x + 12, pos.y + h - 14, w - 24, 8), Color(glow_col.r, glow_col.g, glow_col.b, 0.25), false, 1.0)
 
-	# Bo tri ban theo 2 day doi xung, giua de thong luong di chuyen.
-	if table_roulette != null:
-		for x in [560.0, 1460.0]:
-			var tr := Rect2(x, 560, 330, 180)
-			draw_rect(Rect2(tr.position + Vector2(6, 6), tr.size), Color(0, 0, 0, 0.26), true)
-			draw_texture_rect(table_roulette, tr, false, Color(1, 1, 1, 0.96))
-		drew_any = true
 
-	if table_blackjack != null:
-		for x in [920.0, 1240.0]:
-			var tb := Rect2(x, 598, 300, 160)
-			draw_rect(Rect2(tb.position + Vector2(5, 5), tb.size), Color(0, 0, 0, 0.24), true)
-			draw_texture_rect(table_blackjack, tb, false, Color(1, 1, 1, 0.95))
-		drew_any = true
+## Bàn lounge thấp ở khu dưới — bàn tròn + ghế đệm
+func _draw_song_bai_lounge_table(center: Vector2) -> void:
+	var wood := Color(0.42, 0.24, 0.12)
+	var gold := Color(0.72, 0.56, 0.24)
+	draw_circle(center + Vector2(0, 3), 34.0, Color(0, 0, 0, 0.24))
+	draw_circle(center, 30.0, wood)
+	draw_arc(center, 30.0, 0, TAU, 24, gold, 2.0)
+	draw_circle(center, 18.0, Color(0.22, 0.12, 0.08))
+	draw_rect(Rect2(center.x - 4, center.y + 26, 8, 24), Color(0.3, 0.18, 0.1), true)
+	for ang in [PI * 0.15, PI * 0.85, PI * 1.15, PI * 1.85]:
+		var seat := center + Vector2(cos(ang), sin(ang)) * 56.0
+		draw_circle(seat, 12.0, Color(0.44, 0.1, 0.2))
+		draw_arc(seat, 12.0, 0, TAU, 16, Color(0.76, 0.6, 0.28), 1.2)
 
-	return drew_any
+
+## Tranh trang trí tường — khung vàng ornate, canvas tối với 3 họa tiết xoay vòng
+func _draw_song_bai_wall_painting(pos: Vector2, w: float, h: float, variant: int) -> void:
+	var gold  := Color(0.72, 0.54, 0.22)
+	var lgold := Color(0.92, 0.76, 0.44)
+	var dgold := Color(0.48, 0.34, 0.12)
+	draw_rect(Rect2(pos.x + 5, pos.y + 5, w, h), Color(0, 0, 0, 0.5), true)
+	draw_rect(Rect2(pos.x, pos.y, w, h), gold, true)
+	draw_rect(Rect2(pos.x + 3, pos.y + 3, w - 6, h - 6), lgold, false, 1.5)
+	draw_rect(Rect2(pos.x + 7, pos.y + 7, w - 14, h - 14), dgold, false, 2.0)
+	for cpx in [pos.x + 2, pos.x + w - 10]:
+		for cpy in [pos.y + 2, pos.y + h - 10]:
+			draw_rect(Rect2(cpx, cpy, 8, 8), lgold, true)
+			draw_rect(Rect2(cpx + 2, cpy + 2, 4, 4), Color(0.96, 0.82, 0.5), true)
+	var mx := pos.x + w * 0.5
+	var my := pos.y + h * 0.5
+	draw_arc(Vector2(mx, pos.y + 2), 5.0, 0, TAU, 8, lgold, 1.5)
+	draw_arc(Vector2(mx, pos.y + h - 2), 5.0, 0, TAU, 8, lgold, 1.5)
+	draw_arc(Vector2(pos.x + 2, my), 5.0, 0, TAU, 8, lgold, 1.5)
+	draw_arc(Vector2(pos.x + w - 2, my), 5.0, 0, TAU, 8, lgold, 1.5)
+	var cv := Rect2(pos.x + 10, pos.y + 10, w - 20, h - 20)
+	var cx := cv.position.x + cv.size.x * 0.5
+	var cy := cv.position.y + cv.size.y * 0.5
+	match variant % 3:
+		0: # Hoa sen đỏ thẫm
+			draw_rect(cv, Color(0.07, 0.04, 0.09), true)
+			for gy in range(int(cv.position.y), int(cv.end.y), 3):
+				var tt := float(gy - int(cv.position.y)) / cv.size.y
+				var gc := Color(0.1 - tt * 0.04, 0.05 - tt * 0.02, 0.14 - tt * 0.06, 0.5)
+				draw_line(Vector2(cv.position.x, gy), Vector2(cv.end.x, gy), gc, 1.0)
+			for i in 8:
+				var a := TAU * float(i) / 8.0
+				var pr := cv.size.y * 0.3
+				var tip := Vector2(cx, cy) + Vector2(cos(a), sin(a)) * pr
+				draw_line(Vector2(cx, cy), tip, Color(0.72, 0.1, 0.28, 0.75), cv.size.y * 0.18)
+				draw_circle(tip, cv.size.y * 0.05, Color(0.88, 0.22, 0.44, 0.6))
+			draw_circle(Vector2(cx, cy), cv.size.y * 0.08, Color(0.96, 0.78, 0.22, 0.95))
+			draw_circle(Vector2(cx, cy), cv.size.y * 0.04, Color(1.0, 0.95, 0.6))
+			draw_line(Vector2(cx, cy + cv.size.y * 0.2), Vector2(cx, cv.end.y - 4), Color(0.32, 0.58, 0.22, 0.85), 2.5)
+		1: # Rồng vàng silhouette
+			draw_rect(cv, Color(0.06, 0.04, 0.1), true)
+			for gy2 in range(int(cv.position.y), int(cv.end.y), 2):
+				var t2 := float(gy2 - int(cv.position.y)) / cv.size.y
+				var gc2 := Color(0.14 * (1.0 - t2), 0.06 * (1.0 - t2), 0.2 * (1.0 - t2), 0.55)
+				draw_line(Vector2(cv.position.x, gy2), Vector2(cv.end.x, gy2), gc2, 1.0)
+			var dxs := [0.12, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82, 0.90]
+			var dys := [0.72, 0.58, 0.46, 0.38, 0.36, 0.42, 0.54, 0.62]
+			for di in dxs.size():
+				var ddx := cv.position.x + cv.size.x * float(dxs[di])
+				var ddy := cv.position.y + cv.size.y * float(dys[di])
+				draw_circle(Vector2(ddx, ddy), cv.size.y * 0.075, Color(0.8, 0.6, 0.18, 0.9))
+				draw_circle(Vector2(ddx, ddy), cv.size.y * 0.045, Color(0.96, 0.8, 0.38))
+			var hx := cv.position.x + cv.size.x * 0.1
+			var hy2 := cv.position.y + cv.size.y * 0.72
+			draw_circle(Vector2(hx, hy2), cv.size.y * 0.1, Color(0.78, 0.56, 0.16))
+			draw_circle(Vector2(hx - 4, hy2 - 4), 2.5, Color(0.06, 0.04, 0.08))
+			for i2 in 4:
+				var cwx := cv.position.x + cv.size.x * (0.1 + float(i2) * 0.26)
+				draw_arc(Vector2(cwx, cv.position.y + 14), 10.0, PI, TAU, 8, Color(0.86, 0.74, 0.42, 0.28), 2.0)
+		2: # Quân bài / lá bài casino
+			draw_rect(cv, Color(0.08, 0.04, 0.07), true)
+			for ii in 3:
+				for jj in 4:
+					var dpx := cv.position.x + 8 + float(ii) * cv.size.x / 3.0
+					var dpy := cv.position.y + 8 + float(jj) * cv.size.y / 4.0
+					draw_circle(Vector2(dpx, dpy), 3.0, Color(0.3, 0.08, 0.15, 0.35))
+			var suit := PackedVector2Array([Vector2(cx, cy - cv.size.y * 0.28), Vector2(cx + cv.size.x * 0.2, cy), Vector2(cx, cy + cv.size.y * 0.22), Vector2(cx - cv.size.x * 0.2, cy)])
+			draw_colored_polygon(suit, Color(0.82, 0.14, 0.22, 0.9))
+			draw_polyline(suit, Color(0.96, 0.78, 0.36, 0.9), 1.5, false)
+			draw_string(ThemeDB.fallback_font, Vector2(cv.position.x + 5, cv.position.y + 20), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.92, 0.72, 0.3))
+			draw_string(ThemeDB.fallback_font, Vector2(cv.end.x - 18, cv.end.y - 4), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.92, 0.72, 0.3))
+	draw_rect(Rect2(pos.x, pos.y, 3, h), Color(1, 1, 1, 0.14), true)
+	draw_rect(Rect2(pos.x, pos.y, w, 3), Color(1, 1, 1, 0.14), true)
+	draw_rect(Rect2(pos.x + w - 3, pos.y, 3, h), Color(0, 0, 0, 0.18), true)
+
+
+## Quầy bar xa hoa — giá kệ, chai rượu, ly treo, mặt quầy cẩm thạch
+func _draw_song_bai_bar_detailed(rect: Rect2) -> void:
+	var wood  := Color(0.26, 0.14, 0.08)
+	var woodl := Color(0.42, 0.26, 0.13)
+	var gold  := Color(0.64, 0.48, 0.2)
+	# Back wall
+	draw_rect(rect, Color(0.1, 0.05, 0.08), true)
+	var mir := Rect2(rect.position.x + 18, rect.position.y + 4, rect.size.x - 36, 58)
+	draw_rect(mir, Color(0.14, 0.2, 0.3, 0.65), true)
+	draw_rect(Rect2(mir.position + Vector2(3, 3), mir.size - Vector2(6, 6)), Color(0.55, 0.72, 0.88, 0.22), false, 1.0)
+	draw_rect(mir, Color(gold.r, gold.g, gold.b, 0.55), false, 2.0)
+	draw_line(Vector2(mir.position.x + 5, mir.position.y + 5), Vector2(mir.position.x + 5, mir.end.y - 5), Color(1, 1, 1, 0.18), 2.5)
+
+	# Top shelf plank
+	var sh1y := rect.position.y + 63.0
+	draw_rect(Rect2(rect.position.x + 14, sh1y, rect.size.x - 28, 6), wood, true)
+	draw_rect(Rect2(rect.position.x + 14, sh1y, rect.size.x - 28, 2), woodl, true)
+	# Bottom shelf plank
+	var sh2y := rect.position.y + 90.0
+	draw_rect(Rect2(rect.position.x + 14, sh2y, rect.size.x - 28, 6), wood, true)
+	draw_rect(Rect2(rect.position.x + 14, sh2y, rect.size.x - 28, 2), woodl, true)
+
+	# Bottles on top shelf
+	var bottle_colors: Array = [Color(0.1, 0.36, 0.18), Color(0.52, 0.22, 0.07), Color(0.07, 0.07, 0.22), Color(0.38, 0.07, 0.16), Color(0.36, 0.32, 0.06)]
+	var nb := int((rect.size.x - 36) / 20.0)
+	for i in nb:
+		var bx := rect.position.x + 20.0 + float(i) * 20.0
+		var bc: Color = bottle_colors[i % bottle_colors.size()] as Color
+		draw_rect(Rect2(bx - 4, sh1y - 32, 8, 30), bc, true)
+		draw_rect(Rect2(bx - 4, sh1y - 32, 8, 30), bc.lightened(0.28), false, 0.8)
+		draw_rect(Rect2(bx - 2, sh1y - 42, 4, 13), bc, true)
+		draw_rect(Rect2(bx - 3, sh1y - 45, 6, 5), bc.lightened(0.5), true)
+		draw_rect(Rect2(bx - 3, sh1y - 26, 6, 12), Color(0.92, 0.88, 0.76, 0.75), true)
+		draw_line(Vector2(bx - 1, sh1y - 40), Vector2(bx - 1, sh1y - 4), Color(1, 1, 1, 0.16), 1.0)
+
+	# Hanging wine glasses from top shelf underside
+	var ng := int((rect.size.x - 60) / 26.0)
+	for i2 in ng:
+		var gx := rect.position.x + 32.0 + float(i2) * 26.0
+		var gy := sh2y + 6.0
+		draw_arc(Vector2(gx, gy + 10), 8.0, 0, PI, 10, Color(0.78, 0.88, 0.98, 0.62), 1.5)
+		draw_line(Vector2(gx, gy + 10), Vector2(gx, gy + 22), Color(0.76, 0.86, 0.96, 0.55), 1.0)
+		draw_line(Vector2(gx - 4, gy + 22), Vector2(gx + 4, gy + 22), Color(0.76, 0.86, 0.96, 0.55), 1.5)
+
+	# Counter top (marble finish)
+	var ct_y := rect.end.y - 20.0
+	draw_rect(Rect2(rect.position.x, ct_y, rect.size.x, 20), Color(0.22, 0.13, 0.17), true)
+	draw_rect(Rect2(rect.position.x, ct_y, rect.size.x, 3), gold, true)
+	for vx in range(int(rect.position.x) + 30, int(rect.end.x), 70):
+		draw_line(Vector2(float(vx), ct_y + 3), Vector2(float(vx) + 14, ct_y + 20), Color(1, 1, 1, 0.07), 1.5)
+
+	# Premium bar plaque (replace old neon style)
+	var plaque := Rect2(rect.position.x + rect.size.x * 0.5 - 150.0, rect.position.y + 8.0, 300.0, 32.0)
+	draw_rect(Rect2(plaque.position + Vector2(2, 2), plaque.size), Color(0, 0, 0, 0.32), true)
+	draw_rect(plaque, Color(0.14, 0.08, 0.1), true)
+	draw_rect(plaque, Color(0.68, 0.5, 0.22), false, 2.0)
+	draw_rect(Rect2(plaque.position + Vector2(4, 4), plaque.size - Vector2(8, 8)), Color(0.9, 0.76, 0.42, 0.18), false, 1.0)
+	draw_string(ThemeDB.fallback_font, Vector2(plaque.position.x + 26.0, plaque.position.y + 24.0), "LE ROYALE BAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.95, 0.83, 0.52))
+	draw_circle(Vector2(plaque.position.x + 14.0, plaque.position.y + 16.0), 4.0, Color(0.9, 0.74, 0.4, 0.9))
+	draw_circle(Vector2(plaque.end.x - 14.0, plaque.position.y + 16.0), 4.0, Color(0.9, 0.74, 0.4, 0.9))
+
+	# Bar stools (in front of counter)
+	for i3 in range(7):
+		var stool_x := rect.position.x + 24.0 + float(i3) * (rect.size.x - 48.0) / 6.0
+		var stool_y := rect.end.y + 16.0
+		draw_circle(Vector2(stool_x, stool_y), 15.0, Color(0.38, 0.1, 0.22))
+		draw_arc(Vector2(stool_x, stool_y), 15.0, 0, TAU, 14, gold, 1.8)
+		draw_circle(Vector2(stool_x, stool_y), 10.0, Color(0.48, 0.14, 0.28))
+		draw_line(Vector2(stool_x, stool_y - 5), Vector2(stool_x, stool_y - 16), Color(0.44, 0.32, 0.14), 2.5)
+
 
 # ────────────────────────────────────────────────────────────
 # Hàm vẽ môi trường cho từng map ĐỊA BÀN BĂNG ĐẢNG
@@ -1912,13 +2318,16 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			# 4. SIÊU XE (8 chiếc)
 			# Top side
 			_draw_supercar(Vector2(300, street_y), Color(0.8, 0.1, 0.1), Color(1, 0.2, 0.2), false)
+			_draw_supercar_cover(Vector2(300, street_y), false, Color(0.2, 0.24, 0.28))
 			_draw_container_truck(Vector2(950, street_y + 20), Color(0.2, 0.3, 0.6), false)
 			_draw_supercar(Vector2(1600, street_y), Color(0.2, 0.7, 0.2), Color(0.4, 1.0, 0.4), false)
+			_draw_supercar_cover(Vector2(1600, street_y), false, Color(0.24, 0.22, 0.19))
 			_draw_supercar(Vector2(2200, street_y), Color(0.8, 0.8, 0.1), Color(1, 1, 0.2), false)
 			# Bottom side
 			_draw_supercar(Vector2(600, street_y + street_h + 10), Color(0.6, 0.1, 0.7), Color(0.9, 0.3, 1.0), true)
 			_draw_container_truck(Vector2(1250, street_y + street_h + 30), Color(0.6, 0.2, 0.2), true)
 			_draw_supercar(Vector2(1900, street_y + street_h + 10), Color(0.1, 0.7, 0.7), Color(0.3, 1.0, 1.0), true)
+			_draw_supercar_cover(Vector2(1900, street_y + street_h + 10), true, Color(0.26, 0.23, 0.21))
 			_draw_supercar(Vector2(2500, street_y + street_h + 10), Color(0.5, 0.5, 0.5), Color(0.8, 0.8, 0.9), true)
 			
 			# 5. NHÀ TIỀN CẢNH (Bottom)
@@ -2101,58 +2510,179 @@ func _draw_map_environment(palette: Dictionary) -> void:
 			_draw_npc_silhouette(Vector2(1700, 590), Color(0.94, 0.74, 0.62))
 
 		# ══════════════════════════════════════════════════════
-		# SÒNG BÀI — sảnh lộng lẫy, đèn chớp, bàn cược
+		# SÒNG BÀI — Sảnh Casino Hoàng Gia, đèn pha lê, bàn cược
 		# ══════════════════════════════════════════════════════
 		"song_bai":
-			# nền theo 3 dải ngang: xa - sảnh - tiền cảnh
-			draw_rect(Rect2(0, 0, world_size.x, world_size.y), Color(0.12, 0.09, 0.1), true)
-			draw_rect(Rect2(0, 500, world_size.x, 300), Color(0.2, 0.15, 0.14), true)
-			draw_rect(Rect2(0, 800, world_size.x, 600), Color(0.16, 0.11, 0.1), true)
-			# sàn mềm với lớp chuyển nhẹ, tránh cảm giác pixel khối vuông
-			_draw_song_bai_soft_floor(Rect2(0, 540, world_size.x, 220), Color(0.25, 0.18, 0.15), Color(0.58, 0.43, 0.2))
-			# dải viền đồng mờ hai mép sảnh
-			draw_rect(Rect2(0, 534, world_size.x, 6), Color(0.74, 0.56, 0.3, 0.52), true)
-			draw_rect(Rect2(0, 760, world_size.x, 6), Color(0.74, 0.56, 0.3, 0.52), true)
+			var W := world_size.x
+			var H := world_size.y
 
-			# tường/khối kiến trúc hai bên với tông burgundy trầm
-			_draw_building(Rect2(0, 0, 500, 440), Color(0.24, 0.15, 0.2), Color(0.46, 0.3, 0.24))
-			_draw_building(Rect2(500, 0, 500, 380), Color(0.22, 0.14, 0.18), Color(0.42, 0.27, 0.2))
-			_draw_building(Rect2(1400, 0, 520, 440), Color(0.24, 0.15, 0.2), Color(0.46, 0.3, 0.24))
-			_draw_building(Rect2(1920, 0, 480, 380), Color(0.22, 0.14, 0.18), Color(0.42, 0.27, 0.2))
-			_draw_building(Rect2(0, 840, 500, 560), Color(0.21, 0.13, 0.17), Color(0.4, 0.24, 0.2))
-			_draw_building(Rect2(1920, 840, 480, 560), Color(0.21, 0.13, 0.17), Color(0.4, 0.24, 0.2))
+			# 1. Bầu không khí tối sang trọng
+			draw_rect(Rect2(0, 0, W, H), Color(0.08, 0.05, 0.07), true)
 
-			# cột dọc sảnh với chân cột bo nhẹ
-			for cx in [380, 700, 1020, 1340, 1660, 1980]:
-				_draw_shrine_column(cx, 440, 380, Color(0.5, 0.33, 0.22))
-				draw_rect(Rect2(cx - 18, 496, 36, 8), Color(0.72, 0.52, 0.3), true)
+			# 2. Trần nhung đen
+			draw_rect(Rect2(0, 0, W, 140), Color(0.06, 0.04, 0.06), true)
+			draw_rect(Rect2(0, 137, W, 5), Color(0.62, 0.46, 0.2, 0.65), true)
 
-			# biển kiểu bóng đèn thay cho neon dày
-			_draw_song_bai_bulb_sign(Rect2(180, 346, 210, 54), "CASINO", Color(0.72, 0.53, 0.3), Color(0.88, 0.73, 0.44))
-			_draw_song_bai_bulb_sign(Rect2(600, 346, 220, 54), "JACKPOT", Color(0.72, 0.53, 0.3), Color(0.88, 0.73, 0.44))
-			_draw_song_bai_bulb_sign(Rect2(1090, 346, 220, 54), "VIP ROOM", Color(0.68, 0.48, 0.28), Color(0.86, 0.7, 0.42))
-			_draw_song_bai_bulb_sign(Rect2(1660, 346, 220, 54), "HIGH STAKE", Color(0.72, 0.53, 0.3), Color(0.88, 0.73, 0.44))
+			# 3. Tường hậu cảnh — đỏ thẫm burgundy
+			draw_rect(Rect2(0, 140, W, 400), Color(0.21, 0.1, 0.14), true)
+			draw_rect(Rect2(0, 140, W, 7), Color(0.66, 0.5, 0.22), true)
+			draw_rect(Rect2(0, 348, W, 5), Color(0.56, 0.42, 0.18, 0.65), true)
+			draw_rect(Rect2(0, 530, W, 8), Color(0.66, 0.5, 0.22), true)
 
-			# Cac asset moi duoc bo tri lai theo logic sanh casino thuc te hon.
-			var used_song_bai_assets: bool = _draw_song_bai_asset_layout()
-			if !used_song_bai_assets:
-				# fallback nhe khi tai nguyen loi
-				_draw_song_bai_table(Rect2(640, 618, 176, 70), Color(0.18, 0.39, 0.28), Color(0.46, 0.32, 0.2))
-				_draw_song_bai_chip_rack(Rect2(664, 594, 132, 24), Color(0.35, 0.24, 0.2), Color(0.82, 0.64, 0.35))
+			# 4. Ô panel tường trang trí (5 ô)
+			for ax2 in [80, 500, 960, 1420, 1880]:
+				_draw_song_bai_wall_panel(Rect2(float(ax2), 152.0, 240.0, 178.0))
 
-			# đèn treo ấm theo nhịp, nhấn cụm thay vì phủ toàn map
-			for lx in [300, 620, 940, 1260, 1580, 1900, 2220]:
-				_draw_song_bai_hanging_lamp(Vector2(float(lx), 540), Color(0.88, 0.72, 0.42))
-				_draw_song_bai_hanging_lamp(Vector2(float(lx), 800), Color(0.74, 0.56, 0.34))
+			# 4.3 Tranh nghệ thuật giữa các ô panel (5 bức — 3 họa tiết xoay vòng)
+			_draw_song_bai_wall_painting(Vector2(350, 155), 120, 162, 0)
+			_draw_song_bai_wall_painting(Vector2(775, 155), 140, 162, 1)
+			_draw_song_bai_wall_painting(Vector2(1215, 155), 130, 162, 2)
+			_draw_song_bai_wall_painting(Vector2(1670, 155), 120, 162, 0)
+			_draw_song_bai_wall_painting(Vector2(2130, 155), 130, 162, 1)
 
-			# spotlight mềm, cường độ thấp hơn để giữ chất chiều tối
-			for sx in [440, 840, 1200, 1560, 1960]:
-				_draw_spotlight(Vector2(float(sx), 444), Color(0.86, 0.68, 0.38))
+			# 4.4 Phào chỉ vàng ngang tường — crown molding xa hoa
+			for moly: float in [148.0, 350.0, 530.0]:
+				draw_rect(Rect2(0, moly, W, 4), Color(0.62, 0.46, 0.2, 0.9), true)
+				draw_rect(Rect2(0, moly + 4, W, 2), Color(0.4, 0.28, 0.1, 0.5), true)
+				draw_rect(Rect2(0, moly - 2, W, 2), Color(0.82, 0.66, 0.36, 0.5), true)
+			# Kim cương vàng trang trí giữa các cột
+			for dmdx: float in [310.0, 800.0, 1200.0, 1600.0, 2095.0]:
+				draw_arc(Vector2(dmdx, 350.0), 7.0, 0, TAU, 8, Color(0.78, 0.6, 0.28, 0.7), 2.0)
+				draw_arc(Vector2(dmdx, 350.0), 12.0, 0, TAU, 8, Color(0.56, 0.4, 0.18, 0.35), 1.0)
 
-			# bóng người canh sảnh
-			_draw_npc_silhouette(Vector2(700, 590), Color(0.91, 0.84, 0.7))
-			_draw_npc_silhouette(Vector2(1200, 590), Color(0.8, 0.72, 0.64))
-			_draw_npc_silhouette(Vector2(1700, 590), Color(0.91, 0.84, 0.7))
+			# 4.5 Cột casino dát vàng (vẽ trước bàn — chỉ nằm trong vùng tường)
+			for colx2: float in [28.0, 600.0, 1010.0, 1390.0, 1810.0, 2380.0]:
+				_draw_song_bai_casino_column(colx2, 148.0, 382.0)
+
+			# 5. Quầy thu ngân VIP (trung tâm hậu cảnh)
+			_draw_song_bai_cash_cage(Rect2(880, 376, 640, 148))
+			_draw_song_bai_bulb_sign(Rect2(876, 340, 650, 38), "✦  CASHIER & VIP LOUNGE  ✦", Color(0.66, 0.48, 0.2), Color(0.9, 0.74, 0.42))
+
+			var bar_counter_tex2: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_bar_counter.svg")
+			if bar_counter_tex2 != null:
+				draw_rect(Rect2(906.0, 382.0, 590.0, 152.0), Color(0, 0, 0, 0.32), true)
+				draw_texture_rect(bar_counter_tex2, Rect2(900.0, 376.0, 600.0, 148.0), false, Color(1, 1, 1, 0.92))
+
+			# 6. Sàn thảm chính (y 538 → 920)
+			_draw_song_bai_carpet(Rect2(0, 538, W, 382))
+			for lxd in [600, 1200, 1800]:
+				draw_line(Vector2(float(lxd), 538), Vector2(float(lxd), 920), Color(0.58, 0.42, 0.18, 0.28), 2.0)
+
+			# 7. Bàn roulette (trái và phải)
+			var tbl_roulette: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_table_roulette.svg")
+			if tbl_roulette != null:
+				for rxv in [100.0, 1920.0]:
+					draw_texture_rect(tbl_roulette, Rect2(rxv, 588.0, 400.0, 168.0), false, Color(1, 1, 1, 0.95))
+			else:
+				_draw_song_bai_roulette_table(Rect2(100, 588, 400, 168))
+				_draw_song_bai_roulette_table(Rect2(1920, 588, 400, 168))
+
+			# 8. Bàn blackjack (3 cái, khu giữa)
+			var tbl_blackjack: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_table_blackjack.svg")
+			if tbl_blackjack != null:
+				for bxv in [680.0, 1060.0, 1440.0]:
+					draw_texture_rect(tbl_blackjack, Rect2(bxv, 608.0, 280.0, 150.0), false, Color(1, 1, 1, 0.94))
+			else:
+				for bxv2 in [680.0, 1060.0, 1440.0]:
+					_draw_song_bai_blackjack_table(Rect2(bxv2, 608, 280, 150))
+
+			# 9. Chip rải trên bàn chơi
+			_draw_casino_chip(Vector2(290, 618), 10.0, Color(0.9, 0.22, 0.22), Color(1.0, 0.88, 0.78))
+			_draw_casino_chip(Vector2(374, 610), 10.0, Color(0.18, 0.38, 0.88), Color(0.8, 0.9, 1.0))
+			_draw_casino_chip(Vector2(2104, 616), 10.0, Color(0.2, 0.68, 0.3), Color(0.8, 1.0, 0.8))
+			_draw_casino_chip(Vector2(2186, 624), 10.0, Color(0.86, 0.72, 0.18), Color(1.0, 0.95, 0.7))
+			_draw_casino_chip(Vector2(820, 638), 10.0, Color(0.86, 0.22, 0.44), Color(1.0, 0.8, 0.88))
+			_draw_casino_chip(Vector2(1200, 636), 10.0, Color(0.88, 0.7, 0.18), Color(1.0, 0.95, 0.72))
+
+			# 10. Khu foreground (y 920–1080) — lounge trước sảnh
+			draw_rect(Rect2(0, 920, W, 160), Color(0.15, 0.07, 0.1), true)
+			draw_rect(Rect2(0, 1076, W, 8), Color(0.62, 0.46, 0.2, 0.65), true)
+
+			# 11. Máy slot hai bên lounge
+			for sl in range(6):
+				_draw_song_bai_slot_machine(Vector2(20.0 + float(sl) * 62.0, 936))
+			for sl2 in range(6):
+				_draw_song_bai_slot_machine(Vector2(2016.0 + float(sl2) * 62.0, 936))
+
+			# 12. Quầy bar xa hoa — kệ kính, chai rượu, ly treo, gương sau quầy
+			_draw_song_bai_bar_detailed(Rect2(660, 938, 1080, 116))
+
+			# 13. Sàn carpet tiền cảnh (entrance)
+			_draw_song_bai_carpet(Rect2(0, 1084, W, 316))
+			draw_rect(Rect2(0, 1082, W, 6), Color(0.64, 0.48, 0.22), true)
+
+			# 13.5 Khu máy game tầng dưới và lounge để lấp không gian trống
+			var left_arcade_colors: Array = [Color(0.18, 0.1, 0.26), Color(0.16, 0.12, 0.3), Color(0.22, 0.1, 0.24)]
+			for i_arc in range(8):
+				var ac := left_arcade_colors[i_arc % left_arcade_colors.size()] as Color
+				_draw_song_bai_arcade_machine(Vector2(460.0 + float(i_arc) * 68.0, 1116.0), ac, Color(0.88, 0.3, 0.64))
+			for j_arc in range(8):
+				var ac2 := left_arcade_colors[j_arc % left_arcade_colors.size()] as Color
+				_draw_song_bai_arcade_machine(Vector2(1396.0 + float(j_arc) * 68.0, 1116.0), ac2, Color(0.32, 0.8, 0.92))
+			_draw_song_bai_lounge_table(Vector2(1080.0, 1186.0))
+			_draw_song_bai_lounge_table(Vector2(1320.0, 1186.0))
+			_draw_song_bai_velvet_rope(980.0, 1420.0, 1270.0)
+
+			# 15. Đèn chùm pha lê (3 lớn + 4 nhỏ)
+			var ch_tex: Texture2D = _get_prop_tex("res://assets/art/world/props/song_bai_v2_chandelier.svg")
+			if ch_tex != null:
+				for cxch in [560.0, 1200.0, 1840.0]:
+					var cr2 := Rect2(cxch - 80.0, 60.0, 160.0, 148.0)
+					draw_rect(Rect2(cr2.position + Vector2(6, 6), cr2.size), Color(0, 0, 0, 0.2), true)
+					draw_texture_rect(ch_tex, cr2, false, Color(1, 1, 1, 0.94))
+			else:
+				for cxch2 in [560.0, 1200.0, 1840.0]:
+					_draw_song_bai_chandelier_fancy(Vector2(cxch2, 100.0), 68.0)
+			for cxch3 in [200.0, 880.0, 1520.0, 2200.0]:
+				_draw_song_bai_chandelier_fancy(Vector2(cxch3, 108.0), 44.0)
+
+			# 16. Spotlight từ trần
+			for sxv in [310.0, 620.0, 990.0, 1200.0, 1410.0, 1780.0, 2090.0]:
+				_draw_spotlight(Vector2(sxv, 140.0), Color(0.92, 0.74, 0.42))
+
+			# 16.5 Đèn tường (wall sconces) — giữa các tranh và panel
+			var s_gold := Color(0.72, 0.54, 0.22)
+			var s_lgold := Color(0.92, 0.76, 0.42)
+			for scx: float in [78.0, 352.0, 777.0, 1217.0, 1673.0, 2133.0, 2282.0]:
+				# Bracket arm
+				draw_line(Vector2(scx, 342.0), Vector2(scx, 320.0), s_gold, 3.0)
+				draw_line(Vector2(scx, 320.0), Vector2(scx + 14.0, 308.0), s_gold, 2.5)
+				# Candle cup
+				draw_rect(Rect2(scx + 8, 298, 13, 10), s_gold, true)
+				draw_rect(Rect2(scx + 8, 298, 13, 10), s_lgold, false, 1.0)
+				# Candle body
+				draw_rect(Rect2(scx + 10, 272, 9, 28), Color(0.96, 0.92, 0.84), true)
+				# Flame
+				draw_circle(Vector2(scx + 14.5, 268.0), 5.0, Color(0.98, 0.72, 0.18, 0.9))
+				draw_circle(Vector2(scx + 14.5, 268.0), 9.0, Color(0.96, 0.6, 0.1, 0.25))
+				draw_circle(Vector2(scx + 14.5, 268.0), 18.0, Color(0.92, 0.8, 0.44, 0.08))
+				# Wax drip
+				draw_line(Vector2(scx + 12, 298), Vector2(scx + 12, 302), Color(0.96, 0.92, 0.84, 0.6), 2.0)
+
+			# 16.6 Rèm nhung đỏ hai bên tường (nếp gấp + dây buộc)
+			_draw_song_bai_side_curtain(Rect2(0.0, 144.0, 82.0, 388.0), 308.0)
+			_draw_song_bai_side_curtain(Rect2(W - 82.0, 144.0, 82.0, 388.0), 308.0)
+
+			# 17. Biển hiệu sòng bài
+			_draw_song_bai_bulb_sign(Rect2(80, 156, 220, 54), "CASINO", Color(0.7, 0.5, 0.22), Color(0.9, 0.74, 0.42))
+			_draw_song_bai_bulb_sign(Rect2(1740, 156, 240, 54), "HIGH STAKES", Color(0.7, 0.5, 0.22), Color(0.9, 0.74, 0.42))
+
+			# 18. Dây nhung VIP phân chia khu vực
+			_draw_song_bai_velvet_rope(580.0, 1200.0, 542.0)
+			_draw_song_bai_velvet_rope(1200.0, 1820.0, 542.0)
+
+			# 19. Đèn treo hành lang (hàng dải dọc)
+			for lxh in [220, 570, 930, 1200, 1470, 1830, 2180]:
+				_draw_song_bai_hanging_lamp(Vector2(float(lxh), 532.0), Color(0.88, 0.7, 0.4))
+				_draw_song_bai_hanging_lamp(Vector2(float(lxh), 922.0), Color(0.76, 0.58, 0.34))
+
+			# 20. Bóng dealer / nhân viên tại bàn
+			_draw_npc_silhouette(Vector2(300, 608), Color(0.82, 0.72, 0.6))
+			_draw_npc_silhouette(Vector2(2100, 610), Color(0.82, 0.72, 0.6))
+			_draw_npc_silhouette(Vector2(820, 628), Color(0.76, 0.68, 0.58))
+			_draw_npc_silhouette(Vector2(1200, 630), Color(0.8, 0.72, 0.62))
+			_draw_npc_silhouette(Vector2(1580, 628), Color(0.76, 0.68, 0.58))
+
 
 		# ══════════════════════════════════════════════════════
 		# BẾN CẢNG ĐEN — cảng tối, sóng biển, tàu hàng, cần cẩu
@@ -3564,6 +4094,8 @@ func _draw_prop_sprites() -> void:
 
 
 func _draw_zone(rect: Rect2, title: String, zone_tex: Texture2D = null) -> void:
+	if _active_map_id == "song_bai":
+		return
 	var palette: Dictionary = MAP_ZONE_COLORS.get(_active_map_id, MAP_ZONE_COLORS.get("khu_tu_tri", {}))
 	var fill_color: Color = palette.get("fill", Color(0.22, 0.12, 0.28))
 	var border_color: Color = palette.get("border", Color(0.7, 0.3, 0.9))

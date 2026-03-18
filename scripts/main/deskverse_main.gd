@@ -1091,12 +1091,14 @@ func _enter_hub(initial_spawn: bool) -> void:
 	dark_world.visible = false
 	hub_world.set_collision_enabled(true)
 	dark_world.set_collision_enabled(false)
+	player.z_index = 12
+	cau_vang.z_index = 11
 	AudioManager.play_bgm("hub_guitar")
 	_clear_enemies()
 	_hide_dialogue()
 
 	if initial_spawn:
-		player.global_position = hub_world.get_spawn_point()
+		player.global_position = hub_world.get_gate_point() + Vector2(-130, 0)
 	else:
 		player.global_position = hub_world.get_gate_point() + Vector2(-130, 0)
 
@@ -1119,6 +1121,8 @@ func _enter_dark_world() -> void:
 	dark_world.visible = true
 	hub_world.set_collision_enabled(false)
 	dark_world.set_collision_enabled(true)
+	player.z_index = 0
+	cau_vang.z_index = 0
 	AudioManager.play_map_bgm(dark_world.get_active_map_id())
 	_hide_dialogue()
 

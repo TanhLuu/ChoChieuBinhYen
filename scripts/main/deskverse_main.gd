@@ -70,7 +70,12 @@ const HUB_CAR_TRUCK_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehi
 @onready var dino_obstacle: Control = $UI/DinoGamePopup/GameArea/Obstacle
 
 var _settings_popup: Panel = null
-var _stall_repair_confirm_dialog: ConfirmationDialog = null
+var _stall_repair_bg_dim: ColorRect = null
+var _stall_repair_confirm_dialog: Panel = null
+var _stall_repair_title_label: Label = null
+var _stall_repair_body_label: Label = null
+var _stall_repair_ok_btn: Button = null
+var _stall_repair_cancel_btn: Button = null
 var _pending_repair_stall_id: String = ""
 var _chili_types_list: Array = ["ot_bot", "ot_kho", "ot_ngam", "ot_hiem"]
 var _current_chili_index: int = 0
@@ -159,6 +164,9 @@ var _dino_speed: float = 220.0
 var _dino_ground_y: float = 236.0
 var _dino_velocity_y: float = 0.0
 var _dino_obstacle_start_x: float = 524.0
+
+var _center_warning_panel: Panel = null
+var _center_warning_timer: float = 0.0
 
 const DIALOGUE_CHAR_INTERVAL: float = 0.018
 const EMPTY_ITEM_NOTICE := "bạn hết rồi, đi mua đi, hết tiền thì dẹp nhé"
@@ -270,7 +278,7 @@ const SAVE_FILE_PATH: String = "user://deskverse_save.json"
 const SAVE_VERSION: int = 1
 const AUTO_SAVE_INTERVAL: float = 6.0
 const HUB_TURN_ONE_DELAY_SECONDS: float = 30.0
-const HUB_TURN_TWO_DELAY_SECONDS: float = 90.0
+const HUB_TURN_TWO_DELAY_SECONDS: float = 30.0 # Giảm xuống 30s theo yêu cầu
 const HUB_STALL_REPAIR_COST: int = 300
 
 var _auto_save_timer: float = AUTO_SAVE_INTERVAL
@@ -687,9 +695,18 @@ func _input(event: InputEvent) -> void:
 
 	var key_event := event as InputEventKey
 	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
-	if _is_stall_repair_confirm_open() and key_event.pressed and !key_event.echo and pressed_e:
-		get_viewport().set_input_as_handled()
-		return
+	if _is_stall_repair_confirm_open() and key_event.pressed and !key_event.echo:
+		if key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER:
+			_on_stall_repair_confirmed()
+			get_viewport().set_input_as_handled()
+			return
+		if key_event.keycode == KEY_ESCAPE:
+			_on_stall_repair_canceled()
+			get_viewport().set_input_as_handled()
+			return
+		if pressed_e:
+			get_viewport().set_input_as_handled()
+			return
 	if _map_select_open and key_event.pressed and !key_event.echo:
 		if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
 			_close_dark_map_selector()
@@ -935,7 +952,7 @@ func _process(delta: float) -> void:
 				var turn_one_left_f: float = HUB_TURN_ONE_DELAY_SECONDS - _hub_turn_one_wait_elapsed
 				if !_hub_turn_one_warned and turn_one_left_f <= 10.0:
 					_hub_turn_one_warned = true
-					_show_top_notice("⚠️ CẢNH BÁO: 10 giây nữa quái sẽ tràn vào!", 4.0)
+					_show_center_warning("⚠️ 10 giây nữa CƯỚP sẽ tràn vào!", 2.0)
 				
 				var turn_one_left: int = maxi(0, int(ceili(turn_one_left_f)))
 				hub_turn_countdown_hint = "   ⏳ Turn 1: %ds" % turn_one_left
@@ -949,7 +966,7 @@ func _process(delta: float) -> void:
 				var turn_two_left_f: float = HUB_TURN_TWO_DELAY_SECONDS - _hub_turn_two_wait_elapsed
 				if !_hub_turn_two_warned and turn_two_left_f <= 10.0:
 					_hub_turn_two_warned = true
-					_show_top_notice("⚠️ CẢNH BÁO: 10 giây nữa quái sẽ tràn vào!", 4.0)
+					_show_center_warning("⚠️ 10 giây nữa CƯỚP sẽ tràn vào!", 2.0)
 					
 				var turn_two_left: int = maxi(0, int(ceili(turn_two_left_f)))
 				hub_turn_countdown_hint = "   ⏳ Turn 2: %ds" % turn_two_left
@@ -960,7 +977,7 @@ func _process(delta: float) -> void:
 			if _hub_turn_one_active:
 				counter_suffix = " [Xuất hiện: %d | Còn: %d%s]" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, stall_suffix]
 				if _hub_turn_one_phase == 1:
-					_set_hint_text("🚨 Turn 1: Quái Khu tự trị đang tràn vào công viên, hạ hết để sống sót!" + counter_suffix)
+					_set_hint_text("🚨 Turn 1: Cướp Khu tự trị đang tràn vào công viên, hạ hết để sống sót!" + counter_suffix)
 				else:
 					_set_hint_text("🚗 Boss Phi Bàn từ Sòng Bài đã đổ bộ bằng xe, tiêu diệt hắn!" + counter_suffix)
 			else:
@@ -1239,10 +1256,10 @@ func _enter_hub(initial_spawn: bool) -> void:
 	_show_top_notice("🌇 Thế giới: Chợ Chiều", 1.4)
 	if !_hub_turn_one_started and !_hub_turn_one_completed:
 		if _hub_turn_one_wait_elapsed <= 0.0:
-			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa quái sẽ tràn vào!", 1.8)
+			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa cướp sẽ tràn vào!", 1.8)
 	if _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed:
 		if _hub_turn_two_wait_elapsed <= 0.0:
-			_show_top_notice("⏳ Chợ Chiều báo động: 1m30s nữa quái sẽ tràn vào!", 1.9)
+			_show_top_notice("⏳ Chợ Chiều báo động: 1m30s nữa cướp sẽ tràn vào!", 1.9)
 	if !_is_restoring_save:
 		_save_game(false)
 
@@ -1709,7 +1726,7 @@ func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool)
 			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
 				hub_world.call("end_npc_emergency_evacuation", 1.0)
 			_show_top_notice("✅ Turn 1 hoàn tất: bảo vệ được công viên Chợ Chiều!", 2.2)
-			_show_top_notice("⏳ Chợ Chiều báo động: 1m30s nữa quái sẽ tràn vào!", 1.9)
+			_show_top_notice("⏳ Chợ Chiều báo động: 1m30s nữa cướp sẽ tràn vào!", 1.9)
 			_save_game(false)
 	)
 	entities.add_child(enemy)
@@ -1722,7 +1739,7 @@ func _show_hub_turn_one_counter_notice(force_long: bool = false) -> void:
 		return
 	if _hub_turn_one_spawned_total <= 0:
 		return
-	var counter_text: String = "📢 Chợ Chiều: Quái xuất hiện %d | Còn lại %d%s" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, _get_hub_stall_counter_text()]
+	var counter_text: String = "📢 Chợ Chiều: Cướp xuất hiện %d | Còn lại %d%s" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, _get_hub_stall_counter_text()]
 	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
 
 
@@ -1998,11 +2015,18 @@ func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool)
 			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
 				hub_world.call("end_npc_emergency_evacuation", 1.25)
 			
-			if _victory_video_player != null:
-				_victory_video_player.visible = true
-				AudioManager.stop_bgm(0.1)
-				AudioManager.sfx_enabled = false
-				_victory_video_player.play()
+			# Hiện thông báo chúc mừng màu vàng trước (2 giây)
+			_show_center_warning("Chúc mừng bạn đã bảo vệ sự bình yên cho khu chợ", 2.0, Color(1.0, 0.8, 0.2))
+			
+			# Đợi 2 giây rồi mới chiếu video
+			var timer := get_tree().create_timer(2.0)
+			timer.timeout.connect(func():
+				if _victory_video_player != null:
+					_victory_video_player.visible = true
+					AudioManager.stop_bgm(0.1)
+					AudioManager.sfx_enabled = false
+					_victory_video_player.play()
+			)
 			
 			_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
 			_save_game(false)
@@ -2017,7 +2041,7 @@ func _show_hub_turn_two_counter_notice(force_long: bool = false) -> void:
 		return
 	if _hub_turn_two_spawned_total <= 0:
 		return
-	var counter_text: String = "📢 Chợ Chiều Turn 2: Quái xuất hiện %d | Còn lại %d%s" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, _get_hub_stall_counter_text()]
+	var counter_text: String = "📢 Chợ Chiều Turn 2: Cướp xuất hiện %d | Còn lại %d%s" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, _get_hub_stall_counter_text()]
 	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
 
 
@@ -2319,16 +2343,55 @@ func _open_stall_repair_confirm(stall_id: String) -> void:
 		_setup_stall_repair_confirm_dialog()
 	if _stall_repair_confirm_dialog == null:
 		return
+		
 	_pending_repair_stall_id = stall_id
 	var stall_name: String = _get_hub_stall_display_name(stall_id)
-	_stall_repair_confirm_dialog.dialog_text = "Bạn có muốn sửa %s không?\nChi phí: %dk." % [stall_name, HUB_STALL_REPAIR_COST]
-	_stall_repair_confirm_dialog.get_ok_button().text = "Sửa %s (-%dk)" % [stall_name, HUB_STALL_REPAIR_COST]
-	_stall_repair_confirm_dialog.popup_centered(Vector2i(560, 180))
+	
+	if _stall_repair_body_label != null:
+		_stall_repair_body_label.text = "Bạn có muốn sửa %s không?\nCần chi phí là %dk." % [stall_name, HUB_STALL_REPAIR_COST]
+	if _stall_repair_ok_btn != null:
+		_stall_repair_ok_btn.text = "Sửa ngay (-%dk)" % HUB_STALL_REPAIR_COST
+	
+	# Tính toán căn giữa tuyệt đối dựa trên kích thước thực tế
+	var viewport_size := get_viewport_rect().size
+	_stall_repair_confirm_dialog.position = (viewport_size - _stall_repair_confirm_dialog.size) / 2.0
+	
+	if _stall_repair_bg_dim != null:
+		_stall_repair_bg_dim.visible = true
+		_stall_repair_bg_dim.modulate.a = 0.0
+	
+	_stall_repair_confirm_dialog.visible = true
+	_stall_repair_confirm_dialog.scale = Vector2(0.85, 0.85)
+	_stall_repair_confirm_dialog.modulate.a = 0.0
+	
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_stall_repair_confirm_dialog, "scale", Vector2.ONE, 0.3)
+	tw.tween_property(_stall_repair_confirm_dialog, "modulate:a", 1.0, 0.25)
+	if _stall_repair_bg_dim != null:
+		tw.tween_property(_stall_repair_bg_dim, "modulate:a", 1.0, 0.2)
+
+
+func _close_stall_repair_confirm() -> void:
+	if _stall_repair_confirm_dialog == null or !_stall_repair_confirm_dialog.visible:
+		return
+	
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(_stall_repair_confirm_dialog, "scale", Vector2(0.9, 0.9), 0.15)
+	tw.tween_property(_stall_repair_confirm_dialog, "modulate:a", 0.0, 0.15)
+	if _stall_repair_bg_dim != null:
+		tw.tween_property(_stall_repair_bg_dim, "modulate:a", 0.0, 0.15)
+	
+	tw.chain().tween_callback(func():
+		_stall_repair_confirm_dialog.visible = false
+		if _stall_repair_bg_dim != null:
+			_stall_repair_bg_dim.visible = false
+	)
 
 
 func _on_stall_repair_confirmed() -> void:
 	var stall_id: String = _pending_repair_stall_id
 	_pending_repair_stall_id = ""
+	_close_stall_repair_confirm()
 	if stall_id.is_empty() or hub_world == null:
 		return
 	if hub_world.has_method("is_stall_destroyed") and !bool(hub_world.call("is_stall_destroyed", stall_id)):
@@ -2350,6 +2413,7 @@ func _on_stall_repair_confirmed() -> void:
 
 func _on_stall_repair_canceled() -> void:
 	_pending_repair_stall_id = ""
+	_close_stall_repair_confirm()
 
 
 func _handle_hub_interaction() -> bool:
@@ -3649,6 +3713,94 @@ func _update_top_notice(delta: float) -> void:
 			tw.chain().tween_callback(func(): top_notice_panel.visible = false)
 
 
+func _show_center_warning(text: String, duration: float = 2.0, base_color: Color = Color(1.0, 0.1, 0.1)) -> void:
+	if hud_card == null:
+		return
+	var canvas_layer: Node = hud_card.get_parent()
+	if canvas_layer == null:
+		return
+
+	if _center_warning_panel != null:
+		_center_warning_panel.queue_free()
+
+	_center_warning_panel = Panel.new()
+	_center_warning_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center_warning_panel.size = Vector2(850, 120) # Mở rộng để chứa đủ 1 dòng
+	
+	var style := StyleBoxFlat.new()
+	# Tính toán màu nền tối dựa trên base_color
+	var bg_col = base_color * 0.25
+	bg_col.a = 0.92
+	style.bg_color = bg_col 
+	
+	style.border_width_left = 4
+	style.border_width_top = 4
+	style.border_width_right = 4
+	style.border_width_bottom = 4
+	style.border_color = base_color
+	style.corner_radius_top_left = 20
+	style.corner_radius_top_right = 20
+	style.corner_radius_bottom_right = 20
+	style.corner_radius_bottom_left = 20
+	style.shadow_color = base_color * 0.4
+	style.shadow_size = 30
+	_center_warning_panel.add_theme_stylebox_override("panel", style)
+
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 34) # Font nhỏ hơn một chút cho cân đối
+	
+	# Nếu là màu vàng/sáng thì chữ đen cho dễ đọc, nếu đỏ/tối thì chữ trắng
+	if base_color.get_luminance() > 0.5:
+		label.add_theme_color_override("font_color", Color(0, 0, 0))
+		label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.4))
+	else:
+		label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_constant_override("outline_size", 8) 
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF # Tắt xuống dòng để đảm bảo nằm trên 1 dòng
+	label.size = _center_warning_panel.size
+	_center_warning_panel.add_child(label)
+
+	canvas_layer.add_child(_center_warning_panel)
+	var vp: Vector2 = get_viewport_rect().size
+	_center_warning_panel.position = Vector2((vp.x - _center_warning_panel.size.x) * 0.5, (vp.y - _center_warning_panel.size.y) * 0.5)
+	
+	# Animation xuất hiện mạnh mẽ
+	_center_warning_panel.modulate.a = 0.0
+	_center_warning_panel.scale = Vector2(0.3, 0.3) # Bắt đầu nhỏ xíu
+	_center_warning_panel.pivot_offset = _center_warning_panel.size * 0.5
+	
+	var tw := create_tween().set_parallel(true)
+	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_center_warning_panel, "modulate:a", 1.0, 0.3)
+	tw.tween_property(_center_warning_panel, "scale", Vector2.ONE, 0.4)
+	
+	# Hiệu ứng nhấp nháy đỏ rực
+	var flash_tw := create_tween().set_loops()
+	flash_tw.tween_property(_center_warning_panel, "modulate", Color(1.2, 1.2, 1.2, 1.0), 0.2)
+	flash_tw.tween_property(_center_warning_panel, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
+
+	await get_tree().create_timer(duration).timeout
+	
+	if _center_warning_panel != null:
+		var fade_tw := create_tween().set_parallel(true)
+		fade_tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fade_tw.tween_property(_center_warning_panel, "modulate:a", 0.0, 0.3)
+		fade_tw.tween_property(_center_warning_panel, "scale", Vector2(1.5, 1.5), 0.3)
+		fade_tw.chain().tween_callback(func(): 
+			if _center_warning_panel != null:
+				_center_warning_panel.queue_free()
+				_center_warning_panel = null
+		)
+
+
 func _is_near(a: Vector2, b: Vector2, radius: float) -> bool:
 	return a.distance_to(b) <= radius
 
@@ -4477,24 +4629,105 @@ func _setup_settings_popup() -> void:
 func _setup_stall_repair_confirm_dialog() -> void:
 	if _stall_repair_confirm_dialog != null:
 		return
-	_stall_repair_confirm_dialog = ConfirmationDialog.new()
-	_stall_repair_confirm_dialog.title = "Sửa sạp"
-	_stall_repair_confirm_dialog.exclusive = true
-	_stall_repair_confirm_dialog.dialog_text = "Bạn có muốn sửa sạp này không?"
-	_stall_repair_confirm_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
-	_stall_repair_confirm_dialog.visible = false
-	_stall_repair_confirm_dialog.get_ok_button().text = "Sửa (-%dk)" % HUB_STALL_REPAIR_COST
-	if !_stall_repair_confirm_dialog.confirmed.is_connected(_on_stall_repair_confirmed):
-		_stall_repair_confirm_dialog.confirmed.connect(_on_stall_repair_confirmed)
-	if !_stall_repair_confirm_dialog.canceled.is_connected(_on_stall_repair_canceled):
-		_stall_repair_confirm_dialog.canceled.connect(_on_stall_repair_canceled)
-	if !_stall_repair_confirm_dialog.close_requested.is_connected(_on_stall_repair_canceled):
-		_stall_repair_confirm_dialog.close_requested.connect(_on_stall_repair_canceled)
+	
 	var ui_node := get_node_or_null("UI")
-	if ui_node != null:
-		ui_node.add_child(_stall_repair_confirm_dialog)
-	else:
-		add_child(_stall_repair_confirm_dialog)
+	if ui_node == null: return
+
+	# Lớp nền mờ (Background Dim) để làm nổi bật popup và chặn tương tác bên dưới
+	_stall_repair_bg_dim = ColorRect.new()
+	_stall_repair_bg_dim.name = "StallRepairDimBackground"
+	_stall_repair_bg_dim.color = Color(0, 0, 0, 0.45)
+	_stall_repair_bg_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stall_repair_bg_dim.visible = false
+	_stall_repair_bg_dim.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_node.add_child(_stall_repair_bg_dim)
+
+	# Panel chính
+	_stall_repair_confirm_dialog = Panel.new()
+	_stall_repair_confirm_dialog.name = "StallRepairCustomPopup"
+	_stall_repair_confirm_dialog.custom_minimum_size = Vector2(500, 220)
+	_stall_repair_confirm_dialog.size = _stall_repair_confirm_dialog.custom_minimum_size
+	_stall_repair_confirm_dialog.pivot_offset = _stall_repair_confirm_dialog.size / 2.0
+	_stall_repair_confirm_dialog.visible = false
+	_stall_repair_confirm_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_node.add_child(_stall_repair_confirm_dialog)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.08, 0.1, 0.14, 0.98) # Màu tối sâu cực đẹp
+	panel_style.border_width_left = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_right = 2
+	panel_style.border_width_bottom = 2
+	panel_style.border_color = Color(0.2, 0.6, 1.0, 0.4) # Viền xanh neon mờ
+	panel_style.corner_radius_top_left = 24
+	panel_style.corner_radius_top_right = 24
+	panel_style.corner_radius_bottom_right = 24
+	panel_style.corner_radius_bottom_left = 24
+	panel_style.shadow_color = Color(0, 0, 0, 0.7)
+	panel_style.shadow_size = 40
+	panel_style.shadow_offset = Vector2(0, 10)
+	_stall_repair_confirm_dialog.add_theme_stylebox_override("panel", panel_style)
+
+	# VBox chứa nội dung
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vbox.add_theme_constant_override("separation", 25) # Tăng khoảng cách để bù cho việc bỏ tiêu đề
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stall_repair_confirm_dialog.add_child(vbox)
+
+	# Body text
+	_stall_repair_body_label = Label.new()
+	_stall_repair_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stall_repair_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stall_repair_body_label.add_theme_font_size_override("font_size", 20) # Tăng size chữ một chút cho nổi bật
+	_stall_repair_body_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+	_stall_repair_body_label.custom_minimum_size.x = 440
+	vbox.add_child(_stall_repair_body_label)
+
+	# HBox chứa nút
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 30)
+	vbox.add_child(hbox)
+
+	# Nút xác nhận
+	_stall_repair_ok_btn = Button.new()
+	_stall_repair_ok_btn.custom_minimum_size = Vector2(160, 45)
+	_stall_repair_ok_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_stall_repair_ok_btn.pressed.connect(_on_stall_repair_confirmed)
+	hbox.add_child(_stall_repair_ok_btn)
+	
+	var ok_style := StyleBoxFlat.new()
+	ok_style.bg_color = Color(0.1, 0.5, 0.25, 0.9) # Xanh lá chuyên nghiệp
+	ok_style.corner_radius_top_left = 12
+	ok_style.corner_radius_top_right = 12
+	ok_style.corner_radius_bottom_right = 12
+	ok_style.corner_radius_bottom_left = 12
+	_stall_repair_ok_btn.add_theme_stylebox_override("normal", ok_style)
+	
+	var ok_hover := ok_style.duplicate()
+	ok_hover.bg_color = Color(0.15, 0.65, 0.3, 1.0)
+	_stall_repair_ok_btn.add_theme_stylebox_override("hover", ok_hover)
+
+	# Nút hủy
+	_stall_repair_cancel_btn = Button.new()
+	_stall_repair_cancel_btn.text = "Để sau"
+	_stall_repair_cancel_btn.custom_minimum_size = Vector2(120, 45)
+	_stall_repair_cancel_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_stall_repair_cancel_btn.pressed.connect(_on_stall_repair_canceled)
+	hbox.add_child(_stall_repair_cancel_btn)
+	
+	var cancel_style := StyleBoxFlat.new()
+	cancel_style.bg_color = Color(0.3, 0.35, 0.4, 0.8)
+	cancel_style.corner_radius_top_left = 12
+	cancel_style.corner_radius_top_right = 12
+	cancel_style.corner_radius_bottom_right = 12
+	cancel_style.corner_radius_bottom_left = 12
+	_stall_repair_cancel_btn.add_theme_stylebox_override("normal", cancel_style)
+	
+	var cancel_hover := cancel_style.duplicate()
+	cancel_hover.bg_color = Color(0.4, 0.45, 0.5, 1.0)
+	_stall_repair_cancel_btn.add_theme_stylebox_override("hover", cancel_hover)
 
 func _show_settings() -> void:
 	if _settings_popup:

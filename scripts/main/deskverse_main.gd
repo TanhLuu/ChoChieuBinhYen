@@ -130,6 +130,7 @@ var _hub_enemy_stall_retarget_cd: float = 0.0
 var _victory_overlay: Panel = null
 var _hub_death_overlay: Panel = null
 var _darkworld_defeat_overlay: Panel = null
+var _victory_video_player: VideoStreamPlayer = null
 var _is_processing_meat_heal: bool = false
 var _butcher_menu_open: bool = false
 var _butcher_close_grace_timer: float = 0.0
@@ -298,6 +299,22 @@ func _ready() -> void:
 	_on_progression_changed()
 	_update_hud()
 	_setup_settings_popup()
+	
+	# Khởi tạo Video chiến thắng
+	_victory_video_player = VideoStreamPlayer.new()
+	_victory_video_player.stream = load("res://assets/video/victory_turn_2..ogv")
+	_victory_video_player.expand = true
+	_victory_video_player.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_victory_video_player.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_victory_video_player.visible = false
+	_victory_video_player.z_index = 100 # Luôn trên cùng
+	$UI.add_child(_victory_video_player)
+	_victory_video_player.finished.connect(func(): 
+		_victory_video_player.visible = false
+		AudioManager.bgm_enabled = true
+		AudioManager.sfx_enabled = true
+		AudioManager.play_bgm("hub_guitar")
+	)
 	_setup_stall_repair_confirm_dialog()
 
 	get_tree().create_timer(1.2).timeout.connect(func(): if player: player.say("Ngủ ngon quá,\nđến lúc vui chơi rồi!", 4.0))
@@ -1980,6 +1997,13 @@ func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool)
 			_hub_turn_two_wait_elapsed = 0.0
 			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
 				hub_world.call("end_npc_emergency_evacuation", 1.25)
+			
+			if _victory_video_player != null:
+				_victory_video_player.visible = true
+				AudioManager.stop_bgm(0.1)
+				AudioManager.sfx_enabled = false
+				_victory_video_player.play()
+			
 			_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
 			_save_game(false)
 	)

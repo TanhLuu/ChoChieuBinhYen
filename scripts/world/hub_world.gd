@@ -84,8 +84,13 @@ var _ducks: Array[Dictionary] = []
 var _npc_bubbles: Array[Dictionary] = []
 var _vehicle_damage_cooldown: float = 0.0
 var _park_bench_seats: Array[Vector2] = []
+var _npc_panic_active: bool = false
+var _npc_panic_states: Array[Dictionary] = []
+var _npc_restore_timer: float = -1.0
 const ROAD_LANE_TOP_Y: float = 670.0
 const ROAD_LANE_BOTTOM_Y: float = 748.0
+const NPC_PANIC_RUN_SPEED: float = 310.0
+const NPC_PANIC_RESTORE_STAGGER: float = 0.07
 var _ambient_monologue_cooldown: float = 3.0
 var _npc_chat_cooldown: float = 8.0
 var _vi_font: Font
@@ -375,6 +380,9 @@ func _build_visuals() -> void:
 	_park_bench_seats.clear()
 	_ambient_monologue_cooldown = randf_range(3.0, 5.0)
 	_npc_chat_cooldown = randf_range(8.0, 11.0)
+	_npc_panic_active = false
+	_npc_panic_states.clear()
+	_npc_restore_timer = -1.0
 
 	_add_modern_rustic_ground_props()
 
@@ -774,6 +782,7 @@ func _add_motorbike_actor(bike: Node2D, start_pos: Vector2, dir: float, speed: f
 
 func _process(delta: float) -> void:
 	_vehicle_damage_cooldown = maxf(0.0, _vehicle_damage_cooldown - delta)
+	_update_npc_panic_state(delta)
 	_update_ducks(delta)
 	_update_npc_ambient_dialog(delta)
 	_update_npc_bubbles(delta)
@@ -849,6 +858,130 @@ func apply_vehicle_damage_to_player(player: DeskversePlayer) -> bool:
 			return true
 
 	return false
+
+
+func start_npc_emergency_evacuation(reason: String = "") -> void:
+	if _npc_root == null:
+		return
+	if _npc_panic_active:
+		return
+
+	_npc_panic_active = true
+	_npc_restore_timer = -1.0
+	_clear_npc_bubbles()
+	_npc_panic_states.clear()
+
+	for child in _npc_root.get_children():
+		if !(child is HubNpc):
+			continue
+		var npc := child as HubNpc
+		if npc == null or !is_instance_valid(npc):
+			continue
+
+		var run_target: Vector2 = _pick_emergency_exit_for_npc(npc.global_position)
+		var panic_speed: float = NPC_PANIC_RUN_SPEED * randf_range(0.92, 1.14)
+		var bubble_line: String = "Chạy đi! Có boss!"
+		if !reason.is_empty():
+			bubble_line = "Chạy mau! %s" % reason
+		_show_npc_bubble(npc, bubble_line, 1.35, Color(1.0, 0.9, 0.86, 1.0))
+		npc.set_process(false)
+		npc.set_seated(false)
+		_npc_panic_states.append({
+			"npc": npc,
+			"origin": npc.global_position,
+			"exit": run_target,
+			"speed": panic_speed,
+			"radius": npc.wander_radius,
+			"wander_speed": npc.wander_speed,
+			"hidden": false
+		})
+
+
+func end_npc_emergency_evacuation(restore_delay: float = 0.5) -> void:
+	if _npc_panic_states.is_empty():
+		_npc_panic_active = false
+		_npc_restore_timer = -1.0
+		return
+	_npc_panic_active = false
+	_npc_restore_timer = maxf(0.05, restore_delay)
+
+
+func _update_npc_panic_state(delta: float) -> void:
+	if _npc_panic_active:
+		for i in _npc_panic_states.size():
+			var state: Dictionary = _npc_panic_states[i]
+			var npc: HubNpc = state.get("npc") as HubNpc
+			if npc == null or !is_instance_valid(npc):
+				continue
+			if bool(state.get("hidden", false)):
+				continue
+
+			var exit_pos: Vector2 = state.get("exit", npc.global_position) as Vector2
+			var speed: float = float(state.get("speed", NPC_PANIC_RUN_SPEED))
+			npc.global_position = npc.global_position.move_toward(exit_pos, speed * delta)
+
+			var sprite := npc.get_node_or_null("Sprite2D") as Sprite2D
+			if sprite != null:
+				sprite.flip_h = (exit_pos.x - npc.global_position.x) < 0.0
+
+			if npc.global_position.distance_to(exit_pos) <= 8.0:
+				npc.visible = false
+				state["hidden"] = true
+				_npc_panic_states[i] = state
+
+	if _npc_restore_timer >= 0.0:
+		_npc_restore_timer = maxf(0.0, _npc_restore_timer - delta)
+		if _npc_restore_timer <= 0.0:
+			_restore_npcs_after_panic()
+
+
+func _restore_npcs_after_panic() -> void:
+	for i in _npc_panic_states.size():
+		var state: Dictionary = _npc_panic_states[i]
+		var npc: HubNpc = state.get("npc") as HubNpc
+		if npc == null or !is_instance_valid(npc):
+			continue
+
+		var origin: Vector2 = state.get("origin", npc.global_position) as Vector2
+		var exit_pos: Vector2 = state.get("exit", origin) as Vector2
+		npc.visible = true
+		npc.set_process(false)
+		npc.global_position = exit_pos
+		npc.wander_radius = float(state.get("radius", npc.wander_radius))
+		npc.wander_speed = float(state.get("wander_speed", npc.wander_speed))
+
+		var tw := create_tween()
+		tw.set_trans(Tween.TRANS_QUAD)
+		tw.set_ease(Tween.EASE_OUT)
+		tw.tween_interval(float(i) * NPC_PANIC_RESTORE_STAGGER)
+		tw.tween_property(npc, "global_position", origin, randf_range(0.72, 1.2))
+		tw.tween_callback(func() -> void:
+			if npc == null or !is_instance_valid(npc):
+				return
+			npc.set_process(true)
+		)
+
+	_npc_restore_timer = -1.0
+	_npc_panic_states.clear()
+
+
+func _pick_emergency_exit_for_npc(origin: Vector2) -> Vector2:
+	var exits: Array[Vector2] = [
+		Vector2(-120.0, 640.0),
+		Vector2(world_size.x + 120.0, 640.0),
+		Vector2(360.0, -120.0),
+		Vector2(1840.0, -120.0),
+		Vector2(300.0, world_size.y + 120.0),
+		Vector2(1880.0, world_size.y + 120.0)
+	]
+	var best_exit: Vector2 = exits[0]
+	var best_dist: float = origin.distance_to(best_exit)
+	for e in exits:
+		var d: float = origin.distance_to(e)
+		if d < best_dist:
+			best_dist = d
+			best_exit = e
+	return best_exit
 
 
 func _add_rustic_detail_clusters() -> void:

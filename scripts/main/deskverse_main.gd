@@ -6,6 +6,9 @@ const ENEMY_SCENE := preload("res://scenes/enemies/GangEnemy.tscn")
 const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
 const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
 const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
+const HUB_CAR_VAN_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_van_do_hang.svg")
+const HUB_CAR_MPV_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_mpv_gia_dinh.svg")
+const HUB_CAR_TRUCK_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_xe_tai_cu.svg")
 
 
 
@@ -103,6 +106,22 @@ var _bag_open: bool = false
 var _top_notice_timer: float = 0.0
 var _last_player_hp: float = 0.0
 var _enemies_alive: int = 0
+var _hub_turn_one_started: bool = false
+var _hub_turn_one_active: bool = false
+var _hub_turn_one_completed: bool = false
+var _hub_turn_one_boss_deployed: bool = false
+var _hub_turn_one_phase: int = 0
+var _hub_turn_one_alive: int = 0
+var _hub_turn_one_spawned_total: int = 0
+var _hub_turn_one_wait_elapsed: float = 0.0
+var _hub_turn_two_started: bool = false
+var _hub_turn_two_active: bool = false
+var _hub_turn_two_completed: bool = false
+var _hub_turn_two_boss_deployed: bool = false
+var _hub_turn_two_phase: int = 0
+var _hub_turn_two_alive: int = 0
+var _hub_turn_two_spawned_total: int = 0
+var _hub_turn_two_wait_elapsed: float = 0.0
 var _victory_overlay: Panel = null
 var _hub_death_overlay: Panel = null
 var _darkworld_defeat_overlay: Panel = null
@@ -244,6 +263,8 @@ const DINO_JUMP_VELOCITY: float = -520.0
 const SAVE_FILE_PATH: String = "user://deskverse_save.json"
 const SAVE_VERSION: int = 1
 const AUTO_SAVE_INTERVAL: float = 6.0
+const HUB_TURN_ONE_DELAY_SECONDS: float = 30.0
+const HUB_TURN_TWO_DELAY_SECONDS: float = 90.0
 
 var _auto_save_timer: float = AUTO_SAVE_INTERVAL
 var _is_restoring_save: bool = false
@@ -873,7 +894,44 @@ func _process(delta: float) -> void:
 		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
 		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
 		hub_world.set_gate_prompt_visible(is_near_gate)
-		_set_hint_text("🅴 Mở tương tác/Map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ")
+		var hub_turn_countdown_hint: String = ""
+		if !_hub_turn_one_started and !_hub_turn_one_completed:
+			_hub_turn_one_wait_elapsed += delta
+			if _hub_turn_one_wait_elapsed >= HUB_TURN_ONE_DELAY_SECONDS:
+				_maybe_start_hub_turn_one_event()
+			else:
+				var turn_one_left: int = maxi(0, int(ceili(HUB_TURN_ONE_DELAY_SECONDS - _hub_turn_one_wait_elapsed)))
+				hub_turn_countdown_hint = "   ⏳ Turn 1: %ds" % turn_one_left
+		elif _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed and !_hub_turn_one_active:
+			_hub_turn_two_wait_elapsed += delta
+			if _hub_turn_two_wait_elapsed >= HUB_TURN_TWO_DELAY_SECONDS:
+				_maybe_start_hub_turn_two_event()
+			else:
+				var turn_two_left: int = maxi(0, int(ceili(HUB_TURN_TWO_DELAY_SECONDS - _hub_turn_two_wait_elapsed)))
+				hub_turn_countdown_hint = "   ⏳ Turn 2: %ds" % turn_two_left
+		if _hub_turn_one_active or _hub_turn_two_active:
+			var counter_suffix: String = ""
+			if _hub_turn_one_active:
+				counter_suffix = " [Xuất hiện: %d | Còn: %d]" % [_hub_turn_one_spawned_total, _hub_turn_one_alive]
+				if _hub_turn_one_phase == 1:
+					_set_hint_text("🚨 Turn 1: Quái Khu tự trị đang tràn vào công viên, hạ hết để sống sót!" + counter_suffix)
+				else:
+					_set_hint_text("🚗 Boss Phi Bàn từ Sòng Bài đã đổ bộ bằng xe, tiêu diệt hắn!" + counter_suffix)
+			else:
+				counter_suffix = " [Xuất hiện: %d | Còn: %d]" % [_hub_turn_two_spawned_total, _hub_turn_two_alive]
+				if _hub_turn_two_phase == 1:
+					_set_hint_text("🚧 Turn 2: Địch Kho Hàng tràn xuống Chợ Chiều, giữ vững vị trí!" + counter_suffix)
+				else:
+					_set_hint_text("🔫 Boss Đen cầm súng từ Bến Cảng đã xuất hiện, hạ hắn ngay!" + counter_suffix)
+			if hit_by_bike:
+				_set_hint_text("💥 -10❤️  Tránh xe và giữ vị trí!")
+			if interact_just_pressed:
+				_show_top_notice("Hạ hết địch rồi mới tương tác được!", 0.9)
+			return
+		var hub_hint: String = "🅴 Mở tương tác/Map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ"
+		if !hub_turn_countdown_hint.is_empty():
+			hub_hint += hub_turn_countdown_hint
+		_set_hint_text(hub_hint)
 		if hit_by_bike:
 			_set_hint_text("💥 -10❤️")
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
@@ -984,6 +1042,10 @@ func _save_game(show_notice: bool = false) -> bool:
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
 		"saved_at_unix": Time.get_unix_time_from_system(),
+		"hub_turn_one_completed": _hub_turn_one_completed,
+		"hub_turn_one_wait_elapsed": _hub_turn_one_wait_elapsed,
+		"hub_turn_two_completed": _hub_turn_two_completed,
+		"hub_turn_two_wait_elapsed": _hub_turn_two_wait_elapsed,
 		"run": run_manager.get_save_data(),
 		"progression": progression.get_save_data(),
 		"dark_map_id": dark_world.get_active_map_id(),
@@ -1023,6 +1085,22 @@ func _load_game_if_exists() -> bool:
 	var run_data: Dictionary = data.get("run", {}) as Dictionary
 	var progression_data: Dictionary = data.get("progression", {}) as Dictionary
 	var dark_map_id: String = String(data.get("dark_map_id", dark_world.get_active_map_id()))
+	_hub_turn_one_completed = bool(data.get("hub_turn_one_completed", false))
+	_hub_turn_one_started = _hub_turn_one_completed
+	_hub_turn_one_active = false
+	_hub_turn_one_boss_deployed = false
+	_hub_turn_one_phase = 0
+	_hub_turn_one_alive = 0
+	_hub_turn_one_spawned_total = 0
+	_hub_turn_one_wait_elapsed = clampf(float(data.get("hub_turn_one_wait_elapsed", 0.0)), 0.0, HUB_TURN_ONE_DELAY_SECONDS)
+	_hub_turn_two_completed = bool(data.get("hub_turn_two_completed", false))
+	_hub_turn_two_started = _hub_turn_two_completed
+	_hub_turn_two_active = false
+	_hub_turn_two_boss_deployed = false
+	_hub_turn_two_phase = 0
+	_hub_turn_two_alive = 0
+	_hub_turn_two_spawned_total = 0
+	_hub_turn_two_wait_elapsed = clampf(float(data.get("hub_turn_two_wait_elapsed", 0.0)), 0.0, HUB_TURN_TWO_DELAY_SECONDS)
 	var player_data: Dictionary = data.get("player", {}) as Dictionary
 	var companion_data: Dictionary = data.get("companion", {}) as Dictionary
 
@@ -1105,6 +1183,12 @@ func _enter_hub(initial_spawn: bool) -> void:
 	cau_vang.global_position = player.global_position + Vector2(70, 24)
 	_update_camera_limits(hub_world.world_size)
 	_show_top_notice("🌇 Thế giới: Chợ Chiều", 1.4)
+	if !_hub_turn_one_started and !_hub_turn_one_completed:
+		if _hub_turn_one_wait_elapsed <= 0.0:
+			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa quái sẽ tràn vào!", 1.8)
+	if _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed:
+		if _hub_turn_two_wait_elapsed <= 0.0:
+			_show_top_notice("⏳ Turn 2 sẽ đến sau 1m30s: địch Kho Hàng đang tập kết!", 1.9)
 	if !_is_restoring_save:
 		_save_game(false)
 
@@ -1169,6 +1253,706 @@ func _spawn_darkworld_enemies() -> void:
 				_show_victory_banner()
 		)
 		entities.add_child(enemy)
+
+
+func _maybe_start_hub_turn_one_event() -> void:
+	if _is_restoring_save:
+		return
+	if run_manager == null or player == null:
+		return
+	if run_manager.current_world != "hub":
+		return
+	if _hub_turn_one_started or _hub_turn_one_completed:
+		return
+
+	_hub_turn_one_started = true
+	_hub_turn_one_active = true
+	_hub_turn_one_boss_deployed = false
+	_hub_turn_one_phase = 1
+	_hub_turn_one_alive = 0
+	_hub_turn_one_spawned_total = 0
+	_hub_turn_one_wait_elapsed = HUB_TURN_ONE_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
+		hub_world.call("start_npc_emergency_evacuation", "Boss và quái vừa tràn vào")
+	_show_top_notice("🚨 Turn 1: Đàn em Khu tự trị tràn vào công viên!", 2.0)
+	_spawn_hub_turn_one_raiders()
+	get_tree().create_timer(5.8).timeout.connect(func() -> void:
+		if _hub_turn_one_active and !_hub_turn_one_boss_deployed and run_manager != null and run_manager.current_world == "hub":
+			_trigger_hub_turn_one_casino_crash_phase()
+	)
+
+
+func _spawn_hub_turn_one_raiders() -> void:
+	if player == null:
+		return
+	var raider_profiles: Array[Dictionary] = [
+		{
+			"position": Vector2(760, 636),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_runner",
+			"skill": "dash",
+			"color": Color(0.95, 0.55, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
+			"hp_mult": 0.92,
+			"speed_mult": 1.06,
+			"damage_mult": 0.94,
+			"money_mult": 0.82,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(960, 642),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_tattoo",
+			"skill": "blink",
+			"color": Color(0.87, 0.68, 0.95),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_tattoo_idle.svg",
+			"hp_mult": 0.96,
+			"speed_mult": 1.08,
+			"damage_mult": 0.96,
+			"money_mult": 0.84,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(1180, 646),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_bat_hammer",
+			"skill": "heavy_hit",
+			"color": Color(0.95, 0.78, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_hammer_idle.svg",
+			"hp_mult": 1.04,
+			"speed_mult": 0.94,
+			"damage_mult": 1.02,
+			"money_mult": 0.9,
+			"exp_drop": 15
+		},
+		{
+			"position": Vector2(1410, 642),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_runner",
+			"skill": "dash",
+			"color": Color(0.95, 0.55, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
+			"hp_mult": 0.96,
+			"speed_mult": 1.1,
+			"damage_mult": 0.96,
+			"money_mult": 0.84,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(1640, 636),
+			"name": "Đội phó Khu Tự Trị",
+			"role_id": "ngo_bat_captain",
+			"skill": "frenzy",
+			"color": Color(0.98, 0.52, 0.78),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_captain_idle.svg",
+			"hp_mult": 1.14,
+			"speed_mult": 1.03,
+			"damage_mult": 1.1,
+			"money_mult": 1.05,
+			"exp_drop": 18
+		}
+	]
+
+	for profile_data in raider_profiles:
+		_spawn_hub_turn_one_enemy(profile_data, false)
+	_show_hub_turn_one_counter_notice(true)
+
+
+func _trigger_hub_turn_one_casino_crash_phase() -> void:
+	if !_hub_turn_one_active or _hub_turn_one_boss_deployed:
+		return
+
+	_hub_turn_one_boss_deployed = true
+	_hub_turn_one_phase = 2
+	_show_top_notice("🚗 Boss Sòng Bài lao xe vào công viên!", 1.9)
+	_spawn_hub_crash_car(HUB_CAR_VAN_TEX, Vector2(860, 640), Vector2(930, 930), 0.95)
+	_spawn_hub_crash_car(HUB_CAR_MPV_TEX, Vector2(1260, 648), Vector2(1210, 918), 0.9)
+	_spawn_hub_crash_car(HUB_CAR_TRUCK_TEX, Vector2(1560, 636), Vector2(1470, 948), 1.05)
+
+	get_tree().create_timer(1.05).timeout.connect(func() -> void:
+		if !_hub_turn_one_active or run_manager == null or run_manager.current_world != "hub":
+			return
+		var casino_wave: Array[Dictionary] = [
+			{
+				"position": Vector2(930, 936),
+				"name": "Vệ sĩ Sòng Bài",
+				"role_id": "song_bai_guard",
+				"skill": "guard",
+				"color": Color(0.28, 0.28, 0.3),
+				"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_bao_ve_idle.svg",
+				"hp_mult": 1.08,
+				"speed_mult": 1.08,
+				"damage_mult": 1.05,
+				"money_mult": 1.05,
+				"exp_drop": 20
+			},
+			{
+				"position": Vector2(1470, 950),
+				"name": "Boss Phi Bàn",
+				"role_id": "boss_casino_king",
+				"skill": "overlord",
+				"color": Color(0.98, 0.82, 0.34),
+				"texture_path": "res://assets/art/darkworld_chars/song_bai_boss_casino_king_idle.svg",
+				"attack_vfx_tint": Color(1.0, 0.84, 0.2, 0.94),
+				"attack_pose_time": 0.16,
+				"is_ranged": true,
+				"anim_style": "sway",
+				"player_style": true,
+				"player_melee_only": false,
+				"player_throw_count": 2,
+				"player_throw_interval": 1.25,
+				"player_prefer_min_dist": 150.0,
+				"player_prefer_max_dist": 260.0,
+				"player_throw_min_dist": 120.0,
+				"player_throw_max_dist": 330.0,
+				"is_boss": true,
+				"scale": 1.26,
+				"boss_damage_min": 8.0,
+				"boss_damage_max": 14.0,
+				"boss_keep_distance": 62.0,
+				"boss_chase_distance": 430.0,
+				"hp_mult": 2.0,
+				"speed_mult": 1.16,
+				"damage_mult": 1.25,
+				"money_mult": 2.4,
+				"exp_drop": 48
+			},
+			{
+				"position": Vector2(1210, 912),
+				"name": "Tay đòi nợ",
+				"role_id": "song_bai_gangster",
+				"skill": "frenzy",
+				"color": Color(0.9, 0.5, 0.3),
+				"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_giang_ho_idle.svg",
+				"hp_mult": 1.14,
+				"speed_mult": 1.15,
+				"damage_mult": 1.1,
+				"money_mult": 1.14,
+				"exp_drop": 22
+			}
+		]
+		for profile_data in casino_wave:
+			_spawn_hub_turn_one_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+		_show_top_notice("👑 Boss Phi Bàn đã nhảy khỏi xe, truy sát người chơi!", 2.2)
+		_show_hub_turn_one_counter_notice(true)
+	)
+
+
+func _spawn_hub_crash_car(texture: Texture2D, start_pos: Vector2, end_pos: Vector2, duration: float, style: Dictionary = {}) -> void:
+	if texture == null or entities == null:
+		return
+	var car := Sprite2D.new()
+	car.texture = texture
+	car.global_position = start_pos
+	var start_scale: float = float(style.get("start_scale", 0.46))
+	var end_scale: float = float(style.get("end_scale", 0.64))
+	var start_rotation: float = float(style.get("start_rotation", randf_range(-0.09, 0.09)))
+	var impact_tint: Color = style.get("impact_tint", Color(1.0, 0.72, 0.34, 0.65))
+	var drift_spin: float = float(style.get("drift_spin", randf_range(-0.34, 0.34)))
+	car.scale = Vector2(start_scale, start_scale)
+	car.rotation = start_rotation
+	car.z_index = 20
+	car.modulate = style.get("car_modulate", Color(1.0, 1.0, 1.0, 0.97))
+
+	var shadow := Sprite2D.new()
+	shadow.texture = texture
+	shadow.global_position = start_pos + Vector2(12, 14)
+	shadow.scale = car.scale * 1.02
+	shadow.rotation = start_rotation
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.28)
+	shadow.z_index = 18
+	entities.add_child(shadow)
+
+	var streak := Line2D.new()
+	streak.width = 7.0
+	streak.default_color = impact_tint
+	streak.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	streak.end_cap_mode = Line2D.LINE_CAP_ROUND
+	streak.z_index = 19
+	streak.points = PackedVector2Array([start_pos, start_pos])
+	entities.add_child(streak)
+
+	entities.add_child(car)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN)
+	tween.tween_property(car, "global_position", end_pos, duration)
+	tween.parallel().tween_property(car, "rotation", drift_spin, duration)
+	tween.parallel().tween_property(car, "scale", Vector2(end_scale, end_scale), duration)
+	tween.parallel().tween_method(func(t: float) -> void:
+		if streak == null:
+			return
+		var p: Vector2 = start_pos.lerp(end_pos, t)
+		streak.points = PackedVector2Array([start_pos.lerp(end_pos, maxf(0.0, t - 0.16)), p])
+	, 0.0, 1.0, duration)
+	tween.parallel().tween_method(func(t: float) -> void:
+		if shadow == null:
+			return
+		shadow.global_position = start_pos.lerp(end_pos, t) + Vector2(12, 14)
+		shadow.rotation = lerpf(start_rotation, drift_spin, t)
+		shadow.scale = Vector2.ONE * lerpf(start_scale, end_scale * 1.02, t)
+	, 0.0, 1.0, duration)
+	tween.tween_callback(func() -> void:
+		if car == null:
+			return
+		_spawn_hub_car_impact_wave(end_pos, impact_tint)
+		var shake := create_tween()
+		shake.tween_property(car, "position", car.position + Vector2(12, -8), 0.05)
+		shake.tween_property(car, "position", car.position + Vector2(-14, 9), 0.05)
+		shake.tween_property(car, "position", car.position + Vector2(6, -4), 0.04)
+		shake.tween_property(car, "modulate:a", 0.35, 0.30)
+		shake.parallel().tween_property(streak, "modulate:a", 0.0, 0.32)
+		shake.parallel().tween_property(shadow, "modulate:a", 0.0, 0.3)
+		shake.tween_callback(func() -> void:
+			if car != null:
+				car.queue_free()
+			if streak != null:
+				streak.queue_free()
+			if shadow != null:
+				shadow.queue_free()
+		)
+	)
+
+
+func _spawn_hub_car_impact_wave(center: Vector2, tint: Color) -> void:
+	if entities == null:
+		return
+	var ring := Line2D.new()
+	ring.width = 6.0
+	ring.default_color = tint
+	ring.closed = true
+	ring.z_index = 22
+	var radius: float = 26.0
+	var points: PackedVector2Array = PackedVector2Array()
+	for i in 20:
+		var ang: float = TAU * float(i) / 20.0
+		points.append(center + Vector2(cos(ang), sin(ang)) * radius)
+	ring.points = points
+	entities.add_child(ring)
+
+	var flash := ColorRect.new()
+	flash.position = center - Vector2(56, 56)
+	flash.size = Vector2(112, 112)
+	flash.color = Color(tint.r, tint.g, tint.b, 0.48)
+	flash.z_index = 21
+	entities.add_child(flash)
+
+	var tw := create_tween()
+	tw.set_trans(Tween.TRANS_QUAD)
+	tw.set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void:
+		if ring == null:
+			return
+		var r: float = lerpf(26.0, 140.0, t)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for j in 20:
+			var a: float = TAU * float(j) / 20.0
+			pts.append(center + Vector2(cos(a), sin(a)) * r)
+		ring.points = pts
+	, 0.0, 1.0, 0.28)
+	tw.parallel().tween_property(ring, "modulate:a", 0.0, 0.30)
+	tw.parallel().tween_property(flash, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(func() -> void:
+		if ring != null:
+			ring.queue_free()
+		if flash != null:
+			flash.queue_free()
+	)
+
+
+func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
+	if player == null:
+		return
+	var configured_profile: Dictionary = profile_data.duplicate(true)
+	configured_profile["show_hp_bar"] = true
+	var is_boss: bool = is_boss_override or bool(profile_data.get("is_boss", false))
+	var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
+	var enemy := enemy_scene.instantiate() as GangEnemy
+	enemy.hp_max *= float(profile_data.get("hp_mult", 1.0))
+	enemy.move_speed *= float(profile_data.get("speed_mult", 1.0))
+	enemy.contact_damage *= float(profile_data.get("damage_mult", 1.0))
+	enemy.money_drop = int(round(float(enemy.money_drop) * float(profile_data.get("money_mult", 1.0))))
+	enemy.scale = Vector2.ONE * float(profile_data.get("scale", 1.0 if !is_boss else 1.24))
+	enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
+	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
+	enemy.configure_profile(configured_profile)
+	enemy.set_target(player)
+	var exp_drop: int = int(profile_data.get("exp_drop", 16))
+	var enemy_name: String = String(profile_data.get("name", "Địch"))
+	enemy.defeated.connect(func(money_drop: int) -> void:
+		run_manager.add_money(money_drop)
+		progression.gain_weapon_mastery(1)
+		var leveled_up: int = progression.gain_character_exp(exp_drop)
+		if leveled_up > 0:
+			_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.6)
+		elif is_boss:
+			_show_top_notice("👑 Hạ %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.9)
+		else:
+			_show_top_notice("⚔️ Hạ %s +%dk" % [enemy_name, money_drop], 0.8)
+		_update_hud()
+		_hub_turn_one_alive = maxi(0, _hub_turn_one_alive - 1)
+		_show_hub_turn_one_counter_notice(false)
+		if _hub_turn_one_active:
+			if _hub_turn_one_phase == 1 and !_hub_turn_one_boss_deployed and _hub_turn_one_alive <= 0:
+				_trigger_hub_turn_one_casino_crash_phase()
+			elif _hub_turn_one_phase == 2 and _hub_turn_one_alive <= 0:
+				_hub_turn_one_active = false
+				_hub_turn_one_completed = true
+				_hub_turn_one_phase = 3
+				_hub_turn_one_spawned_total = 0
+				_hub_turn_one_wait_elapsed = 0.0
+				_hub_turn_two_wait_elapsed = 0.0
+				if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+					hub_world.call("end_npc_emergency_evacuation", 1.0)
+				_show_top_notice("✅ Turn 1 hoàn tất: bảo vệ được công viên Chợ Chiều!", 2.2)
+				_show_top_notice("⏳ Turn 2 sẽ đến sau 1m30s: địch Kho Hàng đang tập kết!", 1.9)
+				_save_game(false)
+	)
+	entities.add_child(enemy)
+	_hub_turn_one_alive += 1
+	_hub_turn_one_spawned_total += 1
+
+
+func _show_hub_turn_one_counter_notice(force_long: bool = false) -> void:
+	if !_hub_turn_one_active:
+		return
+	if _hub_turn_one_spawned_total <= 0:
+		return
+	var counter_text: String = "📢 Chợ Chiều: Quái xuất hiện %d | Còn lại %d" % [_hub_turn_one_spawned_total, _hub_turn_one_alive]
+	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
+
+
+func _maybe_start_hub_turn_two_event() -> void:
+	if _is_restoring_save:
+		return
+	if run_manager == null or player == null:
+		return
+	if run_manager.current_world != "hub":
+		return
+	if !_hub_turn_one_completed:
+		return
+	if _hub_turn_two_started or _hub_turn_two_completed:
+		return
+
+	_hub_turn_two_started = true
+	_hub_turn_two_active = true
+	_hub_turn_two_boss_deployed = false
+	_hub_turn_two_phase = 1
+	_hub_turn_two_alive = 0
+	_hub_turn_two_spawned_total = 0
+	_hub_turn_two_wait_elapsed = HUB_TURN_TWO_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
+		hub_world.call("start_npc_emergency_evacuation", "Địch Kho Hàng kéo đến")
+	_show_top_notice("🚧 Turn 2: Quân Kho Hàng kéo đến Chợ Chiều!", 2.0)
+	_spawn_hub_turn_two_raiders()
+	get_tree().create_timer(7.0).timeout.connect(func() -> void:
+		if _hub_turn_two_active and !_hub_turn_two_boss_deployed and run_manager != null and run_manager.current_world == "hub":
+			_trigger_hub_turn_two_harbor_boss_phase()
+	)
+
+
+func _spawn_hub_turn_two_raiders() -> void:
+	if player == null:
+		return
+	var raider_profiles: Array[Dictionary] = [
+		{
+			"position": Vector2(650, 644),
+			"name": "Vệ sĩ Kho Hàng",
+			"role_id": "kho_ve_si_non_cung",
+			"skill": "guard",
+			"color": Color(0.66, 0.82, 0.96),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg",
+			"hp_mult": 1.34,
+			"speed_mult": 1.14,
+			"damage_mult": 1.22,
+			"money_mult": 1.2,
+			"exp_drop": 28
+		},
+		{
+			"position": Vector2(890, 636),
+			"name": "Bốc xếp Mohawk",
+			"role_id": "kho_boc_xep_mohawk",
+			"skill": "stomp",
+			"color": Color(0.95, 0.69, 0.42),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg",
+			"hp_mult": 1.38,
+			"speed_mult": 1.1,
+			"damage_mult": 1.26,
+			"money_mult": 1.24,
+			"exp_drop": 30
+		},
+		{
+			"position": Vector2(1140, 632),
+			"name": "Tay súng kính đen",
+			"role_id": "kho_tay_sung_kinh_den",
+			"skill": "burst",
+			"color": Color(0.72, 0.86, 0.96),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
+			"hp_mult": 1.3,
+			"speed_mult": 1.18,
+			"damage_mult": 1.24,
+			"money_mult": 1.24,
+			"exp_drop": 31
+		},
+		{
+			"position": Vector2(1400, 640),
+			"name": "Kẻ pha hóa chất",
+			"role_id": "kho_hoa_chat_mat_seo",
+			"skill": "poison",
+			"color": Color(0.68, 0.9, 0.66),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_hoa_chat_mat_seo_idle.svg",
+			"hp_mult": 1.28,
+			"speed_mult": 1.14,
+			"damage_mult": 1.28,
+			"money_mult": 1.24,
+			"exp_drop": 31
+		},
+		{
+			"position": Vector2(1660, 646),
+			"name": "Đập thùng lực điền",
+			"role_id": "kho_dap_thung_beo",
+			"skill": "heavy_hit",
+			"color": Color(0.92, 0.62, 0.52),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_dap_thung_beo_idle.svg",
+			"hp_mult": 1.48,
+			"speed_mult": 1.04,
+			"damage_mult": 1.32,
+			"money_mult": 1.28,
+			"exp_drop": 34
+		},
+		{
+			"position": Vector2(1040, 840),
+			"name": "Kỹ thuật cắt sắt",
+			"role_id": "kho_ky_thuat_cat_sat",
+			"skill": "dash",
+			"color": Color(0.72, 0.84, 0.76),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ky_thuat_cat_sat_idle.svg",
+			"hp_mult": 1.32,
+			"speed_mult": 1.26,
+			"damage_mult": 1.24,
+			"money_mult": 1.28,
+			"exp_drop": 32
+		},
+		{
+			"position": Vector2(1540, 860),
+			"name": "Tổ xung kích kho",
+			"role_id": "kho_tay_sung_kinh_den",
+			"skill": "burst",
+			"color": Color(0.82, 0.9, 0.98),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
+			"hp_mult": 1.36,
+			"speed_mult": 1.22,
+			"damage_mult": 1.28,
+			"money_mult": 1.3,
+			"exp_drop": 34
+		}
+	]
+
+	for profile_data in raider_profiles:
+		_spawn_hub_turn_two_enemy(profile_data, false)
+	_show_hub_turn_two_counter_notice(true)
+
+
+func _trigger_hub_turn_two_harbor_boss_phase() -> void:
+	if !_hub_turn_two_active or _hub_turn_two_boss_deployed:
+		return
+
+	_hub_turn_two_boss_deployed = true
+	_hub_turn_two_phase = 2
+	_show_top_notice("🔥 Convoy Bến Cảng lao thẳng vào Chợ Chiều!", 2.0)
+	_spawn_hub_crash_car(HUB_CAR_VAN_TEX, Vector2(1960, 626), Vector2(1670, 905), 0.9, {
+		"start_scale": 0.48,
+		"end_scale": 0.66,
+		"drift_spin": -0.38,
+		"impact_tint": Color(1.0, 0.48, 0.2, 0.68),
+		"car_modulate": Color(1.0, 0.96, 0.9, 1.0)
+	})
+	_spawn_hub_crash_car(HUB_CAR_TRUCK_TEX, Vector2(1740, 638), Vector2(1535, 920), 1.0, {
+		"start_scale": 0.52,
+		"end_scale": 0.72,
+		"drift_spin": 0.34,
+		"impact_tint": Color(0.95, 0.66, 0.22, 0.70),
+		"car_modulate": Color(0.95, 1.0, 1.0, 1.0)
+	})
+	_spawn_hub_crash_car(HUB_CAR_MPV_TEX, Vector2(1280, 646), Vector2(1315, 910), 0.95, {
+		"start_scale": 0.46,
+		"end_scale": 0.64,
+		"drift_spin": -0.27,
+		"impact_tint": Color(0.72, 0.9, 1.0, 0.64),
+		"car_modulate": Color(0.9, 0.97, 1.0, 1.0)
+	})
+
+	get_tree().create_timer(1.1).timeout.connect(func() -> void:
+		if !_hub_turn_two_active or run_manager == null or run_manager.current_world != "hub":
+			return
+		var harbor_wave: Array[Dictionary] = [
+			{
+				"position": Vector2(1260, 916),
+				"name": "Xạ thủ cảng",
+				"role_id": "harbor_sniper",
+				"skill": "burst",
+				"color": Color(0.77, 0.89, 0.98),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_harbor_sniper_idle.svg",
+				"hp_mult": 1.34,
+				"speed_mult": 1.24,
+				"damage_mult": 1.28,
+				"money_mult": 1.36,
+				"exp_drop": 36
+			},
+			{
+				"position": Vector2(1535, 934),
+				"name": "Boss Đen cầm súng",
+				"role_id": "boss_port_mafia",
+				"skill": "burst",
+				"color": Color(0.2, 0.2, 0.2),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_boss_port_mafia_idle.svg",
+				"attack_pose_time": 0.12,
+				"is_ranged": true,
+				"anim_style": "sway",
+				"player_style": true,
+				"player_melee_only": false,
+				"player_throw_count": 4,
+				"player_throw_interval": 0.42,
+				"player_prefer_min_dist": 190.0,
+				"player_prefer_max_dist": 320.0,
+				"player_throw_min_dist": 140.0,
+				"player_throw_max_dist": 430.0,
+				"player_throw_color": Color(0.88, 0.93, 1.0, 0.98),
+				"is_boss": true,
+				"scale": 1.34,
+				"boss_damage_min": 11.0,
+				"boss_damage_max": 19.0,
+				"boss_keep_distance": 78.0,
+				"boss_chase_distance": 500.0,
+				"hp_mult": 2.65,
+				"speed_mult": 1.26,
+				"damage_mult": 1.48,
+				"money_mult": 3.2,
+				"exp_drop": 82
+			},
+			{
+				"position": Vector2(1670, 936),
+				"name": "Boss Thuyền Trưởng Bóng Tối",
+				"role_id": "boss_harbor_capt",
+				"skill": "burst",
+				"color": Color(0.52, 0.76, 0.98),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_boss_harbor_capt_idle.svg",
+				"attack_pose_time": 0.15,
+				"is_ranged": true,
+				"anim_style": "sway",
+				"player_style": true,
+				"player_melee_only": false,
+				"player_throw_count": 3,
+				"player_throw_interval": 0.7,
+				"player_prefer_min_dist": 170.0,
+				"player_prefer_max_dist": 300.0,
+				"player_throw_min_dist": 140.0,
+				"player_throw_max_dist": 410.0,
+				"player_throw_color": Color(0.52, 0.76, 0.98, 0.98),
+				"is_boss": true,
+				"scale": 1.28,
+				"boss_damage_min": 10.0,
+				"boss_damage_max": 17.0,
+				"boss_keep_distance": 70.0,
+				"boss_chase_distance": 470.0,
+				"hp_mult": 2.2,
+				"speed_mult": 1.24,
+				"damage_mult": 1.36,
+				"money_mult": 2.7,
+				"exp_drop": 68
+			},
+			{
+				"position": Vector2(1468, 904),
+				"name": "Đao phủ cầu cảng",
+				"role_id": "dock_brute",
+				"skill": "stomp",
+				"color": Color(0.93, 0.6, 0.55),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_dock_brute_idle.svg",
+				"hp_mult": 1.46,
+				"speed_mult": 1.14,
+				"damage_mult": 1.34,
+				"money_mult": 1.42,
+				"exp_drop": 40
+			},
+			{
+				"position": Vector2(1398, 884),
+				"name": "Smuggler Dash",
+				"role_id": "smuggler_dash",
+				"skill": "dash",
+				"color": Color(0.95, 0.66, 0.5),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_npc_smuggler_dash_idle.svg",
+				"hp_mult": 1.34,
+				"speed_mult": 1.32,
+				"damage_mult": 1.24,
+				"money_mult": 1.34,
+				"exp_drop": 38
+			}
+		]
+		for profile_data in harbor_wave:
+			_spawn_hub_turn_two_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+		_show_top_notice("⚠️ Song Boss đã đổ bộ: Boss Đen cầm súng + Thuyền Trưởng Bóng Tối!", 2.4)
+		_show_hub_turn_two_counter_notice(true)
+	)
+
+
+func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
+	if player == null:
+		return
+	var configured_profile: Dictionary = profile_data.duplicate(true)
+	configured_profile["show_hp_bar"] = true
+	var is_boss: bool = is_boss_override or bool(profile_data.get("is_boss", false))
+	var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
+	var enemy := enemy_scene.instantiate() as GangEnemy
+	enemy.hp_max *= float(profile_data.get("hp_mult", 1.0))
+	enemy.move_speed *= float(profile_data.get("speed_mult", 1.0))
+	enemy.contact_damage *= float(profile_data.get("damage_mult", 1.0))
+	enemy.money_drop = int(round(float(enemy.money_drop) * float(profile_data.get("money_mult", 1.0))))
+	enemy.scale = Vector2.ONE * float(profile_data.get("scale", 1.0 if !is_boss else 1.24))
+	enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
+	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
+	enemy.configure_profile(configured_profile)
+	enemy.set_target(player)
+	var exp_drop: int = int(profile_data.get("exp_drop", 20))
+	var enemy_name: String = String(profile_data.get("name", "Địch"))
+	enemy.defeated.connect(func(money_drop: int) -> void:
+		run_manager.add_money(money_drop)
+		progression.gain_weapon_mastery(1)
+		var leveled_up: int = progression.gain_character_exp(exp_drop)
+		if leveled_up > 0:
+			_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.6)
+		elif is_boss:
+			_show_top_notice("👑 Hạ %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.9)
+		else:
+			_show_top_notice("⚔️ Hạ %s +%dk" % [enemy_name, money_drop], 0.8)
+		_update_hud()
+		_hub_turn_two_alive = maxi(0, _hub_turn_two_alive - 1)
+		_show_hub_turn_two_counter_notice(false)
+		if _hub_turn_two_active:
+			if _hub_turn_two_phase == 1 and !_hub_turn_two_boss_deployed and _hub_turn_two_alive <= 0:
+				_trigger_hub_turn_two_harbor_boss_phase()
+			elif _hub_turn_two_phase == 2 and _hub_turn_two_alive <= 0:
+				_hub_turn_two_active = false
+				_hub_turn_two_completed = true
+				_hub_turn_two_phase = 3
+				_hub_turn_two_spawned_total = 0
+				_hub_turn_two_wait_elapsed = 0.0
+				if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+					hub_world.call("end_npc_emergency_evacuation", 1.25)
+				_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
+				_save_game(false)
+	)
+	entities.add_child(enemy)
+	_hub_turn_two_alive += 1
+	_hub_turn_two_spawned_total += 1
+
+
+func _show_hub_turn_two_counter_notice(force_long: bool = false) -> void:
+	if !_hub_turn_two_active:
+		return
+	if _hub_turn_two_spawned_total <= 0:
+		return
+	var counter_text: String = "📢 Chợ Chiều Turn 2: Quái xuất hiện %d | Còn lại %d" % [_hub_turn_two_spawned_total, _hub_turn_two_alive]
+	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
 
 
 func _clear_enemies() -> void:

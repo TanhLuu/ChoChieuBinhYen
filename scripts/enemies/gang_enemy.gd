@@ -47,6 +47,9 @@ var _attack_pose_time: float = 0.18
 var _attack_pose_until: float = 0.0
 var _name_tag: Label
 var _vfx_particles: CPUParticles2D
+var _health_bar_bg: ColorRect
+var _health_bar_fill: ColorRect
+var _show_health_bar: bool = false
 var profile_texture: Texture2D
 var _attack_pose_tween: Tween
 
@@ -58,7 +61,9 @@ func _ready() -> void:
 	add_to_group("enemy")
 	_ensure_name_tag()
 	_ensure_skill_particles()
+	_ensure_health_bar()
 	_apply_profile_visuals()
+	_update_health_bar()
 	if !(self is BossEnemy):
 		_start_idle_animation()
 
@@ -169,6 +174,7 @@ func configure_profile(profile: Dictionary) -> void:
 	_attack_vfx_arc_deg = clampf(float(profile.get("attack_vfx_arc_deg", _attack_vfx_arc_deg)), 28.0, 110.0)
 	_attack_vfx_scale = clampf(float(profile.get("attack_vfx_scale", _attack_vfx_scale)), 0.75, 1.7)
 	_attack_pose_time = clampf(float(profile.get("attack_pose_time", _attack_pose_time)), 0.10, 0.34)
+	_show_health_bar = bool(profile.get("show_hp_bar", false))
 	skill_color = profile.get("color", skill_color)
 	if is_boss:
 		if !is_in_group("boss_enemy"):
@@ -178,6 +184,7 @@ func configure_profile(profile: Dictionary) -> void:
 			remove_from_group("boss_enemy")
 	if is_inside_tree():
 		_apply_profile_visuals()
+		_update_health_bar()
 		_update_sprite_frame(0.0)
 		if !(self is BossEnemy):
 			if _last_moving:
@@ -193,6 +200,7 @@ func take_damage(amount: float) -> void:
 	if _guard_timer > 0.0:
 		incoming *= 0.5
 	hp = maxf(0.0, hp - incoming)
+	_update_health_bar()
 	if hp <= 0.0:
 		if is_boss:
 			AudioManager.play_sfx("boss_death")
@@ -402,6 +410,7 @@ func _apply_profile_visuals() -> void:
 	if _vfx_particles != null:
 		_vfx_particles.color = skill_color.lightened(0.15)
 		_vfx_particles.amount = 10 if !is_boss else 16
+	_update_health_bar_style()
 
 
 func _update_sprite_frame(delta: float) -> void:
@@ -541,6 +550,53 @@ func _ensure_skill_particles() -> void:
 	_vfx_particles.scale_amount_max = 1.6
 	_vfx_particles.spread = 180.0
 	add_child(_vfx_particles)
+
+
+func _ensure_health_bar() -> void:
+	if _health_bar_bg != null and _health_bar_fill != null:
+		return
+	_health_bar_bg = ColorRect.new()
+	_health_bar_bg.size = Vector2(70.0, 7.0)
+	_health_bar_bg.position = Vector2(-35.0, -58.0)
+	_health_bar_bg.color = Color(0.06, 0.08, 0.12, 0.82)
+	_health_bar_bg.z_index = 7
+	add_child(_health_bar_bg)
+
+	_health_bar_fill = ColorRect.new()
+	_health_bar_fill.position = Vector2(1.0, 1.0)
+	_health_bar_fill.size = Vector2(68.0, 5.0)
+	_health_bar_fill.color = Color(0.35, 0.9, 0.45, 0.95)
+	_health_bar_bg.add_child(_health_bar_fill)
+
+
+func _update_health_bar_style() -> void:
+	if _health_bar_bg == null or _health_bar_fill == null:
+		return
+	var width: float = 84.0 if is_boss else 70.0
+	var height: float = 8.0 if is_boss else 7.0
+	var y_offset: float = -74.0 if is_boss else -58.0
+	_health_bar_bg.size = Vector2(width, height)
+	_health_bar_bg.position = Vector2(-width * 0.5, y_offset)
+	var inner_w: float = maxf(2.0, width - 2.0)
+	var inner_h: float = maxf(2.0, height - 2.0)
+	_health_bar_fill.position = Vector2(1.0, 1.0)
+	_health_bar_fill.size = Vector2(inner_w, inner_h)
+	if is_boss:
+		_health_bar_fill.color = Color(0.95, 0.28, 0.24, 0.96)
+	else:
+		_health_bar_fill.color = Color(0.35, 0.9, 0.45, 0.95)
+
+
+func _update_health_bar() -> void:
+	if _health_bar_bg == null or _health_bar_fill == null:
+		return
+	if !_show_health_bar:
+		_health_bar_bg.visible = false
+		return
+	_health_bar_bg.visible = hp > 0.0
+	var ratio: float = clampf(hp / maxf(1.0, hp_max), 0.0, 1.0)
+	var full_w: float = maxf(2.0, _health_bar_bg.size.x - 2.0)
+	_health_bar_fill.size.x = maxf(2.0, full_w * ratio)
 
 
 func _resolve_role_texture() -> Texture2D:

@@ -19,6 +19,10 @@ const TEA_SHOP_TEX := preload("res://assets/art/hub/tea_shop_custom.svg")
 const STALL_MEAT_TEX := preload("res://assets/art/hub/stall_meat_custom.svg")
 const STALL_VEGGIE_TEX := preload("res://assets/art/hub/stall_veggie_custom.svg")
 const STALL_GROCERY_TEX := preload("res://assets/art/hub/stall_grocery_custom.svg")
+const STALL_MEAT_COLLAPSED_TEX := preload("res://assets/art/hub/stall_meat_collapsed.svg")
+const STALL_VEGGIE_COLLAPSED_TEX := preload("res://assets/art/hub/stall_veggie_collapsed.svg")
+const TEA_SHOP_COLLAPSED_TEX := preload("res://assets/art/hub/tea_shop_collapsed.svg")
+const STALL_GROCERY_COLLAPSED_TEX := preload("res://assets/art/hub/stall_grocery_collapsed.svg")
 const PORTAL_DOOR_TEX := preload("res://assets/art/hub/portal_door_original.svg")
 const NPC_VENDOR_TEX := preload("res://assets/art/hub/npc_vendor.svg")
 const NPC_OLDMAN_TEX := preload("res://assets/art/hub/npc_oldman.svg")
@@ -91,11 +95,17 @@ const ROAD_LANE_TOP_Y: float = 670.0
 const ROAD_LANE_BOTTOM_Y: float = 748.0
 const NPC_PANIC_RUN_SPEED: float = 310.0
 const NPC_PANIC_RESTORE_STAGGER: float = 0.07
+const STALL_HP_BASE: float = 280.0
+const STALL_HP_TURN_ONE_MULT: float = 1.0
+const STALL_HP_TURN_TWO_MULT: float = 1.35
 var _ambient_monologue_cooldown: float = 3.0
 var _npc_chat_cooldown: float = 8.0
 var _vi_font: Font
 var _vi_bold_font: Font
 var _show_gate_prompt: bool = false
+var _stall_defense_by_name: Dictionary = {}
+var _stall_target_to_name: Dictionary = {}
+var _stall_hp_turn_mult: float = STALL_HP_TURN_ONE_MULT
 var _pond_rects: Array[Rect2] = [
 	Rect2(830, 980, 560, 250)
 ]
@@ -191,10 +201,100 @@ func get_gate_point() -> Vector2:
 
 func get_near_stall(point: Vector2) -> String:
 	for stall_name in _stall_rects.keys():
+		if is_stall_destroyed(String(stall_name)):
+			continue
 		var rect: Rect2 = _stall_rects[stall_name] as Rect2
 		if rect.grow(50.0).has_point(point):
 			return stall_name
 	return ""
+
+
+func is_stall_destroyed(stall_name: String) -> bool:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if state_variant is Dictionary:
+		var state: Dictionary = state_variant as Dictionary
+		return bool(state.get("destroyed", false))
+	return false
+
+
+func has_alive_stalls() -> bool:
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if !bool(state.get("destroyed", false)):
+			return true
+	return false
+
+
+func get_total_combat_stall_count() -> int:
+	return _stall_defense_by_name.size()
+
+
+func get_intact_stall_count() -> int:
+	var alive: int = 0
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if !bool(state.get("destroyed", false)):
+			alive += 1
+	return alive
+
+
+func reset_stall_defense_state() -> void:
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		_reset_stall_state(stall_name)
+
+
+func set_stall_turn_profile(turn_index: int) -> void:
+	_stall_hp_turn_mult = STALL_HP_TURN_TWO_MULT if turn_index >= 2 else STALL_HP_TURN_ONE_MULT
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		_reset_stall_state(stall_name)
+
+
+func get_alive_stall_targets() -> Array[Node2D]:
+	var targets: Array[Node2D] = []
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var target: Node2D = state.get("target") as Node2D
+		if target != null and is_instance_valid(target):
+			targets.append(target)
+	return targets
+
+
+func get_nearest_alive_stall_target(from_position: Vector2) -> Node2D:
+	var nearest_target: Node2D
+	var nearest_dist_sq: float = INF
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var target: Node2D = state.get("target") as Node2D
+		if target == null or !is_instance_valid(target):
+			continue
+		var dist_sq: float = from_position.distance_squared_to(target.global_position)
+		if dist_sq < nearest_dist_sq:
+			nearest_dist_sq = dist_sq
+			nearest_target = target
+	return nearest_target
+
+
+func damage_stall_target(target: Node2D, amount: float) -> bool:
+	if target == null or !is_instance_valid(target):
+		return false
+	var stall_name: String = String(_stall_target_to_name.get(target.get_instance_id(), ""))
+	if stall_name.is_empty():
+		return false
+	return _damage_stall_by_name(stall_name, amount)
 
 
 func get_near_npc_dialog_data(point: Vector2) -> Dictionary:
@@ -383,6 +483,8 @@ func _build_visuals() -> void:
 	_npc_panic_active = false
 	_npc_panic_states.clear()
 	_npc_restore_timer = -1.0
+	_stall_defense_by_name.clear()
+	_stall_target_to_name.clear()
 
 	_add_modern_rustic_ground_props()
 
@@ -1060,6 +1162,7 @@ func _add_stall_image(stall_name: String, texture: Texture2D, fit_ratio: float, 
 	sprite.scale = Vector2(scale_x, scale_y)
 	sprite.z_index = 3
 	_decor_root.add_child(sprite)
+	_register_combat_stall(stall_name, rect, sprite)
 
 	match stall_name:
 		"sap_thit":
@@ -1070,6 +1173,206 @@ func _add_stall_image(stall_name: String, texture: Texture2D, fit_ratio: float, 
 			_add_tea_stall_text(sprite)
 		"tap_hoa":
 			_add_grocery_stall_text(sprite)
+
+
+func _register_combat_stall(stall_name: String, rect: Rect2, sprite: Sprite2D) -> void:
+	if sprite == null or !is_instance_valid(sprite):
+		return
+
+	var target := Node2D.new()
+	target.name = "%sTarget" % stall_name
+	target.global_position = _get_stall_target_position(rect)
+	target.z_index = 2
+	_decor_root.add_child(target)
+
+	var bar_bg := ColorRect.new()
+	bar_bg.size = Vector2(maxf(62.0, rect.size.x * 0.42), 9.0)
+	bar_bg.position = target.global_position + Vector2(-bar_bg.size.x * 0.5, -rect.size.y * 0.56)
+	bar_bg.color = Color(0.05, 0.06, 0.1, 0.86)
+	bar_bg.z_index = 8
+	_decor_root.add_child(bar_bg)
+
+	var bar_fill := ColorRect.new()
+	bar_fill.position = Vector2(1.0, 1.0)
+	bar_fill.size = Vector2(maxf(2.0, bar_bg.size.x - 2.0), maxf(2.0, bar_bg.size.y - 2.0))
+	bar_fill.color = Color(0.35, 0.9, 0.44, 0.95)
+	bar_bg.add_child(bar_fill)
+
+	var max_hp: float = (STALL_HP_BASE + rect.size.x * 0.32) * _stall_hp_turn_mult
+	var collapsed_texture: Texture2D = _get_stall_collapsed_texture(stall_name)
+	_stall_defense_by_name[stall_name] = {
+		"rect": rect,
+		"max_hp": max_hp,
+		"hp": max_hp,
+		"destroyed": false,
+		"target": target,
+		"sprite": sprite,
+		"normal_texture": sprite.texture,
+		"collapsed_texture": collapsed_texture,
+		"bar_bg": bar_bg,
+		"bar_fill": bar_fill
+	}
+	_stall_target_to_name[target.get_instance_id()] = stall_name
+
+
+func _get_stall_collapsed_texture(stall_name: String) -> Texture2D:
+	match stall_name:
+		"sap_thit":
+			return STALL_MEAT_COLLAPSED_TEX
+		"sap_rau":
+			return STALL_VEGGIE_COLLAPSED_TEX
+		"quan_tra":
+			return TEA_SHOP_COLLAPSED_TEX
+		"tap_hoa":
+			return STALL_GROCERY_COLLAPSED_TEX
+		_:
+			return null
+
+
+func _reset_stall_state(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var rect: Rect2 = state.get("rect") as Rect2
+	if rect.size == Vector2.ZERO:
+		var rect_variant: Variant = _stall_rects.get(stall_name, Rect2())
+		if rect_variant is Rect2:
+			rect = rect_variant as Rect2
+	state["rect"] = rect
+
+	var max_hp: float = (STALL_HP_BASE + rect.size.x * 0.32) * _stall_hp_turn_mult
+	state["max_hp"] = max_hp
+	state["hp"] = max_hp
+	state["destroyed"] = false
+
+	var target: Node2D = state.get("target") as Node2D
+	if target == null or !is_instance_valid(target):
+		target = Node2D.new()
+		target.name = "%sTarget" % stall_name
+		target.z_index = 2
+		_decor_root.add_child(target)
+	state["target"] = target
+	target.global_position = _get_stall_target_position(rect)
+	_stall_target_to_name[target.get_instance_id()] = stall_name
+
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite != null and is_instance_valid(sprite):
+		var normal_texture: Texture2D = state.get("normal_texture") as Texture2D
+		if normal_texture != null:
+			sprite.texture = normal_texture
+		sprite.rotation = 0.0
+		sprite.scale.y = absf(sprite.scale.y)
+		sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
+	if bar_bg != null and is_instance_valid(bar_bg):
+		bar_bg.position = target.global_position + Vector2(-bar_bg.size.x * 0.5, -rect.size.y * 0.56)
+
+	_update_stall_bar(stall_name)
+	_stall_defense_by_name[stall_name] = state
+
+
+func _get_stall_target_position(rect: Rect2) -> Vector2:
+	# Place target in front of the stall collider so enemies can hit from outside.
+	return rect.get_center() + Vector2(0.0, rect.size.y * 0.66)
+
+
+func _damage_stall_by_name(stall_name: String, amount: float) -> bool:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return false
+	var state: Dictionary = state_variant as Dictionary
+	if bool(state.get("destroyed", false)):
+		return false
+
+	var damage: float = maxf(1.0, amount)
+	var hp: float = maxf(0.0, float(state.get("hp", 0.0)) - damage)
+	state["hp"] = hp
+	_stall_defense_by_name[stall_name] = state
+	_flash_stall_hit(stall_name)
+	_update_stall_bar(stall_name)
+
+	if hp <= 0.0:
+		_collapse_stall(stall_name)
+		return true
+	return false
+
+
+func _flash_stall_hit(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite == null or !is_instance_valid(sprite):
+		return
+	if bool(state.get("destroyed", false)):
+		return
+
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "modulate", Color(1.3, 0.76, 0.76, 1.0), 0.06)
+	tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.12)
+
+
+func _update_stall_bar(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
+	var bar_fill: ColorRect = state.get("bar_fill") as ColorRect
+	if bar_bg == null or bar_fill == null:
+		return
+
+	var destroyed: bool = bool(state.get("destroyed", false))
+	bar_bg.visible = !destroyed
+	if destroyed:
+		return
+
+	var hp: float = float(state.get("hp", 0.0))
+	var max_hp: float = maxf(1.0, float(state.get("max_hp", STALL_HP_BASE)))
+	var ratio: float = clampf(hp / max_hp, 0.0, 1.0)
+	var full_w: float = maxf(2.0, bar_bg.size.x - 2.0)
+	bar_fill.size.x = maxf(2.0, full_w * ratio)
+	if ratio > 0.6:
+		bar_fill.color = Color(0.35, 0.9, 0.44, 0.95)
+	elif ratio > 0.3:
+		bar_fill.color = Color(0.93, 0.76, 0.28, 0.95)
+	else:
+		bar_fill.color = Color(0.92, 0.28, 0.24, 0.96)
+
+
+func _collapse_stall(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	if bool(state.get("destroyed", false)):
+		return
+
+	state["destroyed"] = true
+	state["hp"] = 0.0
+	var target: Node2D = state.get("target") as Node2D
+	if target != null and is_instance_valid(target):
+		_stall_target_to_name.erase(target.get_instance_id())
+		target.queue_free()
+	state["target"] = null
+
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite != null and is_instance_valid(sprite):
+		var collapsed_texture: Texture2D = state.get("collapsed_texture") as Texture2D
+		if collapsed_texture != null:
+			sprite.texture = collapsed_texture
+		var collapse_tween: Tween = create_tween()
+		collapse_tween.set_trans(Tween.TRANS_BOUNCE)
+		collapse_tween.set_ease(Tween.EASE_OUT)
+		collapse_tween.tween_property(sprite, "position:y", sprite.position.y + 12.0, 0.15)
+		collapse_tween.parallel().tween_property(sprite, "rotation", deg_to_rad(randf_range(-3.0, 3.0)), 0.15)
+		collapse_tween.parallel().tween_property(sprite, "modulate", Color(0.85, 0.85, 0.85, 0.9), 0.2)
+
+	_stall_defense_by_name[stall_name] = state
+	_update_stall_bar(stall_name)
 
 
 func _add_meat_stall_text(sprite: Sprite2D) -> void:

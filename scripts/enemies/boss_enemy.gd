@@ -86,6 +86,8 @@ func configure_profile(profile: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _process_objective_mode(delta):
+		return
 	if _player_style:
 		_physics_player_style(delta)
 		return

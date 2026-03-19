@@ -122,6 +122,7 @@ var _hub_turn_two_phase: int = 0
 var _hub_turn_two_alive: int = 0
 var _hub_turn_two_spawned_total: int = 0
 var _hub_turn_two_wait_elapsed: float = 0.0
+var _hub_enemy_stall_retarget_cd: float = 0.0
 var _victory_overlay: Panel = null
 var _hub_death_overlay: Panel = null
 var _darkworld_defeat_overlay: Panel = null
@@ -910,15 +911,17 @@ func _process(delta: float) -> void:
 				var turn_two_left: int = maxi(0, int(ceili(HUB_TURN_TWO_DELAY_SECONDS - _hub_turn_two_wait_elapsed)))
 				hub_turn_countdown_hint = "   ⏳ Turn 2: %ds" % turn_two_left
 		if _hub_turn_one_active or _hub_turn_two_active:
+			_refresh_hub_enemy_stall_objectives(delta)
 			var counter_suffix: String = ""
+			var stall_suffix: String = _get_hub_stall_counter_text()
 			if _hub_turn_one_active:
-				counter_suffix = " [Xuất hiện: %d | Còn: %d]" % [_hub_turn_one_spawned_total, _hub_turn_one_alive]
+				counter_suffix = " [Xuất hiện: %d | Còn: %d%s]" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, stall_suffix]
 				if _hub_turn_one_phase == 1:
 					_set_hint_text("🚨 Turn 1: Quái Khu tự trị đang tràn vào công viên, hạ hết để sống sót!" + counter_suffix)
 				else:
 					_set_hint_text("🚗 Boss Phi Bàn từ Sòng Bài đã đổ bộ bằng xe, tiêu diệt hắn!" + counter_suffix)
 			else:
-				counter_suffix = " [Xuất hiện: %d | Còn: %d]" % [_hub_turn_two_spawned_total, _hub_turn_two_alive]
+				counter_suffix = " [Xuất hiện: %d | Còn: %d%s]" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, stall_suffix]
 				if _hub_turn_two_phase == 1:
 					_set_hint_text("🚧 Turn 2: Địch Kho Hàng tràn xuống Chợ Chiều, giữ vững vị trí!" + counter_suffix)
 				else:
@@ -1272,6 +1275,8 @@ func _maybe_start_hub_turn_one_event() -> void:
 	_hub_turn_one_alive = 0
 	_hub_turn_one_spawned_total = 0
 	_hub_turn_one_wait_elapsed = HUB_TURN_ONE_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("set_stall_turn_profile"):
+		hub_world.call("set_stall_turn_profile", 1)
 	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
 		hub_world.call("start_npc_emergency_evacuation", "Boss và quái vừa tràn vào")
 	_show_top_notice("🚨 Turn 1: Đàn em Khu tự trị tràn vào công viên!", 2.0)
@@ -1560,6 +1565,58 @@ func _spawn_hub_car_impact_wave(center: Vector2, tint: Color) -> void:
 	)
 
 
+func _assign_enemy_hub_stall_objective(enemy: GangEnemy, is_boss: bool) -> void:
+	if enemy == null or hub_world == null:
+		return
+	if !hub_world.has_method("get_nearest_alive_stall_target"):
+		return
+	if !enemy.has_method("set_stall_objective"):
+		return
+	var target_variant: Variant = hub_world.call("get_nearest_alive_stall_target", enemy.global_position)
+	if !(target_variant is Node2D):
+		return
+	var target: Node2D = target_variant as Node2D
+	if target == null:
+		return
+	var damage_mult: float = 3.4 if is_boss else 2.1
+	enemy.call("set_stall_objective", target, hub_world, damage_mult, 120.0 if is_boss else 94.0)
+
+
+func _refresh_hub_enemy_stall_objectives(delta: float) -> void:
+	if run_manager == null or run_manager.current_world != "hub":
+		return
+	if hub_world == null or entities == null:
+		return
+	if !hub_world.has_method("has_alive_stalls"):
+		return
+
+	_hub_enemy_stall_retarget_cd = maxf(0.0, _hub_enemy_stall_retarget_cd - delta)
+	if _hub_enemy_stall_retarget_cd > 0.0:
+		return
+	_hub_enemy_stall_retarget_cd = 0.35
+
+	if !bool(hub_world.call("has_alive_stalls")):
+		return
+
+	for child in entities.get_children():
+		if !(child is GangEnemy):
+			continue
+		var enemy := child as GangEnemy
+		_assign_enemy_hub_stall_objective(enemy, bool(enemy.is_boss))
+
+
+func _get_hub_stall_counter_text() -> String:
+	if hub_world == null:
+		return ""
+	if !hub_world.has_method("get_intact_stall_count") or !hub_world.has_method("get_total_combat_stall_count"):
+		return ""
+	var intact: int = int(hub_world.call("get_intact_stall_count"))
+	var total: int = int(hub_world.call("get_total_combat_stall_count"))
+	if total <= 0:
+		return ""
+	return " | Sạp còn %d/%d" % [intact, total]
+
+
 func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
 	if player == null:
 		return
@@ -1577,6 +1634,7 @@ func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool)
 	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
 	enemy.configure_profile(configured_profile)
 	enemy.set_target(player)
+	_assign_enemy_hub_stall_objective(enemy, is_boss)
 	var exp_drop: int = int(profile_data.get("exp_drop", 16))
 	var enemy_name: String = String(profile_data.get("name", "Địch"))
 	enemy.defeated.connect(func(money_drop: int) -> void:
@@ -1618,7 +1676,7 @@ func _show_hub_turn_one_counter_notice(force_long: bool = false) -> void:
 		return
 	if _hub_turn_one_spawned_total <= 0:
 		return
-	var counter_text: String = "📢 Chợ Chiều: Quái xuất hiện %d | Còn lại %d" % [_hub_turn_one_spawned_total, _hub_turn_one_alive]
+	var counter_text: String = "📢 Chợ Chiều: Quái xuất hiện %d | Còn lại %d%s" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, _get_hub_stall_counter_text()]
 	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
 
 
@@ -1641,6 +1699,8 @@ func _maybe_start_hub_turn_two_event() -> void:
 	_hub_turn_two_alive = 0
 	_hub_turn_two_spawned_total = 0
 	_hub_turn_two_wait_elapsed = HUB_TURN_TWO_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("set_stall_turn_profile"):
+		hub_world.call("set_stall_turn_profile", 2)
 	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
 		hub_world.call("start_npc_emergency_evacuation", "Địch Kho Hàng kéo đến")
 	_show_top_notice("🚧 Turn 2: Quân Kho Hàng kéo đến Chợ Chiều!", 2.0)
@@ -1912,6 +1972,7 @@ func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool)
 	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
 	enemy.configure_profile(configured_profile)
 	enemy.set_target(player)
+	_assign_enemy_hub_stall_objective(enemy, is_boss)
 	var exp_drop: int = int(profile_data.get("exp_drop", 20))
 	var enemy_name: String = String(profile_data.get("name", "Địch"))
 	enemy.defeated.connect(func(money_drop: int) -> void:
@@ -1951,7 +2012,7 @@ func _show_hub_turn_two_counter_notice(force_long: bool = false) -> void:
 		return
 	if _hub_turn_two_spawned_total <= 0:
 		return
-	var counter_text: String = "📢 Chợ Chiều Turn 2: Quái xuất hiện %d | Còn lại %d" % [_hub_turn_two_spawned_total, _hub_turn_two_alive]
+	var counter_text: String = "📢 Chợ Chiều Turn 2: Quái xuất hiện %d | Còn lại %d%s" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, _get_hub_stall_counter_text()]
 	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
 
 

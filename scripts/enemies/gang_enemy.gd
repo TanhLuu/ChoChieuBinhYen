@@ -50,6 +50,10 @@ var _vfx_particles: CPUParticles2D
 var _health_bar_bg: ColorRect
 var _health_bar_fill: ColorRect
 var _show_health_bar: bool = false
+var _stall_target: Node2D
+var _stall_world_ref: Node
+var _stall_damage_mult: float = 1.0
+var _stall_attack_range: float = 52.0
 var profile_texture: Texture2D
 var _attack_pose_tween: Tween
 
@@ -77,6 +81,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		move_and_slide()
 		_update_sprite_frame(delta)
+		return
+
+	if _process_objective_mode(delta):
 		return
 
 	_frenzy_timer = maxf(0.0, _frenzy_timer - delta)
@@ -142,6 +149,18 @@ func _physics_process(delta: float) -> void:
 
 func set_target(value: DeskversePlayer) -> void:
 	target = value
+
+
+func set_stall_objective(objective_target: Node2D, world_ref: Node, damage_mult: float = 1.0, attack_range: float = 52.0) -> void:
+	_stall_target = objective_target
+	_stall_world_ref = world_ref
+	_stall_damage_mult = clampf(damage_mult, 0.35, 4.0)
+	_stall_attack_range = clampf(attack_range, 28.0, 160.0)
+
+
+func clear_stall_objective() -> void:
+	_stall_target = null
+	_stall_world_ref = null
 
 
 func configure_profile(profile: Dictionary) -> void:
@@ -345,6 +364,72 @@ func _apply_damage_to_player(amount: float, true_damage: bool = false) -> void:
 		target.take_true_damage(final_damage)
 	else:
 		target.take_damage(final_damage)
+
+
+func _process_objective_mode(delta: float) -> bool:
+	var objective: Node2D = _resolve_objective_target()
+	if objective == null:
+		return false
+
+	var to_target: Vector2 = objective.global_position - global_position
+	var dist: float = to_target.length()
+	if dist > _stall_attack_range:
+		velocity = to_target.normalized() * move_speed * (1.06 if !is_boss else 0.92)
+	else:
+		velocity = Vector2.ZERO
+
+	# Keep enemy spacing while they focus stalls.
+	var separation_force := Vector2.ZERO
+	for other_node in get_tree().get_nodes_in_group("enemy"):
+		if other_node == self or !(other_node is GangEnemy):
+			continue
+		var other := other_node as GangEnemy
+		var diff: Vector2 = global_position - other.global_position
+		var spacing: float = diff.length()
+		if spacing > 0.1 and spacing < 34.0:
+			separation_force += diff.normalized() * (34.0 - spacing) * 1.9
+	velocity += separation_force
+
+	move_and_slide()
+	sprite.flip_h = velocity.x < 0.0
+	_update_walk_animation()
+	_update_sprite_frame(delta)
+
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	if dist <= _stall_attack_range and _attack_cd <= 0.0:
+		_do_objective_attack()
+		_attack_cd = 0.52 if !is_boss else 0.42
+	return true
+
+
+func _resolve_objective_target() -> Node2D:
+	if _stall_target != null and is_instance_valid(_stall_target):
+		return _stall_target
+	if _stall_world_ref == null or !is_instance_valid(_stall_world_ref):
+		return null
+	if !_stall_world_ref.has_method("get_nearest_alive_stall_target"):
+		return null
+	var resolved: Variant = _stall_world_ref.call("get_nearest_alive_stall_target", global_position)
+	if resolved is Node2D:
+		_stall_target = resolved as Node2D
+		return _stall_target
+	return null
+
+
+func _do_objective_attack() -> void:
+	var objective: Node2D = _resolve_objective_target()
+	if objective == null:
+		return
+	if _stall_world_ref == null or !is_instance_valid(_stall_world_ref):
+		return
+	if !_stall_world_ref.has_method("damage_stall_target"):
+		return
+
+	_play_attack_pose()
+	_play_attack_vfx()
+	var base_damage: float = contact_damage * (1.2 if is_boss else 0.95)
+	var damage_value: float = maxf(1.0, base_damage * _stall_damage_mult)
+	_stall_world_ref.call("damage_stall_target", objective, damage_value)
 
 
 func _update_walk_animation() -> void:

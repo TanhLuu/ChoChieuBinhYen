@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#3E2723" flood-opacity="0.2"/>
+    </filter>
+    <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#3E2723" flood-opacity="0.15"/>
+    </filter>
+
+    <linearGradient id="woodLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E1B17A"/>
+      <stop offset="100%" stop-color="#CE965B"/>
+    </linearGradient>
+    <linearGradient id="bamboo" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C5E1A5"/>
+      <stop offset="50%" stop-color="#AED6F1"/> <stop offset="100%" stop-color="#9CCC65"/>
+    </linearGradient>
+    <linearGradient id="thatch" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F4D03F"/>
+      <stop offset="100%" stop-color="#D4AC0D"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .outline { stroke: #3E2723; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .thin-line { stroke: #3E2723; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <g id="ground-mat">
+    <path d="M 180 545 L 620 545 L 560 470 L 240 470 Z" fill="#DEB887" class="outline" filter="url(#shadow)"/>
+    <path d="M 280 470 L 240 545 M 340 470 L 320 545 M 400 470 L 400 545 M 460 470 L 480 545 M 520 470 L 560 545" class="thin-line" opacity="0.4"/>
+    <path d="M 230 490 L 570 490 M 210 515 L 590 515" class="thin-line" opacity="0.4"/>
+  </g>
+
+  <rect x="260" y="160" width="14" height="320" fill="#A67B5B" class="outline"/>
+  <rect x="526" y="160" width="14" height="320" fill="#A67B5B" class="outline"/>
+
+  <g id="shelves" transform="rotate(8, 400, 350) translate(0, 40)" filter="url(#soft-shadow)">
+    <rect x="250" y="295" width="300" height="12" fill="url(#woodLight)" class="outline"/>
+    <rect x="250" y="307" width="300" height="6" fill="#A67B5B" class="outline"/>
+    <rect x="250" y="405" width="300" height="12" fill="url(#woodLight)" class="outline"/>
+    <rect x="250" y="417" width="300" height="6" fill="#A67B5B" class="outline"/>
+  </g>
+
+  <g id="top-shelf-items" transform="rotate(15, 400, 300) translate(20, 60)" filter="url(#soft-shadow)">
+    <g transform="translate(315, 290)">
+      <path d="M -15 -5 C -25 -5 -20 -25 -10 -25 C -5 -25 -5 -5 -15 -5 Z" fill="#D2B4DE" class="outline"/>
+      <path d="M 0 -2 C -10 -2 -5 -22 5 -22 C 10 -22 10 -2 0 -2 Z" fill="#D2B4DE" class="outline"/>
+      <path d="M 15 -5 C 5 -5 10 -25 20 -25 C 25 -25 25 -5 15 -5 Z" fill="#D2B4DE" class="outline"/>
+      <path d="M -10 -25 L -12 -30 M 5 -22 L 3 -27 M 20 -25 L 22 -30" stroke="#7D3C98" stroke-width="2" stroke-linecap="round"/>
+      <path d="M -30 0 L 30 0 L 22 20 L -22 20 Z" fill="#F4D03F" class="outline"/>
+      <ellipse cx="0" cy="0" rx="30" ry="6" fill="#FAD7A1" class="outline"/>
+      <path d="M -20 8 L 20 8 M -15 15 L 15 15" class="thin-line" opacity="0.5"/>
+    </g>
+
+    <g transform="translate(410, 290)">
+      <circle cx="-15" cy="-8" r="10" fill="#D4AC0D" class="outline"/>
+      <ellipse cx="0" cy="-12" rx="12" ry="9" fill="#F1C40F" class="outline"/>
+      <ellipse cx="15" cy="-6" rx="11" ry="8" fill="#D4AC0D" class="outline"/>
+      <circle cx="-5" cy="-2" r="9" fill="#F1C40F" class="outline"/>
+      <circle cx="8" cy="-1" r="9" fill="#F1C40F" class="outline"/>
+      <circle cx="0" cy="-14" r="1" fill="#9C640C"/> <circle cx="4" cy="-10" r="1" fill="#9C640C"/>
+      <circle cx="15" cy="-5" r="1" fill="#9C640C"/> <circle cx="-5" cy="-2" r="1" fill="#9C640C"/>
+      <path d="M -30 0 L 30 0 L 22 20 L -22 20 Z" fill="#E67E22" class="outline"/>
+      <ellipse cx="0" cy="0" rx="30" ry="6" fill="#F39C12" class="outline"/>
+      <path d="M -20 8 L 20 8 M -15 15 L 15 15" class="thin-line" opacity="0.5"/>
+    </g>
+
+    <g transform="translate(495, 290)">
+      <circle cx="-12" cy="-6" r="6" fill="#FAE5D3" class="outline"/>
+      <circle cx="0" cy="-8" r="6" fill="#FAE5D3" class="outline"/>
+      <circle cx="12" cy="-6" r="6" fill="#FAE5D3" class="outline"/>
+      <circle cx="-6" cy="-2" r="6" fill="#FAD7A1" class="outline"/>
+      <circle cx="6" cy="-2" r="6" fill="#FAD7A1" class="outline"/>
+      <path d="M -25 0 L 25 0 L 18 15 L -18 15 Z" fill="#F4D03F" class="outline"/>
+      <ellipse cx="0" cy="0" rx="25" ry="5" fill="#FAD7A1" class="outline"/>
+    </g>
+  </g>
+
+  <g id="bottom-shelf-items" transform="rotate(-5, 400, 400) translate(-10, 30)" filter="url(#soft-shadow)">
+    <g transform="translate(310, 395)">
+      <path d="M -25 0 C -35 -25 -10 -35 -5 -10 Z" fill="#7DCEA0" class="outline"/>
+      <path d="M -10 0 C -15 -30 10 -35 15 -10 Z" fill="#27AE60" class="outline"/>
+      <path d="M 5 0 C 10 -25 30 -30 25 -10 Z" fill="#82E0AA" class="outline"/>
+      <path d="M -15 0 C -5 -20 20 -25 10 0 Z" fill="#2ECC71" class="outline"/>
+      <path d="M -35 0 L 35 0 L 25 25 L -25 25 Z" fill="#F39C12" class="outline"/>
+      <ellipse cx="0" cy="0" rx="35" ry="7" fill="#F5B041" class="outline"/>
+      <path d="M -25 10 L 25 10 M -20 18 L 20 18" class="thin-line" opacity="0.5"/>
+    </g>
+
+    <g transform="translate(400, 395)">
+      <circle cx="-15" cy="-8" r="9" fill="#E74C3C" class="outline"/>
+      <circle cx="0" cy="-12" r="9" fill="#E74C3C" class="outline"/>
+      <circle cx="15" cy="-8" r="9" fill="#E74C3C" class="outline"/>
+      <circle cx="-8" cy="-2" r="10" fill="#C0392B" class="outline"/>
+      <circle cx="8" cy="-2" r="10" fill="#C0392B" class="outline"/>
+      <path d="M -8 -8 L -10 -11 M 8 -8 L 10 -11 M 0 -18 L 0 -21" stroke="#27AE60" stroke-width="2"/>
+      <path d="M -28 0 Q 0 25 28 0 Z" fill="#AED6F1" class="outline"/>
+      <ellipse cx="0" cy="0" rx="28" ry="5" fill="#85C1E9" class="outline"/>
+    </g>
+
+    <g transform="translate(490, 385)">
+      <rect x="-32" y="10" width="10" height="10" fill="#7F8C8D" class="outline"/>
+      <circle cx="-27" cy="8" r="2" fill="#7F8C8D" class="outline"/>
+      <rect x="22" y="12" width="8" height="8" fill="#7F8C8D" class="outline"/>
+      <circle cx="26" cy="10" r="1.5" fill="#7F8C8D" class="outline"/>
+      <path d="M -15 20 L 15 20 L 20 0 L -20 0 Z" fill="#45B39D" class="outline"/>
+      <rect x="-10" y="-12" width="20" height="12" fill="#45B39D" class="outline"/>
+      <circle cx="0" cy="7" r="10" fill="white" class="outline"/>
+      <line x1="0" y1="7" x2="-4" y2="2" stroke="#C0392B" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M -18 -12 L 18 -12 L 10 -20 L -10 -20 Z" fill="#BDC3C7" class="outline"/>
+    </g>
+  </g>
+
+  <g id="ground-items" filter="url(#shadow)">
+    <g transform="translate(265, 470)">
+      <path d="M -25 0 Q -35 -40 -40 -60 Q -25 -30 -15 0 Z" fill="#58D68D" class="thin-line"/>
+      <path d="M -15 0 Q -20 -50 -20 -70 Q -5 -40 -5 0 Z" fill="#2ECC71" class="thin-line"/>
+      <path d="M -5 0 Q -5 -60 0 -80 Q 5 -50 5 0 Z" fill="#27AE60" class="thin-line"/>
+      <path d="M 5 0 Q 20 -50 20 -70 Q 15 -40 15 0 Z" fill="#2ECC71" class="thin-line"/>
+      <path d="M 15 0 Q 35 -40 40 -60 Q 25 -30 25 0 Z" fill="#58D68D" class="thin-line"/>
+      <path d="M -35 0 L 35 0 L 28 50 L -28 50 Z" fill="#E5C094" class="outline"/>
+      <ellipse cx="0" cy="0" rx="35" ry="8" fill="#FAD7A1" class="outline"/>
+      <path d="M -32 15 L 32 15 M -30 30 L 30 30 M -28 40 L 28 40" class="thin-line" opacity="0.5"/>
+      <path d="M -15 5 L -15 45 M 0 5 L 0 45 M 15 5 L 15 45" class="thin-line" opacity="0.3"/>
+    </g>
+
+    <g transform="translate(460, 480)">
+      <path d="M -20 0 C -35 -20 -25 -40 -10 -35 C -5 -35 -15 -10 -20 0 Z" fill="#E67E22" class="outline"/>
+      <path d="M -10 0 C -20 -25 -10 -40 0 -40 C 10 -40 20 -25 10 0 Z" fill="#D35400" class="outline"/>
+      <path d="M 0 0 C -5 -30 5 -42 15 -42 C 25 -42 15 -20 0 0 Z" fill="#E67E22" class="outline"/>
+      <path d="M 5 -40 L 8 -45" stroke="#27AE60" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 15 0 Q 10 -20 18 -30 C 25 -40 35 -30 30 -10 Q 25 0 15 0 Z" fill="#7DCEA0" class="outline"/>
+      <rect x="-35" y="0" width="70" height="40" fill="#D39768" class="outline"/>
+      <rect x="-35" y="0" width="70" height="10" fill="#E1B17A" class="outline"/>
+      <rect x="-35" y="15" width="70" height="10" fill="#E1B17A" class="outline"/>
+      <rect x="-35" y="30" width="70" height="10" fill="#E1B17A" class="outline"/>
+      <circle cx="-30" cy="5" r="1.5" fill="#3E2723"/> <circle cx="30" cy="5" r="1.5" fill="#3E2723"/>
+      <circle cx="-30" cy="20" r="1.5" fill="#3E2723"/> <circle cx="30" cy="20" r="1.5" fill="#3E2723"/>
+      <circle cx="-30" cy="35" r="1.5" fill="#3E2723"/> <circle cx="30" cy="35" r="1.5" fill="#3E2723"/>
+    </g>
+
+    <g transform="translate(540, 500)">
+      <path d="M -20 -5 L -5 -20 L 5 -5 Z" fill="#AF7AC5" class="outline"/>
+      <path d="M 0 -2 L 15 -15 L 25 -2 Z" fill="#9B59B6" class="outline"/>
+      <path d="M -10 5 C -25 -5 -15 -15 0 -5 Z" fill="#8E44AD" class="outline"/>
+      <path d="M 5 5 C -5 -5 10 -15 20 -5 Z" fill="#AF7AC5" class="outline"/>
+      <rect x="-25" y="5" width="50" height="30" fill="#D39768" class="outline"/>
+      <rect x="-25" y="5" width="50" height="10" fill="#E1B17A" class="outline"/>
+      <rect x="-25" y="25" width="50" height="10" fill="#E1B17A" class="outline"/>
+      <circle cx="-20" cy="10" r="1.5" fill="#3E2723"/> <circle cx="20" cy="10" r="1.5" fill="#3E2723"/>
+      <circle cx="-20" cy="30" r="1.5" fill="#3E2723"/> <circle cx="20" cy="30" r="1.5" fill="#3E2723"/>
+    </g>
+  </g>
+
+  <rect x="180" y="150" width="16" height="360" fill="url(#woodLight)" class="outline" filter="url(#shadow)"/>
+  
+  <g transform="translate(580, 150)" filter="url(#shadow)">
+    <rect x="0" y="0" width="16" height="360" fill="url(#bamboo)" class="outline"/>
+    <line x1="0" y1="50" x2="16" y2="52" stroke="#3E2723" stroke-width="2"/>
+    <line x1="0" y1="120" x2="16" y2="122" stroke="#3E2723" stroke-width="2"/>
+    <line x1="0" y1="200" x2="16" y2="202" stroke="#3E2723" stroke-width="2"/>
+    <line x1="0" y1="280" x2="16" y2="282" stroke="#3E2723" stroke-width="2"/>
+    <line x1="0" y1="340" x2="16" y2="342" stroke="#3E2723" stroke-width="2"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <polygon points="180,350 260,330 260,345 180,365" fill="#A9DFBF" class="outline"/>
+    <line x1="220" y1="340" x2="223" y2="355" stroke="#3E2723" stroke-width="1.5"/>
+    <polygon points="580,350 526,330 526,345 580,365" fill="#A9DFBF" class="outline"/>
+    <line x1="550" y1="337" x2="553" y2="352" stroke="#3E2723" stroke-width="1.5"/>
+  </g>
+
+  <g transform="translate(200, 180)" filter="url(#soft-shadow)">
+    <line x1="0" y1="0" x2="0" y2="30" class="thin-line"/>
+    <path d="M 0 20 Q -15 30 -10 50 Q -5 30 0 20 Z" fill="#E74C3C" class="outline"/>
+    <path d="M 0 30 Q 15 40 10 60 Q 5 40 0 30 Z" fill="#C0392B" class="outline"/>
+    <path d="M -5 40 Q -20 50 -15 70 Q -10 50 -5 40 Z" fill="#E74C3C" class="outline"/>
+    <path d="M 5 50 Q 20 60 15 80 Q 10 60 5 50 Z" fill="#C0392B" class="outline"/>
+    <path d="M 0 60 Q -10 75 -5 95 Q 0 75 0 60 Z" fill="#E74C3C" class="outline"/>
+    <circle cx="0" cy="20" r="2" fill="#27AE60"/> <circle cx="0" cy="30" r="2" fill="#27AE60"/>
+    <circle cx="-5" cy="40" r="2" fill="#27AE60"/> <circle cx="5" cy="50" r="2" fill="#27AE60"/>
+    <circle cx="0" cy="60" r="2" fill="#27AE60"/>
+  </g>
+
+  <g transform="translate(620, 180)" filter="url(#soft-shadow)">
+    <line x1="0" y1="-10" x2="0" y2="10" class="thin-line"/>
+    <ellipse cx="0" cy="30" rx="15" ry="25" fill="#E74C3C" class="outline"/>
+    <ellipse cx="0" cy="30" rx="6" ry="25" fill="none" class="thin-line"/>
+    <rect x="-6" y="5" width="12" height="4" fill="#F1C40F" class="outline"/>
+    <rect x="-6" y="51" width="12" height="4" fill="#F1C40F" class="outline"/>
+    <line x1="0" y1="55" x2="0" y2="75" stroke="#E74C3C" stroke-width="2"/>
+    <path d="M 0 65 L -4 75 M 0 65 L 4 75" stroke="#E74C3C" stroke-width="2"/>
+  </g>
+
+  <g id="roof" transform="rotate(-15, 400, 200) translate(-30, 150)" filter="url(#shadow)">
+    <polygon points="120,180 200,60 600,60 680,180" fill="url(#thatch)" class="outline"/>
+    <path d="M 120 180 L 140 160 L 150 185 L 170 165 L 180 185 L 200 170 
+             L 210 185 L 230 170 L 250 185 L 270 170 L 290 185 L 310 170 
+             L 330 185 L 350 170 L 370 185 L 390 170 L 410 185 L 430 170 
+             L 450 185 L 470 170 L 490 185 L 510 170 L 530 185 L 550 170 
+             L 570 185 L 590 170 L 610 185 L 630 170 L 640 185 L 660 160 L 680 180" 
+          fill="url(#thatch)" class="outline"/>
+    <path d="M 160 100 L 140 130 M 180 100 L 160 140 M 240 80 L 220 120 
+             M 550 120 L 530 150 M 600 100 L 580 140 M 630 120 L 610 160" 
+          stroke="#B9770E" stroke-width="2" stroke-linecap="round"/>
+
+    <rect x="195" y="55" width="410" height="12" fill="#BDC3C7" class="outline" rx="3"/>
+    <rect x="200" y="55" width="400" height="4" fill="#ECF0F1"/> </g>
+
+  <g id="signboard" transform="rotate(20, 400, 100) translate(-20, 280)" filter="url(#shadow)">
+    <path d="M 300 120 C 310 115 490 115 500 120 L 500 180 C 490 185 310 185 300 180 Z" fill="#E1B17A" class="outline"/>
+    <path d="M 310 130 Q 400 125 490 135" class="thin-line" opacity="0.3"/>
+    <path d="M 310 170 Q 400 175 490 165" class="thin-line" opacity="0.3"/>
+    <path d="M 330 120 Q 320 140 340 150" fill="none" class="thin-line" opacity="0.2"/>
+    <text x="400" y="165" font-family="'Comic Sans MS', 'Arial Rounded MT Bold', sans-serif" font-weight="bold" font-size="40" fill="#3E2723" text-anchor="middle" letter-spacing="1">SẠP RAU</text>
+  </g>
+
+</svg>

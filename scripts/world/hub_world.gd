@@ -98,6 +98,7 @@ const NPC_PANIC_RESTORE_STAGGER: float = 0.07
 const STALL_HP_BASE: float = 280.0
 const STALL_HP_TURN_ONE_MULT: float = 1.0
 const STALL_HP_TURN_TWO_MULT: float = 1.35
+const STALL_WAIT_REGEN_PER_SEC: float = 5.0
 var _ambient_monologue_cooldown: float = 3.0
 var _npc_chat_cooldown: float = 8.0
 var _vi_font: Font
@@ -209,6 +210,17 @@ func get_near_stall(point: Vector2) -> String:
 	return ""
 
 
+func get_near_destroyed_stall(point: Vector2) -> String:
+	for stall_name in _stall_rects.keys():
+		var stall_key: String = String(stall_name)
+		if !is_stall_destroyed(stall_key):
+			continue
+		var rect: Rect2 = _stall_rects[stall_name] as Rect2
+		if rect.grow(52.0).has_point(point):
+			return stall_key
+	return ""
+
+
 func is_stall_destroyed(stall_name: String) -> bool:
 	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
 	if state_variant is Dictionary:
@@ -248,11 +260,45 @@ func reset_stall_defense_state() -> void:
 		_reset_stall_state(stall_name)
 
 
+func repair_stall(stall_name: String) -> bool:
+	if stall_name.is_empty():
+		return false
+	if !_stall_defense_by_name.has(stall_name):
+		return false
+	if !is_stall_destroyed(stall_name):
+		return false
+	_reset_stall_state(stall_name)
+	return true
+
+
 func set_stall_turn_profile(turn_index: int) -> void:
 	_stall_hp_turn_mult = STALL_HP_TURN_TWO_MULT if turn_index >= 2 else STALL_HP_TURN_ONE_MULT
 	for stall_name_variant in _stall_defense_by_name.keys():
 		var stall_name: String = String(stall_name_variant)
+		if is_stall_destroyed(stall_name):
+			continue
 		_reset_stall_state(stall_name)
+
+
+func tick_stall_passive_regen(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var hp: float = float(state.get("hp", 0.0))
+		var max_hp: float = maxf(1.0, float(state.get("max_hp", STALL_HP_BASE)))
+		if hp >= max_hp:
+			continue
+		hp = minf(max_hp, hp + STALL_WAIT_REGEN_PER_SEC * delta)
+		state["hp"] = hp
+		_stall_defense_by_name[stall_name] = state
+		_update_stall_bar(stall_name)
 
 
 func get_alive_stall_targets() -> Array[Node2D]:
@@ -1187,7 +1233,7 @@ func _register_combat_stall(stall_name: String, rect: Rect2, sprite: Sprite2D) -
 
 	var bar_bg := ColorRect.new()
 	bar_bg.size = Vector2(maxf(62.0, rect.size.x * 0.42), 9.0)
-	bar_bg.position = target.global_position + Vector2(-bar_bg.size.x * 0.5, -rect.size.y * 0.56)
+	bar_bg.position = _get_stall_bar_position(rect, bar_bg.size)
 	bar_bg.color = Color(0.05, 0.06, 0.1, 0.86)
 	bar_bg.z_index = 8
 	_decor_root.add_child(bar_bg)
@@ -1197,6 +1243,15 @@ func _register_combat_stall(stall_name: String, rect: Rect2, sprite: Sprite2D) -
 	bar_fill.size = Vector2(maxf(2.0, bar_bg.size.x - 2.0), maxf(2.0, bar_bg.size.y - 2.0))
 	bar_fill.color = Color(0.35, 0.9, 0.44, 0.95)
 	bar_bg.add_child(bar_fill)
+
+	var hp_label := Label.new()
+	hp_label.size = Vector2(maxf(90.0, rect.size.x * 0.62), 22.0)
+	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hp_label.position = _get_stall_hp_label_position(rect, hp_label.size)
+	hp_label.z_index = 9
+	_apply_vi_label_style(hp_label, 13, Color(0.96, 0.98, 1.0, 1.0), Color(0.05, 0.06, 0.08, 0.96), 2)
+	_decor_root.add_child(hp_label)
 
 	var max_hp: float = (STALL_HP_BASE + rect.size.x * 0.32) * _stall_hp_turn_mult
 	var collapsed_texture: Texture2D = _get_stall_collapsed_texture(stall_name)
@@ -1210,7 +1265,8 @@ func _register_combat_stall(stall_name: String, rect: Rect2, sprite: Sprite2D) -
 		"normal_texture": sprite.texture,
 		"collapsed_texture": collapsed_texture,
 		"bar_bg": bar_bg,
-		"bar_fill": bar_fill
+		"bar_fill": bar_fill,
+		"hp_label": hp_label
 	}
 	_stall_target_to_name[target.get_instance_id()] = stall_name
 
@@ -1267,10 +1323,22 @@ func _reset_stall_state(stall_name: String) -> void:
 
 	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
 	if bar_bg != null and is_instance_valid(bar_bg):
-		bar_bg.position = target.global_position + Vector2(-bar_bg.size.x * 0.5, -rect.size.y * 0.56)
+		bar_bg.position = _get_stall_bar_position(rect, bar_bg.size)
+
+	var hp_label: Label = state.get("hp_label") as Label
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.position = _get_stall_hp_label_position(rect, hp_label.size)
 
 	_update_stall_bar(stall_name)
 	_stall_defense_by_name[stall_name] = state
+
+
+func _get_stall_bar_position(rect: Rect2, bar_size: Vector2) -> Vector2:
+	return Vector2(rect.get_center().x - bar_size.x * 0.5, rect.position.y - bar_size.y - 18.0)
+
+
+func _get_stall_hp_label_position(rect: Rect2, label_size: Vector2) -> Vector2:
+	return Vector2(rect.get_center().x - label_size.x * 0.5, rect.position.y - label_size.y - 8.0)
 
 
 func _get_stall_target_position(rect: Rect2) -> Vector2:
@@ -1322,16 +1390,21 @@ func _update_stall_bar(stall_name: String) -> void:
 	var state: Dictionary = state_variant as Dictionary
 	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
 	var bar_fill: ColorRect = state.get("bar_fill") as ColorRect
+	var hp_label: Label = state.get("hp_label") as Label
 	if bar_bg == null or bar_fill == null:
 		return
 
 	var destroyed: bool = bool(state.get("destroyed", false))
 	bar_bg.visible = !destroyed
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.visible = !destroyed
 	if destroyed:
 		return
 
 	var hp: float = float(state.get("hp", 0.0))
 	var max_hp: float = maxf(1.0, float(state.get("max_hp", STALL_HP_BASE)))
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.text = "HP %d/%d" % [int(round(hp)), int(round(max_hp))]
 	var ratio: float = clampf(hp / max_hp, 0.0, 1.0)
 	var full_w: float = maxf(2.0, bar_bg.size.x - 2.0)
 	bar_fill.size.x = maxf(2.0, full_w * ratio)

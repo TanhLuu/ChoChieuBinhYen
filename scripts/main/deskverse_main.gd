@@ -70,6 +70,8 @@ const HUB_CAR_TRUCK_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehi
 @onready var dino_obstacle: Control = $UI/DinoGamePopup/GameArea/Obstacle
 
 var _settings_popup: Panel = null
+var _stall_repair_confirm_dialog: ConfirmationDialog = null
+var _pending_repair_stall_id: String = ""
 var _chili_types_list: Array = ["ot_bot", "ot_kho", "ot_ngam", "ot_hiem"]
 var _current_chili_index: int = 0
 var _chili_scrolled: bool = false
@@ -266,6 +268,7 @@ const SAVE_VERSION: int = 1
 const AUTO_SAVE_INTERVAL: float = 6.0
 const HUB_TURN_ONE_DELAY_SECONDS: float = 30.0
 const HUB_TURN_TWO_DELAY_SECONDS: float = 90.0
+const HUB_STALL_REPAIR_COST: int = 300
 
 var _auto_save_timer: float = AUTO_SAVE_INTERVAL
 var _is_restoring_save: bool = false
@@ -292,6 +295,7 @@ func _ready() -> void:
 	_on_progression_changed()
 	_update_hud()
 	_setup_settings_popup()
+	_setup_stall_repair_confirm_dialog()
 
 	get_tree().create_timer(1.2).timeout.connect(func(): if player: player.say("Ngủ ngon quá,\nđến lúc vui chơi rồi!", 4.0))
 	_update_bag_panel()
@@ -662,6 +666,10 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var key_event := event as InputEventKey
+	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
+	if _is_stall_repair_confirm_open() and key_event.pressed and !key_event.echo and pressed_e:
+		get_viewport().set_input_as_handled()
+		return
 	if _map_select_open and key_event.pressed and !key_event.echo:
 		if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
 			_close_dark_map_selector()
@@ -682,10 +690,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	if key_event.pressed and !key_event.echo and (key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E):
+	if key_event.pressed and !key_event.echo and pressed_e:
 		_interact_key_just_pressed = true
-
-	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
 	if _butcher_menu_open and key_event.pressed and !key_event.echo and pressed_e:
 		get_viewport().set_input_as_handled()
 		return
@@ -866,6 +872,9 @@ func _process(delta: float) -> void:
 		_last_fit_viewport_width = viewport_width_now
 		_fit_top_cards()
 	_update_top_notice(delta)
+	if _is_stall_repair_confirm_open():
+		_set_hint_text("🛠️ Xác nhận sửa sạp (Enter: đồng ý / Esc: hủy)")
+		return
 
 	if _bag_open:
 		_set_hint_text("🎒 Đang mở ba lô - nhấn TAB để đóng")
@@ -897,6 +906,8 @@ func _process(delta: float) -> void:
 		hub_world.set_gate_prompt_visible(is_near_gate)
 		var hub_turn_countdown_hint: String = ""
 		if !_hub_turn_one_started and !_hub_turn_one_completed:
+			if hub_world != null and hub_world.has_method("tick_stall_passive_regen"):
+				hub_world.call("tick_stall_passive_regen", delta)
 			_hub_turn_one_wait_elapsed += delta
 			if _hub_turn_one_wait_elapsed >= HUB_TURN_ONE_DELAY_SECONDS:
 				_maybe_start_hub_turn_one_event()
@@ -904,6 +915,8 @@ func _process(delta: float) -> void:
 				var turn_one_left: int = maxi(0, int(ceili(HUB_TURN_ONE_DELAY_SECONDS - _hub_turn_one_wait_elapsed)))
 				hub_turn_countdown_hint = "   ⏳ Turn 1: %ds" % turn_one_left
 		elif _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed and !_hub_turn_one_active:
+			if hub_world != null and hub_world.has_method("tick_stall_passive_regen"):
+				hub_world.call("tick_stall_passive_regen", delta)
 			_hub_turn_two_wait_elapsed += delta
 			if _hub_turn_two_wait_elapsed >= HUB_TURN_TWO_DELAY_SECONDS:
 				_maybe_start_hub_turn_two_event()
@@ -932,6 +945,11 @@ func _process(delta: float) -> void:
 				_show_top_notice("Hạ hết địch rồi mới tương tác được!", 0.9)
 			return
 		var hub_hint: String = "🅴 Mở tương tác/Map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ"
+		var destroyed_stall_nearby: String = ""
+		if hub_world != null and hub_world.has_method("get_near_destroyed_stall"):
+			destroyed_stall_nearby = String(hub_world.call("get_near_destroyed_stall", player.global_position))
+		if !destroyed_stall_nearby.is_empty():
+			hub_hint = "🛠️ Sạp bị sập: nhấn E để sửa (-%dk)   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng" % HUB_STALL_REPAIR_COST
 		if !hub_turn_countdown_hint.is_empty():
 			hub_hint += hub_turn_countdown_hint
 		_set_hint_text(hub_hint)
@@ -1281,10 +1299,7 @@ func _maybe_start_hub_turn_one_event() -> void:
 		hub_world.call("start_npc_emergency_evacuation", "Boss và quái vừa tràn vào")
 	_show_top_notice("🚨 Turn 1: Đàn em Khu tự trị tràn vào công viên!", 2.0)
 	_spawn_hub_turn_one_raiders()
-	get_tree().create_timer(5.8).timeout.connect(func() -> void:
-		if _hub_turn_one_active and !_hub_turn_one_boss_deployed and run_manager != null and run_manager.current_world == "hub":
-			_trigger_hub_turn_one_casino_crash_phase()
-	)
+	_trigger_hub_turn_one_casino_crash_phase()
 
 
 func _spawn_hub_turn_one_raiders() -> void:
@@ -1373,74 +1388,71 @@ func _trigger_hub_turn_one_casino_crash_phase() -> void:
 	_spawn_hub_crash_car(HUB_CAR_VAN_TEX, Vector2(860, 640), Vector2(930, 930), 0.95)
 	_spawn_hub_crash_car(HUB_CAR_MPV_TEX, Vector2(1260, 648), Vector2(1210, 918), 0.9)
 	_spawn_hub_crash_car(HUB_CAR_TRUCK_TEX, Vector2(1560, 636), Vector2(1470, 948), 1.05)
-
-	get_tree().create_timer(1.05).timeout.connect(func() -> void:
-		if !_hub_turn_one_active or run_manager == null or run_manager.current_world != "hub":
-			return
-		var casino_wave: Array[Dictionary] = [
-			{
-				"position": Vector2(930, 936),
-				"name": "Vệ sĩ Sòng Bài",
-				"role_id": "song_bai_guard",
-				"skill": "guard",
-				"color": Color(0.28, 0.28, 0.3),
-				"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_bao_ve_idle.svg",
-				"hp_mult": 1.08,
-				"speed_mult": 1.08,
-				"damage_mult": 1.05,
-				"money_mult": 1.05,
-				"exp_drop": 20
-			},
-			{
-				"position": Vector2(1470, 950),
-				"name": "Boss Phi Bàn",
-				"role_id": "boss_casino_king",
-				"skill": "overlord",
-				"color": Color(0.98, 0.82, 0.34),
-				"texture_path": "res://assets/art/darkworld_chars/song_bai_boss_casino_king_idle.svg",
-				"attack_vfx_tint": Color(1.0, 0.84, 0.2, 0.94),
-				"attack_pose_time": 0.16,
-				"is_ranged": true,
-				"anim_style": "sway",
-				"player_style": true,
-				"player_melee_only": false,
-				"player_throw_count": 2,
-				"player_throw_interval": 1.25,
-				"player_prefer_min_dist": 150.0,
-				"player_prefer_max_dist": 260.0,
-				"player_throw_min_dist": 120.0,
-				"player_throw_max_dist": 330.0,
-				"is_boss": true,
-				"scale": 1.26,
-				"boss_damage_min": 8.0,
-				"boss_damage_max": 14.0,
-				"boss_keep_distance": 62.0,
-				"boss_chase_distance": 430.0,
-				"hp_mult": 2.0,
-				"speed_mult": 1.16,
-				"damage_mult": 1.25,
-				"money_mult": 2.4,
-				"exp_drop": 48
-			},
-			{
-				"position": Vector2(1210, 912),
-				"name": "Tay đòi nợ",
-				"role_id": "song_bai_gangster",
-				"skill": "frenzy",
-				"color": Color(0.9, 0.5, 0.3),
-				"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_giang_ho_idle.svg",
-				"hp_mult": 1.14,
-				"speed_mult": 1.15,
-				"damage_mult": 1.1,
-				"money_mult": 1.14,
-				"exp_drop": 22
-			}
-		]
-		for profile_data in casino_wave:
-			_spawn_hub_turn_one_enemy(profile_data, bool(profile_data.get("is_boss", false)))
-		_show_top_notice("👑 Boss Phi Bàn đã nhảy khỏi xe, truy sát người chơi!", 2.2)
-		_show_hub_turn_one_counter_notice(true)
-	)
+	if !_hub_turn_one_active or run_manager == null or run_manager.current_world != "hub":
+		return
+	var casino_wave: Array[Dictionary] = [
+		{
+			"position": Vector2(930, 936),
+			"name": "Vệ sĩ Sòng Bài",
+			"role_id": "song_bai_guard",
+			"skill": "guard",
+			"color": Color(0.28, 0.28, 0.3),
+			"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_bao_ve_idle.svg",
+			"hp_mult": 1.08,
+			"speed_mult": 1.08,
+			"damage_mult": 1.05,
+			"money_mult": 1.05,
+			"exp_drop": 20
+		},
+		{
+			"position": Vector2(1470, 950),
+			"name": "Boss Phi Bàn",
+			"role_id": "boss_casino_king",
+			"skill": "overlord",
+			"color": Color(0.98, 0.82, 0.34),
+			"texture_path": "res://assets/art/darkworld_chars/song_bai_boss_casino_king_idle.svg",
+			"attack_vfx_tint": Color(1.0, 0.84, 0.2, 0.94),
+			"attack_pose_time": 0.16,
+			"is_ranged": true,
+			"anim_style": "sway",
+			"player_style": true,
+			"player_melee_only": false,
+			"player_throw_count": 2,
+			"player_throw_interval": 1.25,
+			"player_prefer_min_dist": 150.0,
+			"player_prefer_max_dist": 260.0,
+			"player_throw_min_dist": 120.0,
+			"player_throw_max_dist": 330.0,
+			"is_boss": true,
+			"scale": 1.26,
+			"boss_damage_min": 8.0,
+			"boss_damage_max": 14.0,
+			"boss_keep_distance": 62.0,
+			"boss_chase_distance": 430.0,
+			"hp_mult": 2.0,
+			"speed_mult": 1.16,
+			"damage_mult": 1.25,
+			"money_mult": 2.4,
+			"exp_drop": 48
+		},
+		{
+			"position": Vector2(1210, 912),
+			"name": "Tay đòi nợ",
+			"role_id": "song_bai_gangster",
+			"skill": "frenzy",
+			"color": Color(0.9, 0.5, 0.3),
+			"texture_path": "res://assets/art/darkworld_chars/song_bai_npc_giang_ho_idle.svg",
+			"hp_mult": 1.14,
+			"speed_mult": 1.15,
+			"damage_mult": 1.1,
+			"money_mult": 1.14,
+			"exp_drop": 22
+		}
+	]
+	for profile_data in casino_wave:
+		_spawn_hub_turn_one_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+	_show_top_notice("👑 Boss Phi Bàn đã nhảy khỏi xe, truy sát người chơi!", 2.2)
+	_show_hub_turn_one_counter_notice(true)
 
 
 func _spawn_hub_crash_car(texture: Texture2D, start_pos: Vector2, end_pos: Vector2, duration: float, style: Dictionary = {}) -> void:
@@ -1650,21 +1662,18 @@ func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool)
 		_update_hud()
 		_hub_turn_one_alive = maxi(0, _hub_turn_one_alive - 1)
 		_show_hub_turn_one_counter_notice(false)
-		if _hub_turn_one_active:
-			if _hub_turn_one_phase == 1 and !_hub_turn_one_boss_deployed and _hub_turn_one_alive <= 0:
-				_trigger_hub_turn_one_casino_crash_phase()
-			elif _hub_turn_one_phase == 2 and _hub_turn_one_alive <= 0:
-				_hub_turn_one_active = false
-				_hub_turn_one_completed = true
-				_hub_turn_one_phase = 3
-				_hub_turn_one_spawned_total = 0
-				_hub_turn_one_wait_elapsed = 0.0
-				_hub_turn_two_wait_elapsed = 0.0
-				if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
-					hub_world.call("end_npc_emergency_evacuation", 1.0)
-				_show_top_notice("✅ Turn 1 hoàn tất: bảo vệ được công viên Chợ Chiều!", 2.2)
-				_show_top_notice("⏳ Turn 2 sẽ đến sau 1m30s: địch Kho Hàng đang tập kết!", 1.9)
-				_save_game(false)
+		if _hub_turn_one_active and _hub_turn_one_alive <= 0:
+			_hub_turn_one_active = false
+			_hub_turn_one_completed = true
+			_hub_turn_one_phase = 3
+			_hub_turn_one_spawned_total = 0
+			_hub_turn_one_wait_elapsed = 0.0
+			_hub_turn_two_wait_elapsed = 0.0
+			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+				hub_world.call("end_npc_emergency_evacuation", 1.0)
+			_show_top_notice("✅ Turn 1 hoàn tất: bảo vệ được công viên Chợ Chiều!", 2.2)
+			_show_top_notice("⏳ Turn 2 sẽ đến sau 1m30s: địch Kho Hàng đang tập kết!", 1.9)
+			_save_game(false)
 	)
 	entities.add_child(enemy)
 	_hub_turn_one_alive += 1
@@ -1705,10 +1714,7 @@ func _maybe_start_hub_turn_two_event() -> void:
 		hub_world.call("start_npc_emergency_evacuation", "Địch Kho Hàng kéo đến")
 	_show_top_notice("🚧 Turn 2: Quân Kho Hàng kéo đến Chợ Chiều!", 2.0)
 	_spawn_hub_turn_two_raiders()
-	get_tree().create_timer(7.0).timeout.connect(func() -> void:
-		if _hub_turn_two_active and !_hub_turn_two_boss_deployed and run_manager != null and run_manager.current_world == "hub":
-			_trigger_hub_turn_two_harbor_boss_phase()
-	)
+	_trigger_hub_turn_two_harbor_boss_phase()
 
 
 func _spawn_hub_turn_two_raiders() -> void:
@@ -1841,11 +1847,9 @@ func _trigger_hub_turn_two_harbor_boss_phase() -> void:
 		"impact_tint": Color(0.72, 0.9, 1.0, 0.64),
 		"car_modulate": Color(0.9, 0.97, 1.0, 1.0)
 	})
-
-	get_tree().create_timer(1.1).timeout.connect(func() -> void:
-		if !_hub_turn_two_active or run_manager == null or run_manager.current_world != "hub":
-			return
-		var harbor_wave: Array[Dictionary] = [
+	if !_hub_turn_two_active or run_manager == null or run_manager.current_world != "hub":
+		return
+	var harbor_wave: Array[Dictionary] = [
 			{
 				"position": Vector2(1260, 916),
 				"name": "Xạ thủ cảng",
@@ -1947,12 +1951,11 @@ func _trigger_hub_turn_two_harbor_boss_phase() -> void:
 				"money_mult": 1.34,
 				"exp_drop": 38
 			}
-		]
-		for profile_data in harbor_wave:
-			_spawn_hub_turn_two_enemy(profile_data, bool(profile_data.get("is_boss", false)))
-		_show_top_notice("⚠️ Song Boss đã đổ bộ: Boss Đen cầm súng + Thuyền Trưởng Bóng Tối!", 2.4)
-		_show_hub_turn_two_counter_notice(true)
-	)
+	]
+	for profile_data in harbor_wave:
+		_spawn_hub_turn_two_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+	_show_top_notice("⚠️ Song Boss đã đổ bộ: Boss Đen cầm súng + Thuyền Trưởng Bóng Tối!", 2.4)
+	_show_hub_turn_two_counter_notice(true)
 
 
 func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
@@ -1988,19 +1991,16 @@ func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool)
 		_update_hud()
 		_hub_turn_two_alive = maxi(0, _hub_turn_two_alive - 1)
 		_show_hub_turn_two_counter_notice(false)
-		if _hub_turn_two_active:
-			if _hub_turn_two_phase == 1 and !_hub_turn_two_boss_deployed and _hub_turn_two_alive <= 0:
-				_trigger_hub_turn_two_harbor_boss_phase()
-			elif _hub_turn_two_phase == 2 and _hub_turn_two_alive <= 0:
-				_hub_turn_two_active = false
-				_hub_turn_two_completed = true
-				_hub_turn_two_phase = 3
-				_hub_turn_two_spawned_total = 0
-				_hub_turn_two_wait_elapsed = 0.0
-				if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
-					hub_world.call("end_npc_emergency_evacuation", 1.25)
-				_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
-				_save_game(false)
+		if _hub_turn_two_active and _hub_turn_two_alive <= 0:
+			_hub_turn_two_active = false
+			_hub_turn_two_completed = true
+			_hub_turn_two_phase = 3
+			_hub_turn_two_spawned_total = 0
+			_hub_turn_two_wait_elapsed = 0.0
+			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+				hub_world.call("end_npc_emergency_evacuation", 1.25)
+			_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
+			_save_game(false)
 	)
 	entities.add_child(enemy)
 	_hub_turn_two_alive += 1
@@ -2289,7 +2289,72 @@ func _try_auto_consume_meat(current: float, max_value: float) -> void:
 	_last_player_hp = player.hp
 
 
+func _get_hub_stall_display_name(stall_id: String) -> String:
+	match stall_id:
+		"sap_thit":
+			return "Sạp thịt"
+		"sap_rau":
+			return "Sạp rau"
+		"quan_tra":
+			return "Quán trà đá"
+		"tap_hoa":
+			return "Tiệm tạp hóa"
+		_:
+			return "Sạp hàng"
+
+
+func _is_stall_repair_confirm_open() -> bool:
+	return _stall_repair_confirm_dialog != null and _stall_repair_confirm_dialog.visible
+
+
+func _open_stall_repair_confirm(stall_id: String) -> void:
+	if stall_id.is_empty():
+		return
+	if _stall_repair_confirm_dialog == null:
+		_setup_stall_repair_confirm_dialog()
+	if _stall_repair_confirm_dialog == null:
+		return
+	_pending_repair_stall_id = stall_id
+	var stall_name: String = _get_hub_stall_display_name(stall_id)
+	_stall_repair_confirm_dialog.dialog_text = "Bạn có muốn sửa %s không?\nChi phí: %dk." % [stall_name, HUB_STALL_REPAIR_COST]
+	_stall_repair_confirm_dialog.get_ok_button().text = "Sửa %s (-%dk)" % [stall_name, HUB_STALL_REPAIR_COST]
+	_stall_repair_confirm_dialog.popup_centered(Vector2i(560, 180))
+
+
+func _on_stall_repair_confirmed() -> void:
+	var stall_id: String = _pending_repair_stall_id
+	_pending_repair_stall_id = ""
+	if stall_id.is_empty() or hub_world == null:
+		return
+	if hub_world.has_method("is_stall_destroyed") and !bool(hub_world.call("is_stall_destroyed", stall_id)):
+		_show_top_notice("%s đã được sửa rồi." % _get_hub_stall_display_name(stall_id), 0.9)
+		return
+	if !run_manager.spend_money(HUB_STALL_REPAIR_COST):
+		_show_top_notice("💸 Cần %dk để sửa %s." % [HUB_STALL_REPAIR_COST, _get_hub_stall_display_name(stall_id)], 1.1)
+		return
+	var repaired: bool = false
+	if hub_world.has_method("repair_stall"):
+		repaired = bool(hub_world.call("repair_stall", stall_id))
+	if repaired:
+		_update_hud()
+		_show_top_notice("🛠️ Đã sửa %s (-%dk)." % [_get_hub_stall_display_name(stall_id), HUB_STALL_REPAIR_COST], 1.25)
+		return
+	run_manager.add_money(HUB_STALL_REPAIR_COST)
+	_show_top_notice("Không thể sửa sạp lúc này.", 0.95)
+
+
+func _on_stall_repair_canceled() -> void:
+	_pending_repair_stall_id = ""
+
+
 func _handle_hub_interaction() -> bool:
+	var destroyed_stall: String = ""
+	if hub_world != null and hub_world.has_method("get_near_destroyed_stall"):
+		destroyed_stall = String(hub_world.call("get_near_destroyed_stall", player.global_position))
+	if !destroyed_stall.is_empty():
+		_open_stall_repair_confirm(destroyed_stall)
+		return true
+
 	var stall: String = String(hub_world.get_near_stall(player.global_position))
 	if stall == "":
 		var npc_dialog_data: Dictionary = hub_world.get_near_npc_dialog_data_with_context(player.global_position, {
@@ -4350,6 +4415,29 @@ func _setup_settings_popup() -> void:
 
 	var ui_node = get_node_or_null("UI")
 	if ui_node: ui_node.add_child(_settings_popup)
+
+
+func _setup_stall_repair_confirm_dialog() -> void:
+	if _stall_repair_confirm_dialog != null:
+		return
+	_stall_repair_confirm_dialog = ConfirmationDialog.new()
+	_stall_repair_confirm_dialog.title = "Sửa sạp"
+	_stall_repair_confirm_dialog.exclusive = true
+	_stall_repair_confirm_dialog.dialog_text = "Bạn có muốn sửa sạp này không?"
+	_stall_repair_confirm_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	_stall_repair_confirm_dialog.visible = false
+	_stall_repair_confirm_dialog.get_ok_button().text = "Sửa (-%dk)" % HUB_STALL_REPAIR_COST
+	if !_stall_repair_confirm_dialog.confirmed.is_connected(_on_stall_repair_confirmed):
+		_stall_repair_confirm_dialog.confirmed.connect(_on_stall_repair_confirmed)
+	if !_stall_repair_confirm_dialog.canceled.is_connected(_on_stall_repair_canceled):
+		_stall_repair_confirm_dialog.canceled.connect(_on_stall_repair_canceled)
+	if !_stall_repair_confirm_dialog.close_requested.is_connected(_on_stall_repair_canceled):
+		_stall_repair_confirm_dialog.close_requested.connect(_on_stall_repair_canceled)
+	var ui_node := get_node_or_null("UI")
+	if ui_node != null:
+		ui_node.add_child(_stall_repair_confirm_dialog)
+	else:
+		add_child(_stall_repair_confirm_dialog)
 
 func _show_settings() -> void:
 	if _settings_popup:

@@ -93,7 +93,7 @@ var _npc_panic_states: Array[Dictionary] = []
 var _npc_restore_timer: float = -1.0
 const ROAD_LANE_TOP_Y: float = 670.0
 const ROAD_LANE_BOTTOM_Y: float = 748.0
-const NPC_PANIC_RUN_SPEED: float = 310.0
+const NPC_PANIC_RUN_SPEED: float = 185.0
 const NPC_PANIC_RESTORE_STAGGER: float = 0.07
 const STALL_HP_BASE: float = 280.0
 const STALL_HP_TURN_ONE_MULT: float = 1.0
@@ -197,7 +197,7 @@ func get_spawn_point() -> Vector2:
 
 
 func get_gate_point() -> Vector2:
-	return gate_to_darkworld
+	return gate_to_darkworld + Vector2(0, 20)
 
 
 func get_near_stall(point: Vector2) -> String:
@@ -255,6 +255,12 @@ func get_intact_stall_count() -> int:
 
 
 func reset_stall_defense_state() -> void:
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		_reset_stall_state(stall_name)
+
+
+func heal_all_stalls_full() -> void:
 	for stall_name_variant in _stall_defense_by_name.keys():
 		var stall_name: String = String(stall_name_variant)
 		_reset_stall_state(stall_name)
@@ -406,29 +412,29 @@ func _pick_contextual_line(role: String, context: Dictionary) -> String:
 	match role:
 		"butcher":
 			if money >= 120:
-				return "Mang nhieu tien the kia thi can than do, lo la bi cuop mat nua run!"
+				return "Mang nhiều tiền thế kia thì cẩn thận đó, lỡ là bị cướp mất nửa run!"
 			if money >= 300:
-				return "Vay la biet cach farm roi do, gio nang cap dao phay cho len doi nhanh."
+				return "Vậy là biết cách farm rồi đó, giờ nâng cấp dao phay cho lên đời nhanh."
 		"veggie":
 			if money < 45:
-				return "Con thieu it tien nua la mua duoc goi ot ngon, danh se rat da tay."
+				return "Còn thiếu ít tiền nữa là mua được gói ớt ngon, đánh sẽ rất đã tay."
 			if smoke_tier >= 4:
-				return "Khoi cap cao ket hop ot bot la dam dong khong kip tro tay."
+				return "Khói cấp cao kết hợp ớt bột là đám đông không kịp trở tay."
 		"tea":
 			if smoke_tier >= 5:
-				return "Dieu cay huyền thoai roi! Vao Dia ban bang dang nhot dot ra la doi hinh no vo tran."
+				return "Điếu cày huyền thoại rồi! Hút khỏi chê."
 			if money >= 90:
-				return "Tien dang mang nhieu lam do, bi dan nguoc la tiec lam."
+				return "Tiền đang mang nhiều lắm đó, bị dằn ngược là tiếc lắm."
 		"shop":
 			if backpack_level >= 3:
-				return "Balo cap 3 giup giam mat tien khi chet, tam ly vao map se de tho hon."
+				return "Ba lô cấp 3 giúp giảm mất tiền khi chết, tâm lý vào map sẽ dễ thở hơn."
 			if armor_level >= 3:
-				return "Giap cap cao roi, gio tap trung vao sat thuong de ket lieu nhanh."
+				return "Giáp cấp cao rồi, giờ tập trung vào sát thương để kết liễu nhanh."
 		"citizen":
 			if money >= 140:
-				return "Nhin tui tien la thay ap luc roi do, lui dung luc moi la cao thu."
+				return "Nhìn túi tiền là thấy áp lực rồi đó, lùi đúng lúc mới là cao thủ."
 			if money >= 250:
-				return "Ban da biet cach song sot roi, gio den luc chon boss kho hon de dot pha."
+				return "Bạn đã biết cách sống sót rồi, giờ đến lúc chọn boss khó hơn để đột phá."
 
 	return ""
 
@@ -443,10 +449,7 @@ func set_collision_enabled(enabled: bool) -> void:
 
 
 func set_gate_prompt_visible(visible: bool) -> void:
-	if _show_gate_prompt == visible:
-		return
-	_show_gate_prompt = visible
-	queue_redraw()
+	_show_gate_prompt = false
 
 
 func _build_colliders() -> void:
@@ -560,24 +563,24 @@ func _build_visuals() -> void:
 	_spawn_motorbikes()
 
 	var butcher_npc: HubNpc = _spawn_npc("Anh Hàng Thịt", "butcher", NPC_VENDOR_TEX, Vector2(300, 500), 6.0, 0.62, [
-		"Sap thit hom nay co dao phay moi, nang cap la chat rat phe!",
-		"Doi mat dao di, vao Dia ban bang dang dung combo 3 hit la te giac.",
-		"Con cho vang nha ban nhin cung chien ghe."
+		"Sạp thịt hôm nay có dao phay mới, nâng cấp là chặt rất phê!",
+		"Đổi mặt dao đi, vào Địa bàn băng đảng dùng combo 3 hit là tê giác.",
+		"Con chó vàng nhà bạn nhìn cũng chiến ghê."
 	])
-	var veggie_npc: HubNpc = _spawn_npc("Chi Sap Rau", "veggie", NPC_FEMALE_VENDOR_TEX, Vector2(640, 500), 6.0, 0.65, [
-		"Ot hiem nay cay xuyen giap, dung dung luc la ket map nhanh.",
-		"Ot bot pha vao dao phay, danh la de lai vet bong.",
-		"Dan di cho chieu ma khong co ot thi thieu lua lam."
+	var veggie_npc: HubNpc = _spawn_npc("Chị Sạp Rau", "veggie", NPC_FEMALE_VENDOR_TEX, Vector2(640, 500), 6.0, 0.65, [
+		"Ớt hiểm này cay xuyên giáp, dùng đúng lúc là kết map nhanh.",
+		"Ớt bột pha vào dao phay, đánh là để lại vết bỏng.",
+		"Dân đi chợ chiều mà không có ớt thì thiếu lửa lắm."
 	])
-	var tea_npc: HubNpc = _spawn_npc("Co Tuan Tra Da", "tea", NPC_FEMALE_TEA_TEX, Vector2(995, 495), 9.0, 0.58, [
-		"Uong tra da roi moi vao Dia ban bang dang, tinh than phai that lanh.",
-		"Dieu cay cap cao khoi no rong, dich se loan nhip ngay.",
-		"Thay con duong kia khong? luc nguy cap thi rut ve dung luc."
+	var tea_npc: HubNpc = _spawn_npc("Cô Tuấn Trà Đá", "tea", NPC_FEMALE_TEA_TEX, Vector2(995, 495), 9.0, 0.58, [
+		"Uống trà đá rồi mới vào Địa bàn băng đảng, tinh thần phải thật lạnh.",
+		"Điếu cày cấp cao khói nổ rộng, địch sẽ loạn nhịp ngay.",
+		"Thấy con đường kia không? Lúc nguy cấp thì rút về đúng lúc."
 	])
-	var shop_npc: HubNpc = _spawn_npc("Co Tap Hoa", "shop", NPC_CUSTOMER_TEX, Vector2(1355, 498), 10.0, 0.66, [
-		"Tap hoa co mu, giap, balo... song dai la nho do!",
-		"Cang mang nhieu tien cang run tay, nang cap balo cho an toan.",
-		"Vo Dia ban bang dang thi danh nhanh rut gon, dung cham chap."
+	var shop_npc: HubNpc = _spawn_npc("Cô Tạp Hóa", "shop", NPC_CUSTOMER_TEX, Vector2(1355, 498), 10.0, 0.66, [
+		"Tạp hóa có mũ, giáp, ba lô... sống dai là nhờ đó!",
+		"Càng mang nhiều tiền càng run tay, nâng cấp ba lô cho an toàn.",
+		"Vô Địa bàn băng đảng thì đánh nhanh rút gọn, đừng chậm chạp."
 	])
 
 	_spawn_park_npcs()
@@ -674,7 +677,7 @@ func _add_park_bench(position: Vector2) -> void:
 
 func _spawn_park_npcs() -> void:
 	_spawn_park_npc(
-		"Tuan Pho",
+		"Tuấn Phố",
 		"park_customer",
 		NPC_CUSTOMER_SHEET_TEX,
 		Vector2(430, 1088),
@@ -682,9 +685,9 @@ func _spawn_park_npcs() -> void:
 		0.44,
 		1.0,
 		[
-			"Chieu nay minh tap cardio, di bo 3 vong cong vien roi moi ve.",
-			"Choi o day mat me, toi hay ngoi ghe nghe nhac cho tinh tam.",
-			"Can than xe may duoi duong nhe, gio tan cho thuong rat dong."
+			"Chiều nay mình tập cardio, đi bộ 3 vòng công viên rồi mới về.",
+			"Chỗ ở đây mát mẻ, tôi hay ngồi ghế nghe nhạc cho tĩnh tâm.",
+			"Cẩn thận xe máy dưới đường nhé, giờ tan chợ thường rất đông."
 		],
 		true,
 		4,
@@ -699,16 +702,16 @@ func _spawn_park_npcs() -> void:
 		0.36,
 		1.0,
 		[
-			"Toi mang theo sach nho, thay troi dep la ngoi doc mot luc.",
-			"May bua nay cong vien dep qua, chup anh nao cung len mau xinh.",
-			"Ban ghe nay la cho ruot cua toi moi chieu."
+			"Tôi mang theo sách nhỏ, thấy trời đẹp là ngồi đọc một lúc.",
+			"Mấy bữa nay công viên đẹp quá, chụp ảnh nào cũng lên màu xinh.",
+			"Băng ghế này là chỗ ruột của tôi mỗi chiều."
 		],
 		true,
 		4,
 		6.6
 	)
 	_spawn_park_npc(
-		"Chu Bay Cho",
+		"Chú Bảy Chợ",
 		"park_vendor",
 		NPC_VENDOR_SHEET_TEX,
 		Vector2(1540, 1088),
@@ -716,16 +719,16 @@ func _spawn_park_npcs() -> void:
 		0.46,
 		1.0,
 		[
-			"Ai muon an vat thi ghé tui, ban xong la toi di da bo ngay.",
-			"Lam cho ca ngay nen toi thich di nhin nguoi ta tam su o cong vien.",
-			"Chieu nay chang ai buon duoc lau, gio mat la thay nhe long."
+			"Ai muốn ăn vặt thì ghé tui, bán xong là tôi đi dạo bộ ngay.",
+			"Làm chợ cả ngày nên tôi thích đi nhìn người ta tâm sự ở công viên.",
+			"Chiều nay chẳng ai buồn được lâu, gió mát là thấy nhẹ lòng."
 		],
 		false,
 		4,
 		7.0
 	)
 	_spawn_park_npc(
-		"Thao Nhi",
+		"Thảo Nhi",
 		"park_citizen_b",
 		NPC_FEMALE_CITIZEN_SHEET_TEX,
 		Vector2(1730, 1098),
@@ -733,16 +736,16 @@ func _spawn_park_npcs() -> void:
 		0.38,
 		1.0,
 		[
-			"Toi thich tam su nho nho o ghe da, thay se long nguoi.",
-			"Moi khi met, toi ra day hit tho sau roi di tiep.",
-			"Nhin den duong phia duoi cung la mot kieu thu vi."
+			"Tôi thích tâm sự nho nhỏ ở ghế đá, thấy sẽ lòng người.",
+			"Mỗi khi mệt, tôi ra đây hít thở sâu rồi đi tiếp.",
+			"Nhìn đèn đường phía dưới cũng là một kiểu thú vị."
 		],
 		true,
 		4,
 		6.8
 	)
 	_spawn_park_npc(
-		"Ong Sau",
+		"Ông Sáu",
 		"park_oldman",
 		NPC_OLDMAN_SHEET_TEX,
 		Vector2(1120, 870),
@@ -750,9 +753,9 @@ func _spawn_park_npcs() -> void:
 		0.25,
 		1.0,
 		[
-			"Moi chieu toi ra day di bo cham cham cho khoe xuong khop.",
-			"Nghe tieng cho xa xa la nho bao ky niem xua.",
-			"Ngay nao cung gap may dua tre cuoi dua la thay vui."
+			"Mỗi chiều tôi ra đây đi bộ chậm chậm cho khỏe xương khớp.",
+			"Nghe tiếng chợ xa xa là nhớ bao kỷ niệm xưa.",
+			"Ngày nào cũng gặp mấy đứa trẻ cười đùa là thấy vui."
 		],
 		true,
 		4,
@@ -761,12 +764,12 @@ func _spawn_park_npcs() -> void:
 
 
 func _spawn_park_animals() -> void:
-	_spawn_park_npc("Cun Nau", "park_dog", DOG_PARK_SHEET_TEX, Vector2(520, 1110), 190.0, 0.62, 1.0, ["Gau gau!", "Em thich chay vong quanh cong vien!"], false, 4, 8.0)
-	_spawn_park_npc("Muc Mun", "park_dog", DOG_PARK_SHEET_TEX, Vector2(1620, 1114), 175.0, 0.58, 1.0, ["Woof!", "Cho nay nhieu mui vui lam!"], false, 4, 8.2)
-	_spawn_park_npc("Meo Xam", "park_cat", CAT_PARK_SHEET_TEX, Vector2(700, 1160), 170.0, 0.52, 1.0, ["Meo meo...", "Toi dang tim goc nang dep nhat."], false, 4, 7.5)
-	_spawn_park_npc("Meo Bong", "park_cat", CAT_PARK_SHEET_TEX, Vector2(1860, 1120), 155.0, 0.5, 1.0, ["Purrr...", "Dung lam on, toi dang thu gian."], false, 4, 7.7)
-	_spawn_park_npc("Se Nho", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(720, 1020), 140.0, 0.72, 1.0, ["Chip chip!", "Bay mot vong roi ve dau canh ghe."], false, 4, 9.0)
-	_spawn_park_npc("Se Nau", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(1510, 1010), 135.0, 0.74, 1.0, ["Chip!", "Gio chieu nay thich hop de bay luon."], false, 4, 9.2)
+	_spawn_park_npc("Cún Nâu", "park_dog", DOG_PARK_SHEET_TEX, Vector2(520, 1110), 190.0, 0.62, 1.0, ["Gâu gâu!", "Em thích chạy vòng quanh công viên!"], false, 4, 8.0)
+	_spawn_park_npc("Mực Mun", "park_dog", DOG_PARK_SHEET_TEX, Vector2(1620, 1114), 175.0, 0.58, 1.0, ["Gâu!", "Chỗ này nhiều mùi vui lắm!"], false, 4, 8.2)
+	_spawn_park_npc("Mèo Xám", "park_cat", CAT_PARK_SHEET_TEX, Vector2(700, 1160), 170.0, 0.52, 1.0, ["Meo meo...", "Tôi đang tìm góc nắng đẹp nhất."], false, 4, 7.5)
+	_spawn_park_npc("Mèo Bông", "park_cat", CAT_PARK_SHEET_TEX, Vector2(1860, 1120), 155.0, 0.5, 1.0, ["Rừ rừ...", "Đừng làm ồn, tôi đang thư giãn."], false, 4, 7.7)
+	_spawn_park_npc("Sẻ Nhỏ", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(720, 1020), 140.0, 0.72, 1.0, ["Chíp chíp!", "Bay một vòng rồi về đậu cạnh ghế."], false, 4, 9.0)
+	_spawn_park_npc("Sẻ Nâu", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(1510, 1010), 135.0, 0.74, 1.0, ["Chíp!", "Gió chiều nay thích hợp để bay luôn."], false, 4, 9.2)
 
 
 func _spawn_park_npc(
@@ -1027,11 +1030,8 @@ func start_npc_emergency_evacuation(reason: String = "") -> void:
 			continue
 
 		var run_target: Vector2 = _pick_emergency_exit_for_npc(npc.global_position)
-		var panic_speed: float = NPC_PANIC_RUN_SPEED * randf_range(0.92, 1.14)
-		var bubble_line: String = "Chạy đi! Có boss!"
-		if !reason.is_empty():
-			bubble_line = "Chạy mau! %s" % reason
-		_show_npc_bubble(npc, bubble_line, 1.35, Color(1.0, 0.9, 0.86, 1.0))
+		var panic_speed: float = NPC_PANIC_RUN_SPEED * randf_range(0.9, 1.06)
+		_show_npc_bubble(npc, "Awwwwwwwwwwwww", 1.35, Color(1.0, 0.9, 0.86, 1.0))
 		npc.set_process(false)
 		npc.set_seated(false)
 		_npc_panic_states.append({
@@ -1084,6 +1084,7 @@ func _update_npc_panic_state(delta: float) -> void:
 
 
 func _restore_npcs_after_panic() -> void:
+	_clear_npc_bubbles()
 	for i in _npc_panic_states.size():
 		var state: Dictionary = _npc_panic_states[i]
 		var npc: HubNpc = state.get("npc") as HubNpc
@@ -1107,6 +1108,7 @@ func _restore_npcs_after_panic() -> void:
 			if npc == null or !is_instance_valid(npc):
 				return
 			npc.set_process(true)
+			_show_npc_bubble(npc, "Yeeeeeeeeee", 1.6, Color(0.86, 1.0, 0.9, 1.0))
 		)
 
 	_npc_restore_timer = -1.0
@@ -1636,69 +1638,69 @@ func _pick_fun_monologue(role: String) -> String:
 	match role:
 		"butcher":
 			return [
-				"Dao nay ma gap toi la khong co duong lui nha!",
-				"Banh mi thit hay danh quai, toi deu can dao that ben."
+				"Dao này mà gặp tôi là không có đường lùi nha!",
+				"Bánh mì thịt hay đánh quái, tôi đều cần dao thật bén."
 			][randi() % 2]
 		"veggie":
 			return [
-				"Ot nay ma cay qua thi dung uong tra da lia lia nhe.",
-				"Co ai goi combo ot bot + ot hiem khong ne?"
+				"Ớt này mà cay quá thì đừng uống trà đá lia lịa nhé.",
+				"Có ai gọi combo ớt bột + ớt hiểm không nè?"
 			][randi() % 2]
 		"tea":
 			return [
-				"Tra da 10 diem, tam trang len 100 diem!",
-				"Nham che da ngoi hong gio, toi nay dung la dep troi."
+				"Trà đá 10 điểm, tâm trạng lên 100 điểm!",
+				"Nhâm nhi chè đá ngồi hóng gió, tối nay đúng là đẹp trời."
 			][randi() % 2]
 		"shop":
 			return [
-				"Giap mu balo day du, vao map la tu tin ngay.",
-				"Mua dung do, danh do, ve lai mua tiep!"
+				"Giáp mũ ba lô đầy đủ, vào map là tự tin ngay.",
+				"Mua đúng đồ, đánh đã, về lại mua tiếp!"
 			][randi() % 2]
 		"park_customer":
 			return [
-				"Di bo vong nay xong tui se ngoi ghe uong nuoc.",
-				"Cho nay thong thoang, tap trung de tho de hon hieu."
+				"Đi bộ vòng này xong tui sẽ ngồi ghế uống nước.",
+				"Chỗ này thông thoáng, tập trung để thở dễ hơn nhiều."
 			][randi() % 2]
 		"park_citizen_a":
 			return [
-				"Gio nay ngoi ghe doc sach la hop ly nhat.",
-				"Nhac nhe nhe va gio mat, qua dung bai."
+				"Giờ này ngồi ghế đọc sách là hợp lý nhất.",
+				"Nhạc nhẹ nhẹ và gió mát, quá đúng bài."
 			][randi() % 2]
 		"park_vendor":
 			return [
-				"Ban het me xoi la tui duoc di dao roi!",
-				"Cho dong nen cong vien moi la cho xa hoi cua tui."
+				"Bán hết mẹt xôi là tui được đi dạo rồi!",
+				"Chợ đông nên công viên mới là chỗ xã hội của tui."
 			][randi() % 2]
 		"park_citizen_b":
 			return [
-				"Toi hay ngoi day nghe moi nguoi ke chuyen.",
-				"Nay gio mat va dep qua, dung la chieu de thu gian."
+				"Tôi hay ngồi đây nghe mọi người kể chuyện.",
+				"Nay gió mát và đẹp quá, đúng là chiều để thư giãn."
 			][randi() % 2]
 		"park_oldman":
 			return [
-				"Di cham ma deu la khoe lau dai do con.",
-				"Nghe tieng chim la thay long nhe tenh."
+				"Đi chậm mà đều là khỏe lâu dài đó con.",
+				"Nghe tiếng chim là thấy lòng nhẹ tênh."
 			][randi() % 2]
 		"park_dog":
 			return [
-				"Gau gau!",
-				"Woof woof!"
+				"Gâu gâu!",
+				"Gâu gâu gâu!"
 			][randi() % 2]
 		"park_cat":
 			return [
 				"Meo~",
-				"Purrr..."
+				"Rừ rừ..."
 			][randi() % 2]
 		"park_bird":
 			return [
-				"Chip chip!",
-				"Chiu chiu!"
+				"Chíp chíp!",
+				"Chíu chíu!"
 			][randi() % 2]
 		_:
 			return [
-				"Hom nay cho dong vui ghia.",
-				"Chieu mat troi dep qua, dung la ngay de chill.",
-				"Di cho xong roi lai ngoi ghe tam su tiep."
+				"Hôm nay chợ đông vui ghê à.",
+				"Chiều mát trời đẹp quá, đúng là ngày để chill.",
+				"Đi chợ xong rồi lại ngồi ghế tâm sự tiếp."
 			][randi() % 3]
 
 
@@ -1707,38 +1709,38 @@ func _emit_random_npc_chat() -> void:
 		{
 			"a": "butcher",
 			"b": "veggie",
-			"line_a": "Cho toi it ot de uop thit di!",
-			"line_b": "Co ngay, nho tra them mot coc tra da nha!"
+			"line_a": "Cho tôi ít ớt để ướp thịt đi!",
+			"line_b": "Có ngay, nhớ trả thêm một cốc trà đá nha!"
 		},
 		{
 			"a": "tea",
 			"b": "shop",
-			"line_a": "Nay ben tap hoa con balo xinh khong?",
-			"line_b": "Con nhieu, mua xong qua day toi moi tra!"
+			"line_a": "Này bên tạp hóa còn ba lô xinh không?",
+			"line_b": "Còn nhiều, mua xong qua đây tôi mời trà!"
 		},
 		{
 			"a": "park_customer",
 			"b": "park_vendor",
-			"line_a": "Chu Bay oi, hom nay ban mon gi ngon vay?",
-			"line_b": "Co me xoi nong va banh ran, chon mon nao cung hop!"
+			"line_a": "Chú Bảy ơi, hôm nay bán món gì ngon vậy?",
+			"line_b": "Có mẹt xôi nóng và bánh rán, chọn món nào cũng hợp!"
 		},
 		{
 			"a": "park_citizen_a",
 			"b": "park_citizen_b",
-			"line_a": "Nay, chut nua minh ra ghe ben kia chup tam hinh nhe.",
-			"line_b": "Ok, minh ngoi tam su xong roi di cung duoc."
+			"line_a": "Này, chút nữa mình ra ghế bên kia chụp tấm hình nhé.",
+			"line_b": "Ok, mình ngồi tâm sự xong rồi đi cũng được."
 		},
 		{
 			"a": "park_oldman",
 			"b": "park_customer",
-			"line_a": "Con di bo deu vay la tot do, nho giu suc khoe nha.",
-			"line_b": "Da ong, con se nho loi day!"
+			"line_a": "Con đi bộ đều vậy là tốt đó, nhớ giữ sức khỏe nha.",
+			"line_b": "Dạ ông, con sẽ nhớ lời dạy!"
 		},
 		{
 			"a": "citizen",
 			"b": "citizen",
-			"line_a": "Chieu nay gio dep qua ta.",
-			"line_b": "Uh, ngoi ghe tam chuyen cho doi met!"
+			"line_a": "Chiều nay gió đẹp quá ta.",
+			"line_b": "Ừ, ngồi ghế tám chuyện cho đỡ mệt!"
 		}
 	]
 
@@ -1753,8 +1755,8 @@ func _emit_random_npc_chat() -> void:
 			return
 		npc_b = all_npcs[(all_npcs.find(npc_a) + 1) % all_npcs.size()]
 
-	_show_npc_bubble(npc_a, String(chat.get("line_a", "Nay!")), 3.1, Color(1.0, 0.94, 0.86, 1.0))
-	_show_npc_bubble(npc_b, String(chat.get("line_b", "Oi!")), 3.1, Color(0.9, 0.98, 1.0, 1.0))
+	_show_npc_bubble(npc_a, String(chat.get("line_a", "Này!")), 3.1, Color(1.0, 0.94, 0.86, 1.0))
+	_show_npc_bubble(npc_b, String(chat.get("line_b", "Ơi!")), 3.1, Color(0.9, 0.98, 1.0, 1.0))
 
 
 func _pick_npc_by_role(role: String) -> HubNpc:
@@ -1783,15 +1785,38 @@ func _collect_hub_npcs() -> Array[HubNpc]:
 func _show_npc_bubble(npc: HubNpc, text: String, duration: float, font_color: Color) -> void:
 	if npc == null or _npc_root == null:
 		return
-	var bubble := Label.new()
-	bubble.text = text
-	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_apply_vi_label_style(bubble, 15, font_color, Color(0.06, 0.08, 0.12, 0.92), 2)
-	bubble.z_index = 40
-	_npc_root.add_child(bubble)
+	var bubble_label := Label.new()
+	bubble_label.text = text
+	bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_apply_vi_label_style(bubble_label, 15, Color(0.04, 0.04, 0.04, 1.0), Color(0.0, 0.0, 0.0, 0.0), 0)
+
+	var bubble_panel := PanelContainer.new()
+	bubble_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble_panel.z_index = 40
+	var bubble_style := StyleBoxFlat.new()
+	bubble_style.bg_color = Color(1.0, 1.0, 1.0, 0.96)
+	bubble_style.border_color = Color(0.07, 0.07, 0.07, 0.95)
+	bubble_style.border_width_left = 2
+	bubble_style.border_width_top = 2
+	bubble_style.border_width_right = 2
+	bubble_style.border_width_bottom = 2
+	bubble_style.corner_radius_top_left = 8
+	bubble_style.corner_radius_top_right = 8
+	bubble_style.corner_radius_bottom_right = 8
+	bubble_style.corner_radius_bottom_left = 8
+	bubble_style.content_margin_left = 10
+	bubble_style.content_margin_top = 6
+	bubble_style.content_margin_right = 10
+	bubble_style.content_margin_bottom = 6
+	bubble_panel.add_theme_stylebox_override("panel", bubble_style)
+	bubble_panel.add_child(bubble_label)
+	bubble_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bubble_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bubble_panel.custom_minimum_size = bubble_label.get_combined_minimum_size() + Vector2(20, 10)
+	_npc_root.add_child(bubble_panel)
 
 	_npc_bubbles.append({
-		"label": bubble,
+		"node": bubble_panel,
 		"npc": npc,
 		"ttl": duration,
 		"offset": Vector2(0, -56)
@@ -1804,11 +1829,11 @@ func _update_npc_bubbles(delta: float) -> void:
 
 	for i in range(_npc_bubbles.size() - 1, -1, -1):
 		var bubble_data: Dictionary = _npc_bubbles[i]
-		var label: Label = bubble_data.get("label") as Label
+		var bubble_node: Control = bubble_data.get("node") as Control
 		var npc: HubNpc = bubble_data.get("npc") as HubNpc
-		if label == null or npc == null or !is_instance_valid(label) or !is_instance_valid(npc):
-			if label != null and is_instance_valid(label):
-				label.queue_free()
+		if bubble_node == null or npc == null or !is_instance_valid(bubble_node) or !is_instance_valid(npc):
+			if bubble_node != null and is_instance_valid(bubble_node):
+				bubble_node.queue_free()
 			_npc_bubbles.remove_at(i)
 			continue
 
@@ -1816,20 +1841,20 @@ func _update_npc_bubbles(delta: float) -> void:
 		bubble_data["ttl"] = ttl
 		_npc_bubbles[i] = bubble_data
 
-		label.global_position = npc.global_position + (bubble_data.get("offset") as Vector2)
+		bubble_node.global_position = npc.global_position + (bubble_data.get("offset") as Vector2) - Vector2(bubble_node.size.x * 0.5, bubble_node.size.y)
 		if ttl <= 0.0:
-			label.queue_free()
+			bubble_node.queue_free()
 			_npc_bubbles.remove_at(i)
 			continue
 
-		label.modulate.a = 1.0 if ttl > 0.55 else clampf(ttl / 0.55, 0.0, 1.0)
+		bubble_node.modulate.a = 1.0 if ttl > 0.55 else clampf(ttl / 0.55, 0.0, 1.0)
 
 
 func _clear_npc_bubbles() -> void:
 	for bubble_data in _npc_bubbles:
-		var label: Label = bubble_data.get("label") as Label
-		if label != null and is_instance_valid(label):
-			label.queue_free()
+		var bubble_node: Control = bubble_data.get("node") as Control
+		if bubble_node != null and is_instance_valid(bubble_node):
+			bubble_node.queue_free()
 	_npc_bubbles.clear()
 
 
@@ -1949,5 +1974,4 @@ func _add_wall(rect: Rect2) -> void:
 
 
 func _draw() -> void:
-	if _show_gate_prompt:
-		draw_string(ThemeDB.fallback_font, gate_to_darkworld + Vector2(-138, 102), "Cánh cửa thần kì [E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.98, 0.92, 1.0))
+	return

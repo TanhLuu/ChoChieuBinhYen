@@ -1,8 +1,7 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
 [ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
-[ext_resource type="PackedScene" path="res://scenes/world/DarkWorld.tscn" id="3_d"]
 [ext_resource type="Script" path="res://scripts/world/dino_sprite.gd" id="dino_s"]
 [ext_resource type="Script" path="res://scripts/world/cactus_sprite.gd" id="cactus_s"]
 
@@ -396,9 +395,6 @@ script = ExtResource("1_m")
 [node name="Worlds" type="Node2D" parent="."]
 
 [node name="HubWorld" parent="Worlds" instance=ExtResource("2_h")]
-
-[node name="DarkWorld" parent="Worlds" instance=ExtResource("3_d")]
-visible = false
 
 [node name="Entities" type="Node2D" parent="."]
 

@@ -24,7 +24,7 @@ func get_save_data() -> Dictionary:
 func apply_save_data(data: Dictionary) -> void:
 	money = maxi(0, int(data.get("money", money)))
 	current_world = String(data.get("current_world", current_world))
-	if current_world != "hub" and current_world != "darkworld":
+	if current_world != "hub":
 		current_world = "hub"
 	extra_loss_reduction = clampf(float(data.get("extra_loss_reduction", extra_loss_reduction)), 0.0, 0.25)
 	money_changed.emit(money)

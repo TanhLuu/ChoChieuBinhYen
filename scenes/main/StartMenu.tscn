@@ -321,16 +321,6 @@ grow_vertical = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="IntroButton" type="Button" parent="FloatingActions" unique_id=89899648]
-custom_minimum_size = Vector2(148, 38)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.9, 0.7, 0.96)
-theme_override_colors/font_hover_color = Color(1, 0.97, 0.84, 1)
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_small")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_small_hover")
-text = "Giới thiệu"
-
 [node name="GuideButton" type="Button" parent="FloatingActions" unique_id=1143926388]
 custom_minimum_size = Vector2(168, 38)
 layout_mode = 2

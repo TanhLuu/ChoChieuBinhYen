@@ -22,6 +22,10 @@ Game hành động 2D góc nhìn từ trên xuống, làm bằng **Godot 4.6** v
 | `1` – `4` | Dùng ớt |
 | Giữ `Q` / `E` / `R` / `F` + cuộn chuột | Chọn ớt / thịt / rau / thuốc lào |
 
+## Tải game
+
+Bản chơi trên Windows nằm ở trang [Releases](https://github.com/TanhLuu/ChoChieuBinhYen/releases/latest). Đẩy một tag như `v1.0.0` thì GitHub Actions sẽ build và đăng bản mới.
+
 ## Chạy dự án
 
 1. Cài [Godot 4.6](https://godotengine.org/download) (bản tiêu chuẩn).

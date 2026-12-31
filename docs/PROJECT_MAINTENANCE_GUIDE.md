@@ -246,7 +246,6 @@ Trên Windows, Godot thường map `user://` vào thư mục app data của ngư
 
 ### Video
 
-- `assets/video/intro_game.ogv` (không còn được dùng từ khi bỏ màn intro)
 - `assets/video/victory_turn_2.ogv`
 
 ### Art
@@ -341,7 +340,6 @@ Mục đích:
 5. Export thử và test lại:
    - scene khởi động
    - audio
-   - intro video
    - save/load
    - UI settings
 
@@ -420,7 +418,6 @@ Khuyến nghị:
 7. Export thử bản debug.
 8. Test lại:
    - start menu
-   - intro video
    - settings
    - save/load
    - audio

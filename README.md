@@ -28,6 +28,13 @@ Game hành động 2D góc nhìn từ trên xuống, làm bằng **Godot 4.6** v
 2. Chọn **Import** và mở `project.godot`.
 3. Nhấn `F5`.
 
+Kiểm tra mọi script và scene (GitHub Actions cũng chạy lệnh này):
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --script res://tools/check_project.gd
+```
+
 Các phím hỗ trợ kiểm thử (`Ctrl` + phím) chỉ hoạt động trong editor và bản debug.
 
 ## Cấu trúc

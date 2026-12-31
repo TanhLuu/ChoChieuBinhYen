@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.6-stable
+  GODOT_SHA512: 0c1bc5e8dca8f892a9a5fd0628b742f399fbd520e5f0051ecac021c0aa4ea5a8f0d237c8ed6b767b2afda7f7a4b32001118f1b04a82e335a5e35b947a1217940
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          file=Godot_v${GODOT_VERSION}_linux.x86_64
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$file.zip"
+          echo "$GODOT_SHA512  $file.zip" | sha512sum -c -
+          unzip -q "$file.zip"
+          sudo install "$file" /usr/local/bin/godot
+      - name: Import assets
+        run: godot --headless --path . --import
+      - name: Load every script and scene
+        run: godot --headless --path . --script res://tools/check_project.gd
+      # Godot exits with 0 even when a script fails at run time, so the output is searched for errors.
+      - name: Run the menu and the game
+        run: |
+          for scene in StartMenu DeskverseMain; do
+            godot --headless --path . --quit-after 900 "res://scenes/main/$scene.tscn" 2>&1 | tee run.log
+            if grep "ERROR" run.log | grep -v "resources still in use at exit"; then
+              echo "::error::$scene reported errors"
+              exit 1
+            fi
+          done

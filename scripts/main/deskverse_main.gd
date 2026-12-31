@@ -237,10 +237,10 @@ const CHILI_BUFF_CRIT := {
 	"ot_hiem":  0.04,
 }
 const CHILI_DISPLAY_NAME := {
-	"ot_bot":  "Ờt bột",
-	"ot_kho":  "Ờt khô",
-	"ot_ngam": "Ờt ngâm",
-	"ot_hiem": "Ờt hiểm",
+	"ot_bot":  "Ớt bột",
+	"ot_kho":  "Ớt khô",
+	"ot_ngam": "Ớt ngâm",
+	"ot_hiem": "Ớt hiểm",
 }
 const CHILI_USE_CD: float = 1.5   # cooldown giữa các lần tung ớt
 const TEA_PRICE_PER_CUP := {
@@ -314,7 +314,7 @@ func _ready() -> void:
 	
 	# Khởi tạo Video chiến thắng
 	_victory_video_player = VideoStreamPlayer.new()
-	_victory_video_player.stream = load("res://assets/video/victory_turn_2..ogv")
+	_victory_video_player.stream = load("res://assets/video/victory_turn_2.ogv")
 	_victory_video_player.expand = true
 	_victory_video_player.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_victory_video_player.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -758,7 +758,7 @@ func _input(event: InputEvent) -> void:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# CHEAT / DEBUG KEYS (Ctrl + phím)
+# CHEAT / DEBUG KEYS (Ctrl + phím) — chỉ có trong editor và bản debug
 # ─────────────────────────────────────────────────────────────────────────────
 func _process_cheat_keys() -> void:
 	# Ctrl+M — Thêm 5000k tiền
@@ -809,7 +809,7 @@ func _process_cheat_keys() -> void:
 				killed += 1
 		_show_top_notice("[CHEAT] 💀 Tiêu diệt %d quái" % killed)
 
-	# Ctrl+R — Hồi toàn bộ cooldown Cậu Vàng
+	# Ctrl+J — Hồi toàn bộ cooldown Cậu Vàng
 	elif Input.is_action_just_pressed("cheat_resetcd"):
 		if cau_vang != null:
 			cau_vang.commanded_skill_cd = 0.0
@@ -887,7 +887,8 @@ func _process(delta: float) -> void:
 		else:
 			var cd_left: float = cau_vang.commanded_skill_cd
 			_show_top_notice("Cậu Vàng kỹ năng hồi sức: %.1fs" % cd_left)
-	_process_cheat_keys()
+	if OS.is_debug_build():
+		_process_cheat_keys()
 	_process_chili_hotkeys()
 	_process_smoke_hotkeys()
 	_process_food_hotkeys()

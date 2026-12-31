@@ -27,10 +27,6 @@ Lưu ý quan trọng:
   - popup `Giới thiệu`
   - popup `Hướng dẫn`
   - bật/tắt nhạc nền menu
-- Intro video scene:
-  - phát `assets/video/intro_game.ogv` nếu file tồn tại
-  - nhấn `Space` để bỏ qua
-  - nếu thiếu video, game fallback vào gameplay scene luôn
 - Gameplay scene chính: `scenes/main/DeskverseMain.tscn`
 - Hub world, hệ thống NPC/chợ, cửa hàng, ba lô, cài đặt, minigame Dino, save/load, audio, companion Cậu Vàng, các event raid trong hub
 
@@ -174,7 +170,7 @@ tools/
 ### Input được đăng ký runtime trong `deskverse_main.gd`
 
 - `Z`: kỹ năng Cậu Vàng
-- Cheat/debug:
+- Cheat/debug (chỉ hoạt động trong editor và bản debug):
   - `Ctrl + M`
   - `Ctrl + H`
   - `Ctrl + G`
@@ -191,9 +187,6 @@ tools/
 - Nút top action tên là `SaveGameButton` trong scene nhưng khi vào game đang bị đổi vai trò thành nút `Cài đặt`.
 - Chức năng lưu game thủ công hiện nằm trong popup cài đặt.
 - `DeskverseMain` có `process_mode = always`, nên một số UI/save flow vẫn hoạt động khi pause.
-- Intro video là tùy chọn:
-  - có file video thì phát
-  - thiếu file vẫn vào game bình thường
 
 ## 7. Save game
 
@@ -253,8 +246,8 @@ Trên Windows, Godot thường map `user://` vào thư mục app data của ngư
 
 ### Video
 
-- `assets/video/intro_game.ogv`
-- `assets/video/victory_turn_2..ogv`
+- `assets/video/intro_game.ogv` (không còn được dùng từ khi bỏ màn intro)
+- `assets/video/victory_turn_2.ogv`
 
 ### Art
 

@@ -1,0 +1,25 @@
+﻿<svg width='56' height='80' viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'>
+  <defs><radialGradient id='sd' cx='50%' cy='50%' r='50%'><stop offset='0%' stop-color='#000' stop-opacity='0.36'/><stop offset='100%' stop-color='#000' stop-opacity='0'/></radialGradient></defs>
+  <ellipse cx='128' cy='245' rx='48' ry='8' fill='url(#sd)'/>
+  <path d='M145 194 L124 224 L112 244' fill='none' stroke='#c9966e' stroke-width='15' stroke-linecap='round'/>
+  <path d='M141 235 Q152 231 164 240 L141 246 Z' fill='#0f1115'/>
+  <path d='M166 114 L194 152 L178 182' fill='none' stroke='#c9966e' stroke-width='13' stroke-linecap='round'/>
+  <path d='M84 102 Q128 93 172 102 L172 170 Q128 184 84 170 Z' fill='#2f68a6' stroke='#161616' stroke-width='3'/>
+  <rect x='108' y='110' width='40' height='52' rx='10' fill='#1e4d82' opacity='0.28'/>
+  <path d='M96 126 L160 126' stroke='#9fc0e5' stroke-width='4'/><path d='M96 140 L160 140' stroke='#9fc0e5' stroke-width='4'/>
+  <path d='M112 106 Q126 114 140 106' fill='none' stroke='#c8d2dc' stroke-width='4' stroke-linecap='round'/>
+  <path d='M117 81 L134 81 L134 104 L118 104 Z' fill='#c9966e'/>
+  <ellipse cx='126' cy='66' rx='28' ry='31' fill='#c9966e' stroke='#171717' stroke-width='3'/>
+  <path d='M109 58 Q116 52 124 58' stroke='#2a1f1a' stroke-width='3' fill='none' stroke-linecap='round'/>
+  <path d='M132 58 Q139 52 146 58' stroke='#2a1f1a' stroke-width='3' fill='none' stroke-linecap='round'/>
+  <circle cx='116' cy='66' r='3' fill='#111'/><circle cx='136' cy='66' r='3' fill='#111'/>
+  <path d='M113 90 Q126 92 139 90' fill='none' stroke='#3e2318' stroke-width='3' stroke-linecap='round'/>
+  
+  <path d='M96 63 Q100 34 124 28 Q150 28 160 50 Q147 46 137 48 Q125 40 111 44 Q101 47 96 63 Z' fill='#1c1a1a'/><path d='M102 66 Q116 56 130 56 Q146 56 158 64' fill='none' stroke='#373333' stroke-width='6' stroke-linecap='round'/>
+  <g transform='rotate(14 186 142)'><rect x='169' y='138' width='38' height='9' rx='4' fill='#6f7680'/></g>
+  <path d='M111 194 L122 232 L136 244' fill='none' stroke='#c9966e' stroke-width='15' stroke-linecap='round'/>
+  <path d='M102 235 Q114 231 128 240 L102 248 Z' fill='#0f1115'/>
+  <path d='M90 114 L64 140 L100 176' fill='none' stroke='#c9966e' stroke-width='15' stroke-linecap='round'/>
+  <circle cx='110' cy='172' r='9' fill='#c9966e'/>
+  <path d='M90 168 Q128 178 166 168 L166 238 L140 238 L128 214 L116 238 L90 238 Z' fill='#1a1d23' stroke='#171717' stroke-width='3'/>
+</svg>

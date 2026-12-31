@@ -1,8 +1,7 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/deskverse_main.gd" id="1_m"]
 [ext_resource type="PackedScene" path="res://scenes/world/HubWorld.tscn" id="2_h"]
-[ext_resource type="PackedScene" path="res://scenes/world/DarkWorld.tscn" id="3_d"]
 [ext_resource type="Script" path="res://scripts/world/dino_sprite.gd" id="dino_s"]
 [ext_resource type="Script" path="res://scripts/world/cactus_sprite.gd" id="cactus_s"]
 
@@ -397,9 +396,6 @@ script = ExtResource("1_m")
 
 [node name="HubWorld" parent="Worlds" instance=ExtResource("2_h")]
 
-[node name="DarkWorld" parent="Worlds" instance=ExtResource("3_d")]
-visible = false
-
 [node name="Entities" type="Node2D" parent="."]
 
 [node name="Projectiles" type="Node2D" parent="."]
@@ -726,7 +722,7 @@ offset_top = 3.0
 offset_right = 114.0
 offset_bottom = 27.0
 horizontal_alignment = 1
-text = "DỊ GIỚI"
+text = "ĐỊA BÀN BĂNG ĐẢNG"
 theme_override_colors/font_color = Color(0.93, 0.98, 1, 0.98)
 theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.10, 0.9)
 theme_override_constants/outline_size = 1
@@ -868,7 +864,7 @@ offset_left = 176.0
 offset_top = 28.0
 offset_right = 784.0
 offset_bottom = 64.0
-text = "🌀 Chọn bản đồ Dị Giới"
+text = "🌀 Chọn bản đồ Địa bàn băng đảng"
 horizontal_alignment = 0
 theme_override_colors/font_color = Color(1, 0.94, 0.81, 1)
 theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.07, 0.94)

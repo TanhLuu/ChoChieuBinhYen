@@ -19,6 +19,10 @@ const TEA_SHOP_TEX := preload("res://assets/art/hub/tea_shop_custom.svg")
 const STALL_MEAT_TEX := preload("res://assets/art/hub/stall_meat_custom.svg")
 const STALL_VEGGIE_TEX := preload("res://assets/art/hub/stall_veggie_custom.svg")
 const STALL_GROCERY_TEX := preload("res://assets/art/hub/stall_grocery_custom.svg")
+const STALL_MEAT_COLLAPSED_TEX := preload("res://assets/art/hub/stall_meat_collapsed.svg")
+const STALL_VEGGIE_COLLAPSED_TEX := preload("res://assets/art/hub/stall_veggie_collapsed.svg")
+const TEA_SHOP_COLLAPSED_TEX := preload("res://assets/art/hub/tea_shop_collapsed.svg")
+const STALL_GROCERY_COLLAPSED_TEX := preload("res://assets/art/hub/stall_grocery_collapsed.svg")
 const PORTAL_DOOR_TEX := preload("res://assets/art/hub/portal_door_original.svg")
 const NPC_VENDOR_TEX := preload("res://assets/art/hub/npc_vendor.svg")
 const NPC_OLDMAN_TEX := preload("res://assets/art/hub/npc_oldman.svg")
@@ -84,13 +88,25 @@ var _ducks: Array[Dictionary] = []
 var _npc_bubbles: Array[Dictionary] = []
 var _vehicle_damage_cooldown: float = 0.0
 var _park_bench_seats: Array[Vector2] = []
+var _npc_panic_active: bool = false
+var _npc_panic_states: Array[Dictionary] = []
+var _npc_restore_timer: float = -1.0
 const ROAD_LANE_TOP_Y: float = 670.0
 const ROAD_LANE_BOTTOM_Y: float = 748.0
+const NPC_PANIC_RUN_SPEED: float = 185.0
+const NPC_PANIC_RESTORE_STAGGER: float = 0.07
+const STALL_HP_BASE: float = 280.0
+const STALL_HP_TURN_ONE_MULT: float = 1.0
+const STALL_HP_TURN_TWO_MULT: float = 1.35
+const STALL_WAIT_REGEN_PER_SEC: float = 5.0
 var _ambient_monologue_cooldown: float = 3.0
 var _npc_chat_cooldown: float = 8.0
 var _vi_font: Font
 var _vi_bold_font: Font
 var _show_gate_prompt: bool = false
+var _stall_defense_by_name: Dictionary = {}
+var _stall_target_to_name: Dictionary = {}
+var _stall_hp_turn_mult: float = STALL_HP_TURN_ONE_MULT
 var _pond_rects: Array[Rect2] = [
 	Rect2(830, 980, 560, 250)
 ]
@@ -181,15 +197,156 @@ func get_spawn_point() -> Vector2:
 
 
 func get_gate_point() -> Vector2:
-	return gate_to_darkworld
+	return gate_to_darkworld + Vector2(0, 20)
 
 
 func get_near_stall(point: Vector2) -> String:
 	for stall_name in _stall_rects.keys():
+		if is_stall_destroyed(String(stall_name)):
+			continue
 		var rect: Rect2 = _stall_rects[stall_name] as Rect2
 		if rect.grow(50.0).has_point(point):
 			return stall_name
 	return ""
+
+
+func get_near_destroyed_stall(point: Vector2) -> String:
+	for stall_name in _stall_rects.keys():
+		var stall_key: String = String(stall_name)
+		if !is_stall_destroyed(stall_key):
+			continue
+		var rect: Rect2 = _stall_rects[stall_name] as Rect2
+		if rect.grow(52.0).has_point(point):
+			return stall_key
+	return ""
+
+
+func is_stall_destroyed(stall_name: String) -> bool:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if state_variant is Dictionary:
+		var state: Dictionary = state_variant as Dictionary
+		return bool(state.get("destroyed", false))
+	return false
+
+
+func has_alive_stalls() -> bool:
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if !bool(state.get("destroyed", false)):
+			return true
+	return false
+
+
+func get_total_combat_stall_count() -> int:
+	return _stall_defense_by_name.size()
+
+
+func get_intact_stall_count() -> int:
+	var alive: int = 0
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if !bool(state.get("destroyed", false)):
+			alive += 1
+	return alive
+
+
+func reset_stall_defense_state() -> void:
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		_reset_stall_state(stall_name)
+
+
+func heal_all_stalls_full() -> void:
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		_reset_stall_state(stall_name)
+
+
+func repair_stall(stall_name: String) -> bool:
+	if stall_name.is_empty():
+		return false
+	if !_stall_defense_by_name.has(stall_name):
+		return false
+	if !is_stall_destroyed(stall_name):
+		return false
+	_reset_stall_state(stall_name)
+	return true
+
+
+func set_stall_turn_profile(turn_index: int) -> void:
+	_stall_hp_turn_mult = STALL_HP_TURN_TWO_MULT if turn_index >= 2 else STALL_HP_TURN_ONE_MULT
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		if is_stall_destroyed(stall_name):
+			continue
+		_reset_stall_state(stall_name)
+
+
+func tick_stall_passive_regen(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	for stall_name_variant in _stall_defense_by_name.keys():
+		var stall_name: String = String(stall_name_variant)
+		var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var hp: float = float(state.get("hp", 0.0))
+		var max_hp: float = maxf(1.0, float(state.get("max_hp", STALL_HP_BASE)))
+		if hp >= max_hp:
+			continue
+		hp = minf(max_hp, hp + STALL_WAIT_REGEN_PER_SEC * delta)
+		state["hp"] = hp
+		_stall_defense_by_name[stall_name] = state
+		_update_stall_bar(stall_name)
+
+
+func get_alive_stall_targets() -> Array[Node2D]:
+	var targets: Array[Node2D] = []
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var target: Node2D = state.get("target") as Node2D
+		if target != null and is_instance_valid(target):
+			targets.append(target)
+	return targets
+
+
+func get_nearest_alive_stall_target(from_position: Vector2) -> Node2D:
+	var nearest_target: Node2D
+	var nearest_dist_sq: float = INF
+	for state_variant in _stall_defense_by_name.values():
+		if !(state_variant is Dictionary):
+			continue
+		var state: Dictionary = state_variant as Dictionary
+		if bool(state.get("destroyed", false)):
+			continue
+		var target: Node2D = state.get("target") as Node2D
+		if target == null or !is_instance_valid(target):
+			continue
+		var dist_sq: float = from_position.distance_squared_to(target.global_position)
+		if dist_sq < nearest_dist_sq:
+			nearest_dist_sq = dist_sq
+			nearest_target = target
+	return nearest_target
+
+
+func damage_stall_target(target: Node2D, amount: float) -> bool:
+	if target == null or !is_instance_valid(target):
+		return false
+	var stall_name: String = String(_stall_target_to_name.get(target.get_instance_id(), ""))
+	if stall_name.is_empty():
+		return false
+	return _damage_stall_by_name(stall_name, amount)
 
 
 func get_near_npc_dialog_data(point: Vector2) -> Dictionary:
@@ -255,29 +412,29 @@ func _pick_contextual_line(role: String, context: Dictionary) -> String:
 	match role:
 		"butcher":
 			if money >= 120:
-				return "Mang nhieu tien the kia thi can than do, lo la bi cuop mat nua run!"
+				return "Mang nhiều tiền thế kia thì cẩn thận đó, lỡ là bị cướp mất nửa run!"
 			if money >= 300:
-				return "Vay la biet cach farm roi do, gio nang cap dao phay cho len doi nhanh."
+				return "Vậy là biết cách farm rồi đó, giờ nâng cấp dao phay cho lên đời nhanh."
 		"veggie":
 			if money < 45:
-				return "Con thieu it tien nua la mua duoc goi ot ngon, danh se rat da tay."
+				return "Còn thiếu ít tiền nữa là mua được gói ớt ngon, đánh sẽ rất đã tay."
 			if smoke_tier >= 4:
-				return "Khoi cap cao ket hop ot bot la dam dong khong kip tro tay."
+				return "Khói cấp cao kết hợp ớt bột là đám đông không kịp trở tay."
 		"tea":
 			if smoke_tier >= 5:
-				return "Dieu cay huyền thoai roi! Vao Di gioi nhot dot ra la doi hinh no vo tran."
+				return "Điếu cày huyền thoại rồi! Hút khỏi chê."
 			if money >= 90:
-				return "Tien dang mang nhieu lam do, bi dan nguoc la tiec lam."
+				return "Tiền đang mang nhiều lắm đó, bị dằn ngược là tiếc lắm."
 		"shop":
 			if backpack_level >= 3:
-				return "Balo cap 3 giup giam mat tien khi chet, tam ly vao map se de tho hon."
+				return "Ba lô cấp 3 giúp giảm mất tiền khi chết, tâm lý vào map sẽ dễ thở hơn."
 			if armor_level >= 3:
-				return "Giap cap cao roi, gio tap trung vao sat thuong de ket lieu nhanh."
+				return "Giáp cấp cao rồi, giờ tập trung vào sát thương để kết liễu nhanh."
 		"citizen":
 			if money >= 140:
-				return "Nhin tui tien la thay ap luc roi do, lui dung luc moi la cao thu."
+				return "Nhìn túi tiền là thấy áp lực rồi đó, lùi đúng lúc mới là cao thủ."
 			if money >= 250:
-				return "Ban da biet cach song sot roi, gio den luc chon boss kho hon de dot pha."
+				return "Bạn đã biết cách sống sót rồi, giờ đến lúc chọn boss khó hơn để đột phá."
 
 	return ""
 
@@ -292,10 +449,7 @@ func set_collision_enabled(enabled: bool) -> void:
 
 
 func set_gate_prompt_visible(visible: bool) -> void:
-	if _show_gate_prompt == visible:
-		return
-	_show_gate_prompt = visible
-	queue_redraw()
+	_show_gate_prompt = false
 
 
 func _build_colliders() -> void:
@@ -375,6 +529,11 @@ func _build_visuals() -> void:
 	_park_bench_seats.clear()
 	_ambient_monologue_cooldown = randf_range(3.0, 5.0)
 	_npc_chat_cooldown = randf_range(8.0, 11.0)
+	_npc_panic_active = false
+	_npc_panic_states.clear()
+	_npc_restore_timer = -1.0
+	_stall_defense_by_name.clear()
+	_stall_target_to_name.clear()
 
 	_add_modern_rustic_ground_props()
 
@@ -404,24 +563,24 @@ func _build_visuals() -> void:
 	_spawn_motorbikes()
 
 	var butcher_npc: HubNpc = _spawn_npc("Anh Hàng Thịt", "butcher", NPC_VENDOR_TEX, Vector2(300, 500), 6.0, 0.62, [
-		"Sap thit hom nay co dao phay moi, nang cap la chat rat phe!",
-		"Doi mat dao di, vao Di gioi dung combo 3 hit la te giac.",
-		"Con cho vang nha ban nhin cung chien ghe."
+		"Sạp thịt hôm nay có dao phay mới, nâng cấp là chặt rất phê!",
+		"Đổi mặt dao đi, vào Địa bàn băng đảng dùng combo 3 hit là tê giác.",
+		"Con chó vàng nhà bạn nhìn cũng chiến ghê."
 	])
-	var veggie_npc: HubNpc = _spawn_npc("Chi Sap Rau", "veggie", NPC_FEMALE_VENDOR_TEX, Vector2(640, 500), 6.0, 0.65, [
-		"Ot hiem nay cay xuyen giap, dung dung luc la ket map nhanh.",
-		"Ot bot pha vao dao phay, danh la de lai vet bong.",
-		"Dan di cho chieu ma khong co ot thi thieu lua lam."
+	var veggie_npc: HubNpc = _spawn_npc("Chị Sạp Rau", "veggie", NPC_FEMALE_VENDOR_TEX, Vector2(640, 500), 6.0, 0.65, [
+		"Ớt hiểm này cay xuyên giáp, dùng đúng lúc là kết map nhanh.",
+		"Ớt bột pha vào dao phay, đánh là để lại vết bỏng.",
+		"Dân đi chợ chiều mà không có ớt thì thiếu lửa lắm."
 	])
-	var tea_npc: HubNpc = _spawn_npc("Co Tuan Tra Da", "tea", NPC_FEMALE_TEA_TEX, Vector2(995, 495), 9.0, 0.58, [
-		"Uong tra da roi moi vao Di gioi, tinh than phai that lanh.",
-		"Dieu cay cap cao khoi no rong, dich se loan nhip ngay.",
-		"Thay con duong kia khong? luc nguy cap thi rut ve dung luc."
+	var tea_npc: HubNpc = _spawn_npc("Cô Tuấn Trà Đá", "tea", NPC_FEMALE_TEA_TEX, Vector2(995, 495), 9.0, 0.58, [
+		"Uống trà đá rồi mới vào Địa bàn băng đảng, tinh thần phải thật lạnh.",
+		"Điếu cày cấp cao khói nổ rộng, địch sẽ loạn nhịp ngay.",
+		"Thấy con đường kia không? Lúc nguy cấp thì rút về đúng lúc."
 	])
-	var shop_npc: HubNpc = _spawn_npc("Co Tap Hoa", "shop", NPC_CUSTOMER_TEX, Vector2(1355, 498), 10.0, 0.66, [
-		"Tap hoa co mu, giap, balo... song dai la nho do!",
-		"Cang mang nhieu tien cang run tay, nang cap balo cho an toan.",
-		"Vo Di gioi thi danh nhanh rut gon, dung cham chap."
+	var shop_npc: HubNpc = _spawn_npc("Cô Tạp Hóa", "shop", NPC_CUSTOMER_TEX, Vector2(1355, 498), 10.0, 0.66, [
+		"Tạp hóa có mũ, giáp, ba lô... sống dai là nhờ đó!",
+		"Càng mang nhiều tiền càng run tay, nâng cấp ba lô cho an toàn.",
+		"Vô Địa bàn băng đảng thì đánh nhanh rút gọn, đừng chậm chạp."
 	])
 
 	_spawn_park_npcs()
@@ -518,7 +677,7 @@ func _add_park_bench(position: Vector2) -> void:
 
 func _spawn_park_npcs() -> void:
 	_spawn_park_npc(
-		"Tuan Pho",
+		"Tuấn Phố",
 		"park_customer",
 		NPC_CUSTOMER_SHEET_TEX,
 		Vector2(430, 1088),
@@ -526,9 +685,9 @@ func _spawn_park_npcs() -> void:
 		0.44,
 		1.0,
 		[
-			"Chieu nay minh tap cardio, di bo 3 vong cong vien roi moi ve.",
-			"Choi o day mat me, toi hay ngoi ghe nghe nhac cho tinh tam.",
-			"Can than xe may duoi duong nhe, gio tan cho thuong rat dong."
+			"Chiều nay mình tập cardio, đi bộ 3 vòng công viên rồi mới về.",
+			"Chỗ ở đây mát mẻ, tôi hay ngồi ghế nghe nhạc cho tĩnh tâm.",
+			"Cẩn thận xe máy dưới đường nhé, giờ tan chợ thường rất đông."
 		],
 		true,
 		4,
@@ -543,16 +702,16 @@ func _spawn_park_npcs() -> void:
 		0.36,
 		1.0,
 		[
-			"Toi mang theo sach nho, thay troi dep la ngoi doc mot luc.",
-			"May bua nay cong vien dep qua, chup anh nao cung len mau xinh.",
-			"Ban ghe nay la cho ruot cua toi moi chieu."
+			"Tôi mang theo sách nhỏ, thấy trời đẹp là ngồi đọc một lúc.",
+			"Mấy bữa nay công viên đẹp quá, chụp ảnh nào cũng lên màu xinh.",
+			"Băng ghế này là chỗ ruột của tôi mỗi chiều."
 		],
 		true,
 		4,
 		6.6
 	)
 	_spawn_park_npc(
-		"Chu Bay Cho",
+		"Chú Bảy Chợ",
 		"park_vendor",
 		NPC_VENDOR_SHEET_TEX,
 		Vector2(1540, 1088),
@@ -560,16 +719,16 @@ func _spawn_park_npcs() -> void:
 		0.46,
 		1.0,
 		[
-			"Ai muon an vat thi ghé tui, ban xong la toi di da bo ngay.",
-			"Lam cho ca ngay nen toi thich di nhin nguoi ta tam su o cong vien.",
-			"Chieu nay chang ai buon duoc lau, gio mat la thay nhe long."
+			"Ai muốn ăn vặt thì ghé tui, bán xong là tôi đi dạo bộ ngay.",
+			"Làm chợ cả ngày nên tôi thích đi nhìn người ta tâm sự ở công viên.",
+			"Chiều nay chẳng ai buồn được lâu, gió mát là thấy nhẹ lòng."
 		],
 		false,
 		4,
 		7.0
 	)
 	_spawn_park_npc(
-		"Thao Nhi",
+		"Thảo Nhi",
 		"park_citizen_b",
 		NPC_FEMALE_CITIZEN_SHEET_TEX,
 		Vector2(1730, 1098),
@@ -577,16 +736,16 @@ func _spawn_park_npcs() -> void:
 		0.38,
 		1.0,
 		[
-			"Toi thich tam su nho nho o ghe da, thay se long nguoi.",
-			"Moi khi met, toi ra day hit tho sau roi di tiep.",
-			"Nhin den duong phia duoi cung la mot kieu thu vi."
+			"Tôi thích tâm sự nho nhỏ ở ghế đá, thấy sẽ lòng người.",
+			"Mỗi khi mệt, tôi ra đây hít thở sâu rồi đi tiếp.",
+			"Nhìn đèn đường phía dưới cũng là một kiểu thú vị."
 		],
 		true,
 		4,
 		6.8
 	)
 	_spawn_park_npc(
-		"Ong Sau",
+		"Ông Sáu",
 		"park_oldman",
 		NPC_OLDMAN_SHEET_TEX,
 		Vector2(1120, 870),
@@ -594,9 +753,9 @@ func _spawn_park_npcs() -> void:
 		0.25,
 		1.0,
 		[
-			"Moi chieu toi ra day di bo cham cham cho khoe xuong khop.",
-			"Nghe tieng cho xa xa la nho bao ky niem xua.",
-			"Ngay nao cung gap may dua tre cuoi dua la thay vui."
+			"Mỗi chiều tôi ra đây đi bộ chậm chậm cho khỏe xương khớp.",
+			"Nghe tiếng chợ xa xa là nhớ bao kỷ niệm xưa.",
+			"Ngày nào cũng gặp mấy đứa trẻ cười đùa là thấy vui."
 		],
 		true,
 		4,
@@ -605,12 +764,12 @@ func _spawn_park_npcs() -> void:
 
 
 func _spawn_park_animals() -> void:
-	_spawn_park_npc("Cun Nau", "park_dog", DOG_PARK_SHEET_TEX, Vector2(520, 1110), 190.0, 0.62, 1.0, ["Gau gau!", "Em thich chay vong quanh cong vien!"], false, 4, 8.0)
-	_spawn_park_npc("Muc Mun", "park_dog", DOG_PARK_SHEET_TEX, Vector2(1620, 1114), 175.0, 0.58, 1.0, ["Woof!", "Cho nay nhieu mui vui lam!"], false, 4, 8.2)
-	_spawn_park_npc("Meo Xam", "park_cat", CAT_PARK_SHEET_TEX, Vector2(700, 1160), 170.0, 0.52, 1.0, ["Meo meo...", "Toi dang tim goc nang dep nhat."], false, 4, 7.5)
-	_spawn_park_npc("Meo Bong", "park_cat", CAT_PARK_SHEET_TEX, Vector2(1860, 1120), 155.0, 0.5, 1.0, ["Purrr...", "Dung lam on, toi dang thu gian."], false, 4, 7.7)
-	_spawn_park_npc("Se Nho", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(720, 1020), 140.0, 0.72, 1.0, ["Chip chip!", "Bay mot vong roi ve dau canh ghe."], false, 4, 9.0)
-	_spawn_park_npc("Se Nau", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(1510, 1010), 135.0, 0.74, 1.0, ["Chip!", "Gio chieu nay thich hop de bay luon."], false, 4, 9.2)
+	_spawn_park_npc("Cún Nâu", "park_dog", DOG_PARK_SHEET_TEX, Vector2(520, 1110), 190.0, 0.62, 1.0, ["Gâu gâu!", "Em thích chạy vòng quanh công viên!"], false, 4, 8.0)
+	_spawn_park_npc("Mực Mun", "park_dog", DOG_PARK_SHEET_TEX, Vector2(1620, 1114), 175.0, 0.58, 1.0, ["Gâu!", "Chỗ này nhiều mùi vui lắm!"], false, 4, 8.2)
+	_spawn_park_npc("Mèo Xám", "park_cat", CAT_PARK_SHEET_TEX, Vector2(700, 1160), 170.0, 0.52, 1.0, ["Meo meo...", "Tôi đang tìm góc nắng đẹp nhất."], false, 4, 7.5)
+	_spawn_park_npc("Mèo Bông", "park_cat", CAT_PARK_SHEET_TEX, Vector2(1860, 1120), 155.0, 0.5, 1.0, ["Rừ rừ...", "Đừng làm ồn, tôi đang thư giãn."], false, 4, 7.7)
+	_spawn_park_npc("Sẻ Nhỏ", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(720, 1020), 140.0, 0.72, 1.0, ["Chíp chíp!", "Bay một vòng rồi về đậu cạnh ghế."], false, 4, 9.0)
+	_spawn_park_npc("Sẻ Nâu", "park_bird", BIRD_PARK_SHEET_TEX, Vector2(1510, 1010), 135.0, 0.74, 1.0, ["Chíp!", "Gió chiều nay thích hợp để bay luôn."], false, 4, 9.2)
 
 
 func _spawn_park_npc(
@@ -774,6 +933,7 @@ func _add_motorbike_actor(bike: Node2D, start_pos: Vector2, dir: float, speed: f
 
 func _process(delta: float) -> void:
 	_vehicle_damage_cooldown = maxf(0.0, _vehicle_damage_cooldown - delta)
+	_update_npc_panic_state(delta)
 	_update_ducks(delta)
 	_update_npc_ambient_dialog(delta)
 	_update_npc_bubbles(delta)
@@ -849,6 +1009,129 @@ func apply_vehicle_damage_to_player(player: DeskversePlayer) -> bool:
 			return true
 
 	return false
+
+
+func start_npc_emergency_evacuation(reason: String = "") -> void:
+	if _npc_root == null:
+		return
+	if _npc_panic_active:
+		return
+
+	_npc_panic_active = true
+	_npc_restore_timer = -1.0
+	_clear_npc_bubbles()
+	_npc_panic_states.clear()
+
+	for child in _npc_root.get_children():
+		if !(child is HubNpc):
+			continue
+		var npc := child as HubNpc
+		if npc == null or !is_instance_valid(npc):
+			continue
+
+		var run_target: Vector2 = _pick_emergency_exit_for_npc(npc.global_position)
+		var panic_speed: float = NPC_PANIC_RUN_SPEED * randf_range(0.9, 1.06)
+		_show_npc_bubble(npc, "Awwwwwwwwwwwww", 1.35, Color(1.0, 0.9, 0.86, 1.0))
+		npc.set_process(false)
+		npc.set_seated(false)
+		_npc_panic_states.append({
+			"npc": npc,
+			"origin": npc.global_position,
+			"exit": run_target,
+			"speed": panic_speed,
+			"radius": npc.wander_radius,
+			"wander_speed": npc.wander_speed,
+			"hidden": false
+		})
+
+
+func end_npc_emergency_evacuation(restore_delay: float = 0.5) -> void:
+	if _npc_panic_states.is_empty():
+		_npc_panic_active = false
+		_npc_restore_timer = -1.0
+		return
+	_npc_panic_active = false
+	_npc_restore_timer = maxf(0.05, restore_delay)
+
+
+func _update_npc_panic_state(delta: float) -> void:
+	if _npc_panic_active:
+		for i in _npc_panic_states.size():
+			var state: Dictionary = _npc_panic_states[i]
+			var npc: HubNpc = state.get("npc") as HubNpc
+			if npc == null or !is_instance_valid(npc):
+				continue
+			if bool(state.get("hidden", false)):
+				continue
+
+			var exit_pos: Vector2 = state.get("exit", npc.global_position) as Vector2
+			var speed: float = float(state.get("speed", NPC_PANIC_RUN_SPEED))
+			npc.global_position = npc.global_position.move_toward(exit_pos, speed * delta)
+
+			var sprite := npc.get_node_or_null("Sprite2D") as Sprite2D
+			if sprite != null:
+				sprite.flip_h = (exit_pos.x - npc.global_position.x) < 0.0
+
+			if npc.global_position.distance_to(exit_pos) <= 8.0:
+				npc.visible = false
+				state["hidden"] = true
+				_npc_panic_states[i] = state
+
+	if _npc_restore_timer >= 0.0:
+		_npc_restore_timer = maxf(0.0, _npc_restore_timer - delta)
+		if _npc_restore_timer <= 0.0:
+			_restore_npcs_after_panic()
+
+
+func _restore_npcs_after_panic() -> void:
+	_clear_npc_bubbles()
+	for i in _npc_panic_states.size():
+		var state: Dictionary = _npc_panic_states[i]
+		var npc: HubNpc = state.get("npc") as HubNpc
+		if npc == null or !is_instance_valid(npc):
+			continue
+
+		var origin: Vector2 = state.get("origin", npc.global_position) as Vector2
+		var exit_pos: Vector2 = state.get("exit", origin) as Vector2
+		npc.visible = true
+		npc.set_process(false)
+		npc.global_position = exit_pos
+		npc.wander_radius = float(state.get("radius", npc.wander_radius))
+		npc.wander_speed = float(state.get("wander_speed", npc.wander_speed))
+
+		var tw := create_tween()
+		tw.set_trans(Tween.TRANS_QUAD)
+		tw.set_ease(Tween.EASE_OUT)
+		tw.tween_interval(float(i) * NPC_PANIC_RESTORE_STAGGER)
+		tw.tween_property(npc, "global_position", origin, randf_range(0.72, 1.2))
+		tw.tween_callback(func() -> void:
+			if npc == null or !is_instance_valid(npc):
+				return
+			npc.set_process(true)
+			_show_npc_bubble(npc, "Yeeeeeeeeee", 1.6, Color(0.86, 1.0, 0.9, 1.0))
+		)
+
+	_npc_restore_timer = -1.0
+	_npc_panic_states.clear()
+
+
+func _pick_emergency_exit_for_npc(origin: Vector2) -> Vector2:
+	var exits: Array[Vector2] = [
+		Vector2(-120.0, 640.0),
+		Vector2(world_size.x + 120.0, 640.0),
+		Vector2(360.0, -120.0),
+		Vector2(1840.0, -120.0),
+		Vector2(300.0, world_size.y + 120.0),
+		Vector2(1880.0, world_size.y + 120.0)
+	]
+	var best_exit: Vector2 = exits[0]
+	var best_dist: float = origin.distance_to(best_exit)
+	for e in exits:
+		var d: float = origin.distance_to(e)
+		if d < best_dist:
+			best_dist = d
+			best_exit = e
+	return best_exit
 
 
 func _add_rustic_detail_clusters() -> void:
@@ -927,6 +1210,7 @@ func _add_stall_image(stall_name: String, texture: Texture2D, fit_ratio: float, 
 	sprite.scale = Vector2(scale_x, scale_y)
 	sprite.z_index = 3
 	_decor_root.add_child(sprite)
+	_register_combat_stall(stall_name, rect, sprite)
 
 	match stall_name:
 		"sap_thit":
@@ -937,6 +1221,233 @@ func _add_stall_image(stall_name: String, texture: Texture2D, fit_ratio: float, 
 			_add_tea_stall_text(sprite)
 		"tap_hoa":
 			_add_grocery_stall_text(sprite)
+
+
+func _register_combat_stall(stall_name: String, rect: Rect2, sprite: Sprite2D) -> void:
+	if sprite == null or !is_instance_valid(sprite):
+		return
+
+	var target := Node2D.new()
+	target.name = "%sTarget" % stall_name
+	target.global_position = _get_stall_target_position(rect)
+	target.z_index = 2
+	_decor_root.add_child(target)
+
+	var bar_bg := ColorRect.new()
+	bar_bg.size = Vector2(maxf(62.0, rect.size.x * 0.42), 9.0)
+	bar_bg.position = _get_stall_bar_position(rect, bar_bg.size)
+	bar_bg.color = Color(0.05, 0.06, 0.1, 0.86)
+	bar_bg.z_index = 8
+	_decor_root.add_child(bar_bg)
+
+	var bar_fill := ColorRect.new()
+	bar_fill.position = Vector2(1.0, 1.0)
+	bar_fill.size = Vector2(maxf(2.0, bar_bg.size.x - 2.0), maxf(2.0, bar_bg.size.y - 2.0))
+	bar_fill.color = Color(0.35, 0.9, 0.44, 0.95)
+	bar_bg.add_child(bar_fill)
+
+	var hp_label := Label.new()
+	hp_label.size = Vector2(maxf(90.0, rect.size.x * 0.62), 22.0)
+	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hp_label.position = _get_stall_hp_label_position(rect, hp_label.size)
+	hp_label.z_index = 9
+	_apply_vi_label_style(hp_label, 13, Color(0.96, 0.98, 1.0, 1.0), Color(0.05, 0.06, 0.08, 0.96), 2)
+	_decor_root.add_child(hp_label)
+
+	var max_hp: float = (STALL_HP_BASE + rect.size.x * 0.32) * _stall_hp_turn_mult
+	var collapsed_texture: Texture2D = _get_stall_collapsed_texture(stall_name)
+	_stall_defense_by_name[stall_name] = {
+		"rect": rect,
+		"max_hp": max_hp,
+		"hp": max_hp,
+		"destroyed": false,
+		"target": target,
+		"sprite": sprite,
+		"normal_texture": sprite.texture,
+		"collapsed_texture": collapsed_texture,
+		"bar_bg": bar_bg,
+		"bar_fill": bar_fill,
+		"hp_label": hp_label
+	}
+	_stall_target_to_name[target.get_instance_id()] = stall_name
+
+
+func _get_stall_collapsed_texture(stall_name: String) -> Texture2D:
+	match stall_name:
+		"sap_thit":
+			return STALL_MEAT_COLLAPSED_TEX
+		"sap_rau":
+			return STALL_VEGGIE_COLLAPSED_TEX
+		"quan_tra":
+			return TEA_SHOP_COLLAPSED_TEX
+		"tap_hoa":
+			return STALL_GROCERY_COLLAPSED_TEX
+		_:
+			return null
+
+
+func _reset_stall_state(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var rect: Rect2 = state.get("rect") as Rect2
+	if rect.size == Vector2.ZERO:
+		var rect_variant: Variant = _stall_rects.get(stall_name, Rect2())
+		if rect_variant is Rect2:
+			rect = rect_variant as Rect2
+	state["rect"] = rect
+
+	var max_hp: float = (STALL_HP_BASE + rect.size.x * 0.32) * _stall_hp_turn_mult
+	state["max_hp"] = max_hp
+	state["hp"] = max_hp
+	state["destroyed"] = false
+
+	var target: Node2D = state.get("target") as Node2D
+	if target == null or !is_instance_valid(target):
+		target = Node2D.new()
+		target.name = "%sTarget" % stall_name
+		target.z_index = 2
+		_decor_root.add_child(target)
+	state["target"] = target
+	target.global_position = _get_stall_target_position(rect)
+	_stall_target_to_name[target.get_instance_id()] = stall_name
+
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite != null and is_instance_valid(sprite):
+		var normal_texture: Texture2D = state.get("normal_texture") as Texture2D
+		if normal_texture != null:
+			sprite.texture = normal_texture
+		sprite.rotation = 0.0
+		sprite.scale.y = absf(sprite.scale.y)
+		sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
+
+	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
+	if bar_bg != null and is_instance_valid(bar_bg):
+		bar_bg.position = _get_stall_bar_position(rect, bar_bg.size)
+
+	var hp_label: Label = state.get("hp_label") as Label
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.position = _get_stall_hp_label_position(rect, hp_label.size)
+
+	_update_stall_bar(stall_name)
+	_stall_defense_by_name[stall_name] = state
+
+
+func _get_stall_bar_position(rect: Rect2, bar_size: Vector2) -> Vector2:
+	return Vector2(rect.get_center().x - bar_size.x * 0.5, rect.position.y - bar_size.y - 18.0)
+
+
+func _get_stall_hp_label_position(rect: Rect2, label_size: Vector2) -> Vector2:
+	return Vector2(rect.get_center().x - label_size.x * 0.5, rect.position.y - label_size.y - 8.0)
+
+
+func _get_stall_target_position(rect: Rect2) -> Vector2:
+	# Place target in front of the stall collider so enemies can hit from outside.
+	return rect.get_center() + Vector2(0.0, rect.size.y * 0.66)
+
+
+func _damage_stall_by_name(stall_name: String, amount: float) -> bool:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return false
+	var state: Dictionary = state_variant as Dictionary
+	if bool(state.get("destroyed", false)):
+		return false
+
+	var damage: float = maxf(1.0, amount)
+	var hp: float = maxf(0.0, float(state.get("hp", 0.0)) - damage)
+	state["hp"] = hp
+	_stall_defense_by_name[stall_name] = state
+	_flash_stall_hit(stall_name)
+	_update_stall_bar(stall_name)
+
+	if hp <= 0.0:
+		_collapse_stall(stall_name)
+		return true
+	return false
+
+
+func _flash_stall_hit(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite == null or !is_instance_valid(sprite):
+		return
+	if bool(state.get("destroyed", false)):
+		return
+
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "modulate", Color(1.3, 0.76, 0.76, 1.0), 0.06)
+	tween.tween_property(sprite, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.12)
+
+
+func _update_stall_bar(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	var bar_bg: ColorRect = state.get("bar_bg") as ColorRect
+	var bar_fill: ColorRect = state.get("bar_fill") as ColorRect
+	var hp_label: Label = state.get("hp_label") as Label
+	if bar_bg == null or bar_fill == null:
+		return
+
+	var destroyed: bool = bool(state.get("destroyed", false))
+	bar_bg.visible = !destroyed
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.visible = !destroyed
+	if destroyed:
+		return
+
+	var hp: float = float(state.get("hp", 0.0))
+	var max_hp: float = maxf(1.0, float(state.get("max_hp", STALL_HP_BASE)))
+	if hp_label != null and is_instance_valid(hp_label):
+		hp_label.text = "HP %d/%d" % [int(round(hp)), int(round(max_hp))]
+	var ratio: float = clampf(hp / max_hp, 0.0, 1.0)
+	var full_w: float = maxf(2.0, bar_bg.size.x - 2.0)
+	bar_fill.size.x = maxf(2.0, full_w * ratio)
+	if ratio > 0.6:
+		bar_fill.color = Color(0.35, 0.9, 0.44, 0.95)
+	elif ratio > 0.3:
+		bar_fill.color = Color(0.93, 0.76, 0.28, 0.95)
+	else:
+		bar_fill.color = Color(0.92, 0.28, 0.24, 0.96)
+
+
+func _collapse_stall(stall_name: String) -> void:
+	var state_variant: Variant = _stall_defense_by_name.get(stall_name, {})
+	if !(state_variant is Dictionary):
+		return
+	var state: Dictionary = state_variant as Dictionary
+	if bool(state.get("destroyed", false)):
+		return
+
+	state["destroyed"] = true
+	state["hp"] = 0.0
+	var target: Node2D = state.get("target") as Node2D
+	if target != null and is_instance_valid(target):
+		_stall_target_to_name.erase(target.get_instance_id())
+		target.queue_free()
+	state["target"] = null
+
+	var sprite: Sprite2D = state.get("sprite") as Sprite2D
+	if sprite != null and is_instance_valid(sprite):
+		var collapsed_texture: Texture2D = state.get("collapsed_texture") as Texture2D
+		if collapsed_texture != null:
+			sprite.texture = collapsed_texture
+		var collapse_tween: Tween = create_tween()
+		collapse_tween.set_trans(Tween.TRANS_BOUNCE)
+		collapse_tween.set_ease(Tween.EASE_OUT)
+		collapse_tween.tween_property(sprite, "position:y", sprite.position.y + 12.0, 0.15)
+		collapse_tween.parallel().tween_property(sprite, "rotation", deg_to_rad(randf_range(-3.0, 3.0)), 0.15)
+		collapse_tween.parallel().tween_property(sprite, "modulate", Color(0.85, 0.85, 0.85, 0.9), 0.2)
+
+	_stall_defense_by_name[stall_name] = state
+	_update_stall_bar(stall_name)
 
 
 func _add_meat_stall_text(sprite: Sprite2D) -> void:
@@ -1127,69 +1638,69 @@ func _pick_fun_monologue(role: String) -> String:
 	match role:
 		"butcher":
 			return [
-				"Dao nay ma gap toi la khong co duong lui nha!",
-				"Banh mi thit hay danh quai, toi deu can dao that ben."
+				"Dao này mà gặp tôi là không có đường lùi nha!",
+				"Bánh mì thịt hay đánh quái, tôi đều cần dao thật bén."
 			][randi() % 2]
 		"veggie":
 			return [
-				"Ot nay ma cay qua thi dung uong tra da lia lia nhe.",
-				"Co ai goi combo ot bot + ot hiem khong ne?"
+				"Ớt này mà cay quá thì đừng uống trà đá lia lịa nhé.",
+				"Có ai gọi combo ớt bột + ớt hiểm không nè?"
 			][randi() % 2]
 		"tea":
 			return [
-				"Tra da 10 diem, tam trang len 100 diem!",
-				"Nham che da ngoi hong gio, toi nay dung la dep troi."
+				"Trà đá 10 điểm, tâm trạng lên 100 điểm!",
+				"Nhâm nhi chè đá ngồi hóng gió, tối nay đúng là đẹp trời."
 			][randi() % 2]
 		"shop":
 			return [
-				"Giap mu balo day du, vao map la tu tin ngay.",
-				"Mua dung do, danh do, ve lai mua tiep!"
+				"Giáp mũ ba lô đầy đủ, vào map là tự tin ngay.",
+				"Mua đúng đồ, đánh đã, về lại mua tiếp!"
 			][randi() % 2]
 		"park_customer":
 			return [
-				"Di bo vong nay xong tui se ngoi ghe uong nuoc.",
-				"Cho nay thong thoang, tap trung de tho de hon hieu."
+				"Đi bộ vòng này xong tui sẽ ngồi ghế uống nước.",
+				"Chỗ này thông thoáng, tập trung để thở dễ hơn nhiều."
 			][randi() % 2]
 		"park_citizen_a":
 			return [
-				"Gio nay ngoi ghe doc sach la hop ly nhat.",
-				"Nhac nhe nhe va gio mat, qua dung bai."
+				"Giờ này ngồi ghế đọc sách là hợp lý nhất.",
+				"Nhạc nhẹ nhẹ và gió mát, quá đúng bài."
 			][randi() % 2]
 		"park_vendor":
 			return [
-				"Ban het me xoi la tui duoc di dao roi!",
-				"Cho dong nen cong vien moi la cho xa hoi cua tui."
+				"Bán hết mẹt xôi là tui được đi dạo rồi!",
+				"Chợ đông nên công viên mới là chỗ xã hội của tui."
 			][randi() % 2]
 		"park_citizen_b":
 			return [
-				"Toi hay ngoi day nghe moi nguoi ke chuyen.",
-				"Nay gio mat va dep qua, dung la chieu de thu gian."
+				"Tôi hay ngồi đây nghe mọi người kể chuyện.",
+				"Nay gió mát và đẹp quá, đúng là chiều để thư giãn."
 			][randi() % 2]
 		"park_oldman":
 			return [
-				"Di cham ma deu la khoe lau dai do con.",
-				"Nghe tieng chim la thay long nhe tenh."
+				"Đi chậm mà đều là khỏe lâu dài đó con.",
+				"Nghe tiếng chim là thấy lòng nhẹ tênh."
 			][randi() % 2]
 		"park_dog":
 			return [
-				"Gau gau!",
-				"Woof woof!"
+				"Gâu gâu!",
+				"Gâu gâu gâu!"
 			][randi() % 2]
 		"park_cat":
 			return [
 				"Meo~",
-				"Purrr..."
+				"Rừ rừ..."
 			][randi() % 2]
 		"park_bird":
 			return [
-				"Chip chip!",
-				"Chiu chiu!"
+				"Chíp chíp!",
+				"Chíu chíu!"
 			][randi() % 2]
 		_:
 			return [
-				"Hom nay cho dong vui ghia.",
-				"Chieu mat troi dep qua, dung la ngay de chill.",
-				"Di cho xong roi lai ngoi ghe tam su tiep."
+				"Hôm nay chợ đông vui ghê à.",
+				"Chiều mát trời đẹp quá, đúng là ngày để chill.",
+				"Đi chợ xong rồi lại ngồi ghế tâm sự tiếp."
 			][randi() % 3]
 
 
@@ -1198,38 +1709,38 @@ func _emit_random_npc_chat() -> void:
 		{
 			"a": "butcher",
 			"b": "veggie",
-			"line_a": "Cho toi it ot de uop thit di!",
-			"line_b": "Co ngay, nho tra them mot coc tra da nha!"
+			"line_a": "Cho tôi ít ớt để ướp thịt đi!",
+			"line_b": "Có ngay, nhớ trả thêm một cốc trà đá nha!"
 		},
 		{
 			"a": "tea",
 			"b": "shop",
-			"line_a": "Nay ben tap hoa con balo xinh khong?",
-			"line_b": "Con nhieu, mua xong qua day toi moi tra!"
+			"line_a": "Này bên tạp hóa còn ba lô xinh không?",
+			"line_b": "Còn nhiều, mua xong qua đây tôi mời trà!"
 		},
 		{
 			"a": "park_customer",
 			"b": "park_vendor",
-			"line_a": "Chu Bay oi, hom nay ban mon gi ngon vay?",
-			"line_b": "Co me xoi nong va banh ran, chon mon nao cung hop!"
+			"line_a": "Chú Bảy ơi, hôm nay bán món gì ngon vậy?",
+			"line_b": "Có mẹt xôi nóng và bánh rán, chọn món nào cũng hợp!"
 		},
 		{
 			"a": "park_citizen_a",
 			"b": "park_citizen_b",
-			"line_a": "Nay, chut nua minh ra ghe ben kia chup tam hinh nhe.",
-			"line_b": "Ok, minh ngoi tam su xong roi di cung duoc."
+			"line_a": "Này, chút nữa mình ra ghế bên kia chụp tấm hình nhé.",
+			"line_b": "Ok, mình ngồi tâm sự xong rồi đi cũng được."
 		},
 		{
 			"a": "park_oldman",
 			"b": "park_customer",
-			"line_a": "Con di bo deu vay la tot do, nho giu suc khoe nha.",
-			"line_b": "Da ong, con se nho loi day!"
+			"line_a": "Con đi bộ đều vậy là tốt đó, nhớ giữ sức khỏe nha.",
+			"line_b": "Dạ ông, con sẽ nhớ lời dạy!"
 		},
 		{
 			"a": "citizen",
 			"b": "citizen",
-			"line_a": "Chieu nay gio dep qua ta.",
-			"line_b": "Uh, ngoi ghe tam chuyen cho doi met!"
+			"line_a": "Chiều nay gió đẹp quá ta.",
+			"line_b": "Ừ, ngồi ghế tám chuyện cho đỡ mệt!"
 		}
 	]
 
@@ -1244,8 +1755,8 @@ func _emit_random_npc_chat() -> void:
 			return
 		npc_b = all_npcs[(all_npcs.find(npc_a) + 1) % all_npcs.size()]
 
-	_show_npc_bubble(npc_a, String(chat.get("line_a", "Nay!")), 3.1, Color(1.0, 0.94, 0.86, 1.0))
-	_show_npc_bubble(npc_b, String(chat.get("line_b", "Oi!")), 3.1, Color(0.9, 0.98, 1.0, 1.0))
+	_show_npc_bubble(npc_a, String(chat.get("line_a", "Này!")), 3.1, Color(1.0, 0.94, 0.86, 1.0))
+	_show_npc_bubble(npc_b, String(chat.get("line_b", "Ơi!")), 3.1, Color(0.9, 0.98, 1.0, 1.0))
 
 
 func _pick_npc_by_role(role: String) -> HubNpc:
@@ -1274,15 +1785,38 @@ func _collect_hub_npcs() -> Array[HubNpc]:
 func _show_npc_bubble(npc: HubNpc, text: String, duration: float, font_color: Color) -> void:
 	if npc == null or _npc_root == null:
 		return
-	var bubble := Label.new()
-	bubble.text = text
-	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_apply_vi_label_style(bubble, 15, font_color, Color(0.06, 0.08, 0.12, 0.92), 2)
-	bubble.z_index = 40
-	_npc_root.add_child(bubble)
+	var bubble_label := Label.new()
+	bubble_label.text = text
+	bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_apply_vi_label_style(bubble_label, 15, Color(0.04, 0.04, 0.04, 1.0), Color(0.0, 0.0, 0.0, 0.0), 0)
+
+	var bubble_panel := PanelContainer.new()
+	bubble_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble_panel.z_index = 40
+	var bubble_style := StyleBoxFlat.new()
+	bubble_style.bg_color = Color(1.0, 1.0, 1.0, 0.96)
+	bubble_style.border_color = Color(0.07, 0.07, 0.07, 0.95)
+	bubble_style.border_width_left = 2
+	bubble_style.border_width_top = 2
+	bubble_style.border_width_right = 2
+	bubble_style.border_width_bottom = 2
+	bubble_style.corner_radius_top_left = 8
+	bubble_style.corner_radius_top_right = 8
+	bubble_style.corner_radius_bottom_right = 8
+	bubble_style.corner_radius_bottom_left = 8
+	bubble_style.content_margin_left = 10
+	bubble_style.content_margin_top = 6
+	bubble_style.content_margin_right = 10
+	bubble_style.content_margin_bottom = 6
+	bubble_panel.add_theme_stylebox_override("panel", bubble_style)
+	bubble_panel.add_child(bubble_label)
+	bubble_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bubble_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bubble_panel.custom_minimum_size = bubble_label.get_combined_minimum_size() + Vector2(20, 10)
+	_npc_root.add_child(bubble_panel)
 
 	_npc_bubbles.append({
-		"label": bubble,
+		"node": bubble_panel,
 		"npc": npc,
 		"ttl": duration,
 		"offset": Vector2(0, -56)
@@ -1295,11 +1829,11 @@ func _update_npc_bubbles(delta: float) -> void:
 
 	for i in range(_npc_bubbles.size() - 1, -1, -1):
 		var bubble_data: Dictionary = _npc_bubbles[i]
-		var label: Label = bubble_data.get("label") as Label
+		var bubble_node: Control = bubble_data.get("node") as Control
 		var npc: HubNpc = bubble_data.get("npc") as HubNpc
-		if label == null or npc == null or !is_instance_valid(label) or !is_instance_valid(npc):
-			if label != null and is_instance_valid(label):
-				label.queue_free()
+		if bubble_node == null or npc == null or !is_instance_valid(bubble_node) or !is_instance_valid(npc):
+			if bubble_node != null and is_instance_valid(bubble_node):
+				bubble_node.queue_free()
 			_npc_bubbles.remove_at(i)
 			continue
 
@@ -1307,20 +1841,20 @@ func _update_npc_bubbles(delta: float) -> void:
 		bubble_data["ttl"] = ttl
 		_npc_bubbles[i] = bubble_data
 
-		label.global_position = npc.global_position + (bubble_data.get("offset") as Vector2)
+		bubble_node.global_position = npc.global_position + (bubble_data.get("offset") as Vector2) - Vector2(bubble_node.size.x * 0.5, bubble_node.size.y)
 		if ttl <= 0.0:
-			label.queue_free()
+			bubble_node.queue_free()
 			_npc_bubbles.remove_at(i)
 			continue
 
-		label.modulate.a = 1.0 if ttl > 0.55 else clampf(ttl / 0.55, 0.0, 1.0)
+		bubble_node.modulate.a = 1.0 if ttl > 0.55 else clampf(ttl / 0.55, 0.0, 1.0)
 
 
 func _clear_npc_bubbles() -> void:
 	for bubble_data in _npc_bubbles:
-		var label: Label = bubble_data.get("label") as Label
-		if label != null and is_instance_valid(label):
-			label.queue_free()
+		var bubble_node: Control = bubble_data.get("node") as Control
+		if bubble_node != null and is_instance_valid(bubble_node):
+			bubble_node.queue_free()
 	_npc_bubbles.clear()
 
 
@@ -1440,5 +1974,4 @@ func _add_wall(rect: Rect2) -> void:
 
 
 func _draw() -> void:
-	if _show_gate_prompt:
-		draw_string(ThemeDB.fallback_font, gate_to_darkworld + Vector2(-138, 102), "Cánh cửa thần kì [E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.98, 0.92, 1.0))
+	return

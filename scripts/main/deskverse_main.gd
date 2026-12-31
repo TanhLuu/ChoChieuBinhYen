@@ -6,9 +6,14 @@ const ENEMY_SCENE := preload("res://scenes/enemies/GangEnemy.tscn")
 const BOSS_ENEMY_SCENE := preload("res://scenes/enemies/BossEnemy.tscn")
 const SPEAR_SCENE := preload("res://scenes/weapons/SpearProjectile.tscn")
 const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
+const HUB_CAR_VAN_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_van_do_hang.svg")
+const HUB_CAR_MPV_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_mpv_gia_dinh.svg")
+const HUB_CAR_TRUCK_TEX := preload("res://assets/art/world/props/khu_tu_tri_vehicle_xe_tai_cu.svg")
+
+
 
 @onready var hub_world = $Worlds/HubWorld
-@onready var dark_world = $Worlds/DarkWorld
+@onready var dark_world: Node2D = null
 @onready var entities: Node2D = $Entities
 @onready var projectiles: Node2D = $Projectiles
 @onready var hud_card: Panel = $UI/HUDCard
@@ -64,6 +69,37 @@ const START_MENU_SCENE_PATH := "res://scenes/main/StartMenu.tscn"
 @onready var dino_actor: Control = $UI/DinoGamePopup/GameArea/Dino
 @onready var dino_obstacle: Control = $UI/DinoGamePopup/GameArea/Obstacle
 
+var _settings_popup: Panel = null
+var _stall_repair_bg_dim: ColorRect = null
+var _stall_repair_confirm_dialog: Panel = null
+var _stall_repair_title_label: Label = null
+var _stall_repair_body_label: Label = null
+var _stall_repair_ok_btn: Button = null
+var _stall_repair_cancel_btn: Button = null
+var _pending_repair_stall_id: String = ""
+var _chili_types_list: Array = ["ot_bot", "ot_kho", "ot_ngam", "ot_hiem"]
+var _current_chili_index: int = 0
+var _chili_scrolled: bool = false
+var _chili_auto_use_timer: float = 0.0
+
+var _tobacco_types_list: Array = ["tien_lang", "vinh_bao", "nghe_an"]
+var _current_tobacco_index: int = 0
+var _tobacco_scrolled: bool = false
+var _tobacco_auto_use_timer: float = 0.0
+
+var _meat_types_list: Array = ["thit_ga", "thit_lon", "thit_bo"]
+var _current_meat_index: int = 0
+var _meat_scrolled: bool = false
+var _meat_auto_use_timer: float = 0.0
+
+var _veggie_types_list: Array = ["rau_song", "rau_xanh"]
+var _current_veggie_index: int = 0
+var _veggie_scrolled: bool = false
+var _veggie_auto_use_timer: float = 0.0
+
+const MEAT_DISPLAY_NAME = { "thit_ga": "Thịt gà", "thit_lon": "Thịt lợn", "thit_bo": "Thịt bò" }
+const VEGGIE_DISPLAY_NAME = { "rau_song": "Rau sống", "rau_xanh": "Rau xanh" }
+
 var run_manager: RunManager
 var progression: ProgressionSystem
 var player: DeskversePlayer
@@ -77,9 +113,34 @@ var _bag_open: bool = false
 var _top_notice_timer: float = 0.0
 var _last_player_hp: float = 0.0
 var _enemies_alive: int = 0
+var _hub_turn_one_started: bool = false
+var _hub_turn_one_active: bool = false
+var _hub_turn_one_completed: bool = false
+var _hub_turn_one_boss_deployed: bool = false
+var _hub_turn_one_phase: int = 0
+var _hub_turn_one_alive: int = 0
+var _hub_turn_one_spawned_total: int = 0
+var _hub_turn_one_wait_elapsed: float = 0.0
+var _hub_turn_two_started: bool = false
+var _hub_turn_two_active: bool = false
+var _hub_turn_two_completed: bool = false
+var _hub_turn_two_boss_deployed: bool = false
+var _hub_turn_two_phase: int = 0
+var _hub_turn_two_alive: int = 0
+var _hub_turn_two_spawned_total: int = 0
+var _hub_turn_two_wait_elapsed: float = 0.0
+var _hub_turn_one_warned: bool = false
+var _hub_turn_two_warned: bool = false
+var _hub_enemy_stall_retarget_cd: float = 0.0
 var _victory_overlay: Panel = null
 var _hub_death_overlay: Panel = null
 var _darkworld_defeat_overlay: Panel = null
+var _victory_video_player: VideoStreamPlayer = null
+var _victory_video_mute_btn: Button = null
+var _victory_video_skip_hint: Label = null
+var _replay_turns_button: Button = null
+var _replay_turns_unlocked: bool = false
+var _skip_victory_video_on_next_turn2_clear: bool = false
 var _is_processing_meat_heal: bool = false
 var _butcher_menu_open: bool = false
 var _butcher_close_grace_timer: float = 0.0
@@ -91,6 +152,7 @@ var _market_trade_action: String = "buy"
 var _buy_option_keys: Array[String] = []
 var _map_select_open: bool = false
 var _dark_map_ids: Array[String] = []
+var _current_dark_map_index: int = 0
 var _smoke_buff_timer: float = 0.0
 var _smoke_buff_damage_bonus: float = 0.0
 var _smoke_buff_crit_bonus: float = 0.0
@@ -107,6 +169,9 @@ var _dino_speed: float = 220.0
 var _dino_ground_y: float = 236.0
 var _dino_velocity_y: float = 0.0
 var _dino_obstacle_start_x: float = 524.0
+
+var _center_warning_panel: Panel = null
+var _center_warning_timer: float = 0.0
 
 const DIALOGUE_CHAR_INTERVAL: float = 0.018
 const EMPTY_ITEM_NOTICE := "bạn hết rồi, đi mua đi, hết tiền thì dẹp nhé"
@@ -172,10 +237,10 @@ const CHILI_BUFF_CRIT := {
 	"ot_hiem":  0.04,
 }
 const CHILI_DISPLAY_NAME := {
-	"ot_bot":  "Ờt bột",
-	"ot_kho":  "Ờt khô",
-	"ot_ngam": "Ờt ngâm",
-	"ot_hiem": "Ờt hiểm",
+	"ot_bot":  "Ớt bột",
+	"ot_kho":  "Ớt khô",
+	"ot_ngam": "Ớt ngâm",
+	"ot_hiem": "Ớt hiểm",
 }
 const CHILI_USE_CD: float = 1.5   # cooldown giữa các lần tung ớt
 const TEA_PRICE_PER_CUP := {
@@ -217,12 +282,18 @@ const DINO_JUMP_VELOCITY: float = -520.0
 const SAVE_FILE_PATH: String = "user://deskverse_save.json"
 const SAVE_VERSION: int = 1
 const AUTO_SAVE_INTERVAL: float = 6.0
+const HUB_TURN_ONE_DELAY_SECONDS: float = 30.0
+const HUB_TURN_TWO_DELAY_SECONDS: float = 30.0 # Giảm xuống 30s theo yêu cầu
+const HUB_STALL_REPAIR_COST: int = 300
 
 var _auto_save_timer: float = AUTO_SAVE_INTERVAL
 var _is_restoring_save: bool = false
+var _last_fit_viewport_width: float = -1.0
 
 
 func _ready() -> void:
+	_setup_top_notice_style()
+
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_extra_input_actions()
 	_is_restoring_save = true
@@ -239,6 +310,48 @@ func _ready() -> void:
 	_enter_hub(true)
 	_on_progression_changed()
 	_update_hud()
+	_setup_settings_popup()
+	
+	# Khởi tạo Video chiến thắng
+	_victory_video_player = VideoStreamPlayer.new()
+	_victory_video_player.stream = load("res://assets/video/victory_turn_2.ogv")
+	_victory_video_player.expand = true
+	_victory_video_player.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_victory_video_player.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_victory_video_player.visible = false
+	_victory_video_player.z_index = 100 # Luôn trên cùng
+	$UI.add_child(_victory_video_player)
+	if !_victory_video_player.finished.is_connected(_on_victory_video_finished):
+		_victory_video_player.finished.connect(_on_victory_video_finished)
+
+	_victory_video_mute_btn = Button.new()
+	_victory_video_mute_btn.toggle_mode = true
+	_victory_video_mute_btn.button_pressed = true
+	_victory_video_mute_btn.text = "🔊"
+	_victory_video_mute_btn.add_theme_font_size_override("font_size", 32)
+	_victory_video_mute_btn.position = Vector2(30, 30)
+	_victory_video_mute_btn.custom_minimum_size = Vector2(50, 50)
+	_victory_video_mute_btn.z_index = 101
+	_victory_video_mute_btn.visible = false
+	if !_victory_video_mute_btn.toggled.is_connected(_on_victory_video_mute_toggled):
+		_victory_video_mute_btn.toggled.connect(_on_victory_video_mute_toggled)
+	$UI.add_child(_victory_video_mute_btn)
+
+	_victory_video_skip_hint = Label.new()
+	_victory_video_skip_hint.text = "⏭ Nhấn SPACE để bỏ qua"
+	_victory_video_skip_hint.position = Vector2(30, 92)
+	_victory_video_skip_hint.z_index = 101
+	_victory_video_skip_hint.visible = false
+	var skip_hint_style := LabelSettings.new()
+	skip_hint_style.font_size = 18
+	skip_hint_style.font_color = Color(1.0, 1.0, 1.0, 0.98)
+	skip_hint_style.outline_size = 2
+	skip_hint_style.outline_color = Color(0.0, 0.0, 0.0, 0.92)
+	_victory_video_skip_hint.label_settings = skip_hint_style
+	$UI.add_child(_victory_video_skip_hint)
+	_setup_stall_repair_confirm_dialog()
+
+	get_tree().create_timer(1.2).timeout.connect(func(): if player: player.say("Đến giờ vui chơi rồi!", 4.0))
 	_update_bag_panel()
 	backpack_panel.visible = false
 	top_notice_panel.visible = false
@@ -252,7 +365,6 @@ func _ready() -> void:
 	if dino_game_popup != null:
 		dino_game_popup.visible = false
 	_setup_butcher_menu()
-	_setup_dark_map_selector()
 	_hide_dialogue()
 	_fit_top_cards()
 	_setup_hud_icon_tooltips()
@@ -265,7 +377,9 @@ func _ready() -> void:
 		_save_game(false)
 	else:
 		_is_restoring_save = false
-	_refresh_dark_map_selector()
+	_map_select_open = false
+	_replay_turns_unlocked = _hub_turn_two_completed
+	_refresh_replay_turns_button_visibility()
 
 
 func _setup_hud_icon_tooltips() -> void:
@@ -286,6 +400,73 @@ func _setup_top_action_buttons() -> void:
 		save_game_button.pressed.connect(_on_save_game_button_pressed)
 	if back_to_menu_button != null and !back_to_menu_button.pressed.is_connected(_on_back_to_menu_button_pressed):
 		back_to_menu_button.pressed.connect(_on_back_to_menu_button_pressed)
+	_ensure_replay_turns_button()
+	if _replay_turns_button != null and !_replay_turns_button.pressed.is_connected(_on_replay_turns_button_pressed):
+		_replay_turns_button.pressed.connect(_on_replay_turns_button_pressed)
+	_refresh_replay_turns_button_visibility()
+
+
+func _ensure_replay_turns_button() -> void:
+	if _replay_turns_button != null and is_instance_valid(_replay_turns_button):
+		return
+	if save_game_button == null:
+		return
+	var button_parent := save_game_button.get_parent()
+	if button_parent == null:
+		return
+	var btn := Button.new()
+	btn.name = "ReplayTurnsButton"
+	btn.custom_minimum_size = Vector2(170, 36)
+	btn.text = "Đánh lại"
+	btn.tooltip_text = "Xuất hiện lại các turn cướp ở chợ"
+	btn.add_theme_font_size_override("font_size", 15)
+	btn.visible = false
+	button_parent.add_child(btn)
+	button_parent.move_child(btn, save_game_button.get_index() + 1)
+	_replay_turns_button = btn
+
+
+func _refresh_replay_turns_button_visibility() -> void:
+	if _replay_turns_button == null:
+		return
+	_replay_turns_button.visible = _replay_turns_unlocked
+
+
+func _on_replay_turns_button_pressed() -> void:
+	_hub_turn_one_started = false
+	_hub_turn_one_active = false
+	_hub_turn_one_completed = false
+	_hub_turn_one_boss_deployed = false
+	_hub_turn_one_phase = 0
+	_hub_turn_one_alive = 0
+	_hub_turn_one_spawned_total = 0
+	_hub_turn_one_wait_elapsed = 0.0
+	_hub_turn_two_started = false
+	_hub_turn_two_active = false
+	_hub_turn_two_completed = false
+	_hub_turn_two_boss_deployed = false
+	_hub_turn_two_phase = 0
+	_hub_turn_two_alive = 0
+	_hub_turn_two_spawned_total = 0
+	_hub_turn_two_wait_elapsed = 0.0
+	_hub_turn_one_warned = false
+	_hub_turn_two_warned = false
+	_hub_enemy_stall_retarget_cd = 0.0
+
+	if hub_world != null:
+		if hub_world.has_method("set_stall_turn_profile"):
+			hub_world.call("set_stall_turn_profile", 1)
+		if hub_world.has_method("reset_stall_defense_state"):
+			hub_world.call("reset_stall_defense_state")
+		if hub_world.has_method("end_npc_emergency_evacuation"):
+			hub_world.call("end_npc_emergency_evacuation", 0.1)
+
+	_clear_enemies()
+	_replay_turns_unlocked = false
+	_skip_victory_video_on_next_turn2_clear = true
+	_refresh_replay_turns_button_visibility()
+	_show_top_notice("🔁 Đã bật lại đánh cướp: 30s nữa cướp sẽ tràn vào!", 2.2)
+	_save_game(false)
 
 
 func _setup_butcher_menu() -> void:
@@ -322,109 +503,26 @@ func _setup_dino_game_state() -> void:
 
 
 func _setup_dark_map_selector() -> void:
-	if dark_map_list != null and !dark_map_list.item_selected.is_connected(_on_dark_map_item_selected):
-		dark_map_list.item_selected.connect(_on_dark_map_item_selected)
-	if dark_map_enter_button != null and !dark_map_enter_button.pressed.is_connected(_on_dark_map_enter_pressed):
-		dark_map_enter_button.pressed.connect(_on_dark_map_enter_pressed)
-	if dark_map_back_button != null and !dark_map_back_button.pressed.is_connected(_on_dark_map_back_pressed):
-		dark_map_back_button.pressed.connect(_on_dark_map_back_pressed)
-	_refresh_dark_map_selector()
+	return
 
 
 func _refresh_dark_map_selector() -> void:
-	if dark_map_list == null or dark_world == null:
-		return
-	dark_map_list.clear()
-	_dark_map_ids.clear()
-	var entries: Array[Dictionary] = dark_world.get_map_entries()
-	for entry in entries:
-		var map_id: String = String(entry.get("id", ""))
-		if map_id == "":
-			continue
-		var title: String = String(entry.get("title", map_id))
-		var tier: int = int(entry.get("tier", 1))
-		var npc_count: int = int(entry.get("npc_count", 0))
-		var boss_count: int = int(entry.get("boss_count", 0))
-		_dark_map_ids.append(map_id)
-		var idx: int = _dark_map_ids.size() - 1
-		var unlocked: bool = _is_map_unlocked(map_id, idx)
-		var cleared: bool = progression != null and progression.maps_cleared.has(map_id)
-		var lock_prefix: String = "" if unlocked else "🔒 "
-		var clear_mark: String = " ✅" if cleared else ""
-		dark_map_list.add_item("%sLv.%d · %s  (%d NPC / %d Boss)%s" % [lock_prefix, tier, title, npc_count, boss_count, clear_mark])
-		if !unlocked:
-			dark_map_list.set_item_custom_fg_color(idx, Color(0.55, 0.55, 0.55, 0.75))
-
-	if _dark_map_ids.size() > 0:
-		var active_id: String = dark_world.get_active_map_id()
-		var select_index: int = 0
-		for i in _dark_map_ids.size():
-			if _dark_map_ids[i] == active_id:
-				select_index = i
-				break
-		dark_map_list.select(select_index)
-		_update_dark_map_info(select_index)
-
+	return
 
 func _update_dark_map_info(index: int) -> void:
-	if dark_map_info_label == null or dark_world == null:
-		return
-	if index < 0 or index >= _dark_map_ids.size():
-		dark_map_info_label.text = ""
-		return
-	var map_id: String = _dark_map_ids[index]
-	var unlocked: bool = _is_map_unlocked(map_id, index)
-	var cleared: bool = progression != null and progression.maps_cleared.has(map_id)
-	var entries: Array[Dictionary] = dark_world.get_map_entries()
-	for entry in entries:
-		if String(entry.get("id", "")) == map_id:
-			var title: String = String(entry.get("title", ""))
-			var theme: String = String(entry.get("theme", ""))
-			var tier: int = int(entry.get("tier", 1))
-			var npc_count: int = int(entry.get("npc_count", 0))
-			var boss_count: int = int(entry.get("boss_count", 0))
-			var status_text: String = ""
-			if !unlocked and index > 0:
-				var prev_title: String = ""
-				for e in entries:
-					if String(e.get("id", "")) == _dark_map_ids[index - 1]:
-						prev_title = String(e.get("title", "Lv trước"))
-						break
-				status_text = "\n🔒 Hoàn thành [%s] để mở khoá." % prev_title
-			elif cleared:
-				status_text = "\n✅ Đã hoàn thành"
-			var display_status: String = "Trạng thái: Sẵn sàng đột nhập."
-			if !unlocked and index > 0:
-				var prev_name: String = ""
-				for e in entries:
-					if String(e.get("id", "")) == _dark_map_ids[index - 1]:
-						prev_name = String(e.get("title", "Lv truoc"))
-						break
-				display_status = "Trạng thái: Khóa tuyến. Hoàn thành [%s] để mở cổng." % prev_name
-			elif cleared:
-				display_status = "Trạng thái: Đã quét sạch khu vực này."
-			dark_map_info_label.text = "%s\n\nBối cảnh: %s\nNguy hiểm: Cấp %d\nLực lượng: %d NPC / %d Boss\n%s" % [
-				title,
-				theme,
-				tier,
-				npc_count,
-				boss_count,
-				display_status
-			]
-			return
-	dark_map_info_label.text = ""
+	return
 
 
 func _on_dark_map_item_selected(index: int) -> void:
-	_update_dark_map_info(index)
+	return
 
 
 func _on_dark_map_enter_pressed() -> void:
-	_start_selected_dark_map()
+	return
 
 
 func _on_dark_map_back_pressed() -> void:
-	_close_dark_map_selector()
+	return
 
 
 func _configure_market_menu_for_mode(mode: String) -> void:
@@ -547,26 +645,96 @@ func _rebuild_grocery_trade_options() -> void:
 
 func _set_gameplay_pause_modes() -> void:
 	hub_world.process_mode = Node.PROCESS_MODE_PAUSABLE
-	dark_world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	entities.process_mode = Node.PROCESS_MODE_PAUSABLE
 	projectiles.process_mode = Node.PROCESS_MODE_PAUSABLE
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if Input.is_key_pressed(KEY_Q):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_chili_index = (_current_chili_index - 1 + 4) % 4
+				_show_top_notice("🌶️ Đã chọn " + CHILI_DISPLAY_NAME.get(_chili_types_list[_current_chili_index], ""), 1.0)
+				_chili_scrolled = true
+				_chili_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_chili_index = (_current_chili_index + 1) % 4
+				_show_top_notice("🌶️ Đã chọn " + CHILI_DISPLAY_NAME.get(_chili_types_list[_current_chili_index], ""), 1.0)
+				_chili_scrolled = true
+				_chili_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_F):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_tobacco_index = (_current_tobacco_index - 1 + 3) % 3
+				_show_top_notice("🚬 Đã chọn " + progression.get_tobacco_display_name(_tobacco_types_list[_current_tobacco_index]), 1.0)
+				_tobacco_scrolled = true
+				_tobacco_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_tobacco_index = (_current_tobacco_index + 1) % 3
+				_show_top_notice("🚬 Đã chọn " + progression.get_tobacco_display_name(_tobacco_types_list[_current_tobacco_index]), 1.0)
+				_tobacco_scrolled = true
+				_tobacco_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_E):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_meat_index = (_current_meat_index - 1 + 3) % 3
+				_show_top_notice("🥩 Đã chọn " + MEAT_DISPLAY_NAME.get(_meat_types_list[_current_meat_index], ""), 1.0)
+				_meat_scrolled = true
+				_meat_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_meat_index = (_current_meat_index + 1) % 3
+				_show_top_notice("🥩 Đã chọn " + MEAT_DISPLAY_NAME.get(_meat_types_list[_current_meat_index], ""), 1.0)
+				_meat_scrolled = true
+				_meat_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+		elif Input.is_key_pressed(KEY_R):
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_current_veggie_index = (_current_veggie_index - 1 + 2) % 2
+				_show_top_notice("🥬 Đã chọn " + VEGGIE_DISPLAY_NAME.get(_veggie_types_list[_current_veggie_index], ""), 1.0)
+				_veggie_scrolled = true
+				_veggie_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_current_veggie_index = (_current_veggie_index + 1) % 2
+				_show_top_notice("🥬 Đã chọn " + VEGGIE_DISPLAY_NAME.get(_veggie_types_list[_current_veggie_index], ""), 1.0)
+				_veggie_scrolled = true
+				_veggie_auto_use_timer = 0.2
+				get_viewport().set_input_as_handled()
+				return
+
+
 	if !(event is InputEventKey):
 		return
 
 	var key_event := event as InputEventKey
-	if _map_select_open and key_event.pressed and !key_event.echo:
-		if key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E:
-			_close_dark_map_selector()
+	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
+	if _is_stall_repair_confirm_open() and key_event.pressed and !key_event.echo:
+		if key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER:
+			_on_stall_repair_confirmed()
 			get_viewport().set_input_as_handled()
 			return
-		if key_event.keycode == KEY_ENTER or key_event.keycode == KEY_KP_ENTER or key_event.keycode == KEY_SPACE:
-			_start_selected_dark_map()
+		if key_event.keycode == KEY_ESCAPE:
+			_on_stall_repair_canceled()
 			get_viewport().set_input_as_handled()
 			return
-
+		if pressed_e:
+			get_viewport().set_input_as_handled()
+			return
+	if _victory_video_player != null and _victory_video_player.visible and key_event.pressed and !key_event.echo:
+		if key_event.keycode == KEY_SPACE or key_event.physical_keycode == KEY_SPACE:
+			_finish_victory_video()
+			get_viewport().set_input_as_handled()
+			return
 	if _dino_game_open and key_event.pressed and !key_event.echo:
 		if key_event.keycode == KEY_SPACE or key_event.physical_keycode == KEY_SPACE:
 			_on_dino_space_pressed()
@@ -577,10 +745,8 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	if key_event.pressed and !key_event.echo and (key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E):
+	if key_event.pressed and !key_event.echo and pressed_e:
 		_interact_key_just_pressed = true
-
-	var pressed_e: bool = key_event.keycode == KEY_E or key_event.physical_keycode == KEY_E
 	if _butcher_menu_open and key_event.pressed and !key_event.echo and pressed_e:
 		get_viewport().set_input_as_handled()
 		return
@@ -592,7 +758,7 @@ func _input(event: InputEvent) -> void:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# CHEAT / DEBUG KEYS (Ctrl + phím)
+# CHEAT / DEBUG KEYS (Ctrl + phím) — chỉ có trong editor và bản debug
 # ─────────────────────────────────────────────────────────────────────────────
 func _process_cheat_keys() -> void:
 	# Ctrl+M — Thêm 5000k tiền
@@ -643,7 +809,7 @@ func _process_cheat_keys() -> void:
 				killed += 1
 		_show_top_notice("[CHEAT] 💀 Tiêu diệt %d quái" % killed)
 
-	# Ctrl+R — Hồi toàn bộ cooldown Cậu Vàng
+	# Ctrl+J — Hồi toàn bộ cooldown Cậu Vàng
 	elif Input.is_action_just_pressed("cheat_resetcd"):
 		if cau_vang != null:
 			cau_vang.commanded_skill_cd = 0.0
@@ -721,8 +887,11 @@ func _process(delta: float) -> void:
 		else:
 			var cd_left: float = cau_vang.commanded_skill_cd
 			_show_top_notice("Cậu Vàng kỹ năng hồi sức: %.1fs" % cd_left)
-	_process_cheat_keys()
+	if OS.is_debug_build():
+		_process_cheat_keys()
 	_process_chili_hotkeys()
+	_process_smoke_hotkeys()
+	_process_food_hotkeys()
 	if _god_mode:
 		player.hp = player.hp_max
 		player.stamina = player.stamina_max
@@ -731,10 +900,6 @@ func _process(delta: float) -> void:
 		_save_game(false)
 		_auto_save_timer = AUTO_SAVE_INTERVAL
 	_update_boss_hud()
-	if _map_select_open:
-		hint_label.text = "🌀 Chọn bản đồ Dị Giới - Enter/Space để vào, E để đóng"
-		_fit_top_cards()
-		return
 	if _dino_game_open:
 		_update_dino_minigame(delta)
 		hint_label.text = "🎮 Mini game Dino đang mở - SPACE để chơi, E để đóng"
@@ -754,8 +919,14 @@ func _process(delta: float) -> void:
 	_butcher_reopen_lock_timer = maxf(0.0, _butcher_reopen_lock_timer - delta)
 
 	_update_dialogue(delta)
-	_fit_top_cards()
+	var viewport_width_now: float = get_viewport_rect().size.x
+	if absf(viewport_width_now - _last_fit_viewport_width) > 0.5:
+		_last_fit_viewport_width = viewport_width_now
+		_fit_top_cards()
 	_update_top_notice(delta)
+	if _is_stall_repair_confirm_open():
+		_set_hint_text("🛠️ Xác nhận sửa sạp (Enter: đồng ý / Esc: hủy)")
+		return
 
 	if _bag_open:
 		_set_hint_text("🎒 Đang mở ba lô - nhấn TAB để đóng")
@@ -783,24 +954,77 @@ func _process(delta: float) -> void:
 	if run_manager.current_world == "hub":
 		_hide_boss_hud()
 		var hit_by_bike: bool = hub_world.apply_vehicle_damage_to_player(player)
-		var is_near_gate: bool = _is_near(player.global_position, hub_world.get_gate_point(), 120.0)
-		hub_world.set_gate_prompt_visible(is_near_gate)
-		_set_hint_text("🅴 mở tương tác / chọn map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
+		var hub_turn_countdown_hint: String = ""
+		if !_hub_turn_one_started and !_hub_turn_one_completed:
+			if hub_world != null and hub_world.has_method("tick_stall_passive_regen"):
+				hub_world.call("tick_stall_passive_regen", delta)
+			_hub_turn_one_wait_elapsed += delta
+			if _hub_turn_one_wait_elapsed >= HUB_TURN_ONE_DELAY_SECONDS:
+				_maybe_start_hub_turn_one_event()
+			else:
+				var turn_one_left_f: float = HUB_TURN_ONE_DELAY_SECONDS - _hub_turn_one_wait_elapsed
+				if !_hub_turn_one_warned and turn_one_left_f <= 10.0:
+					_hub_turn_one_warned = true
+					_show_center_warning("⚠️ 10 giây nữa CƯỚP sẽ tấn công!", 2.0)
+				
+				var turn_one_left: int = maxi(0, int(ceili(turn_one_left_f)))
+				hub_turn_countdown_hint = "   ⏳ Turn 1: %ds" % turn_one_left
+		elif _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed and !_hub_turn_one_active:
+			if hub_world != null and hub_world.has_method("tick_stall_passive_regen"):
+				hub_world.call("tick_stall_passive_regen", delta)
+			_hub_turn_two_wait_elapsed += delta
+			if _hub_turn_two_wait_elapsed >= HUB_TURN_TWO_DELAY_SECONDS:
+				_maybe_start_hub_turn_two_event()
+			else:
+				var turn_two_left_f: float = HUB_TURN_TWO_DELAY_SECONDS - _hub_turn_two_wait_elapsed
+				if !_hub_turn_two_warned and turn_two_left_f <= 10.0:
+					_hub_turn_two_warned = true
+					_show_center_warning("⚠️ 10 giây nữa CƯỚP sẽ tràn vào!", 2.0)
+					
+				var turn_two_left: int = maxi(0, int(ceili(turn_two_left_f)))
+				hub_turn_countdown_hint = "   ⏳ Turn 2: %ds" % turn_two_left
+		if _hub_turn_one_active or _hub_turn_two_active:
+			_refresh_hub_enemy_stall_objectives(delta)
+			var counter_suffix: String = ""
+			var stall_suffix: String = _get_hub_stall_counter_text()
+			if _hub_turn_one_active:
+				counter_suffix = " [Xuất hiện: %d | Còn: %d%s]" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, stall_suffix]
+				if _hub_turn_one_phase == 1:
+					_set_hint_text("🚨 Turn 1: Cướp Khu tự trị đang tràn vào công viên, hạ hết để sống sót!" + counter_suffix)
+				else:
+					_set_hint_text("🚗 Boss Phi Bàn từ Sòng Bài đã đổ bộ bằng xe, tiêu diệt hắn!" + counter_suffix)
+			else:
+				counter_suffix = " [Xuất hiện: %d | Còn: %d%s]" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, stall_suffix]
+				if _hub_turn_two_phase == 1:
+					_set_hint_text("🚧 Turn 2: Địch Kho Hàng tràn xuống Chợ Chiều, giữ vững vị trí!" + counter_suffix)
+				else:
+					_set_hint_text("🔫 Boss Đen cầm súng từ Bến Cảng đã xuất hiện, hạ hắn ngay!" + counter_suffix)
+			if hit_by_bike:
+				_set_hint_text("💥 -10❤️  Tránh xe và giữ vị trí!")
+			if interact_just_pressed:
+				_show_top_notice("Hạ hết địch rồi mới tương tác được!", 0.9)
+			return
+		var hub_hint: String = "🅴 Mở tương tác/Map   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ"
+		var destroyed_stall_nearby: String = ""
+		if hub_world != null and hub_world.has_method("get_near_destroyed_stall"):
+			destroyed_stall_nearby = String(hub_world.call("get_near_destroyed_stall", player.global_position))
+		if !destroyed_stall_nearby.is_empty():
+			hub_hint = "🛠️ Sạp bị sập: nhấn E để sửa (-%dk)   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng" % HUB_STALL_REPAIR_COST
+		if !hub_turn_countdown_hint.is_empty():
+			hub_hint += hub_turn_countdown_hint
+		_set_hint_text(hub_hint)
 		if hit_by_bike:
 			_set_hint_text("💥 -10❤️")
 		if interact_just_pressed and _butcher_reopen_lock_timer <= 0.0:
-			if is_near_gate:
-				_open_dark_map_selector()
-			else:
-				var handled: bool = _handle_hub_interaction()
-				if !handled:
-					_show_top_notice("Không có gì để tương tác ở đây.")
+			var handled: bool = _handle_hub_interaction()
+			if !handled:
+				_show_top_notice("Không có gì để tương tác ở đây.")
 	else:
 		hub_world.set_gate_prompt_visible(false)
-		_set_hint_text("🆁 ↩️   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   [1]🌶️bột [2]🌶️khô [3]🌶️ngâm [4]🌶️hiểm")
-		var _victory_showing: bool = _victory_overlay != null and _victory_overlay.visible
-		if Input.is_action_just_pressed("return_portal") and (_victory_showing or _is_near(player.global_position, dark_world.get_return_gate_point(), 140.0)):
-			_withdraw_to_hub(false, 0)
+		_set_hint_text("🆁 Thoát   ⌨️ TAB 🎒   [Z] ⚡ Cậu Vàng   Giữ [Q,E,R,F] + Lăn: Chọn đồ")
+		if run_manager != null:
+			run_manager.set_world("hub")
+		_enter_hub(false)
 
 
 
@@ -820,6 +1044,34 @@ func _measure_label_text_width(label: Label, text: String) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + float(outline_size * 2)
 
 
+func _measure_label_text_width_at_size(label: Label, text: String, font_size: int) -> float:
+	if label == null:
+		return 0.0
+	var font: Font = label.get_theme_font("font")
+	var outline_size: int = label.get_theme_constant("outline_size")
+	if font == null:
+		return label.get_minimum_size().x
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + float(outline_size * 2)
+
+
+func _fit_label_font_to_width(label: Label, text: String, max_text_width: float, preferred_size: int, min_size: int) -> int:
+	if label == null:
+		return preferred_size
+	var font: Font = label.get_theme_font("font")
+	if font == null:
+		return preferred_size
+	var outline_size: int = label.get_theme_constant("outline_size")
+	var fit_size: int = preferred_size
+	for size in range(preferred_size, min_size - 1, -1):
+		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + float(outline_size * 2)
+		if width <= max_text_width:
+			fit_size = size
+			break
+	label.add_theme_font_size_override("font_size", fit_size)
+	label.clip_text = true
+	return fit_size
+
+
 func _set_hint_text(text: String) -> void:
 	if hint_label == null:
 		return
@@ -837,7 +1089,7 @@ func _spawn_player_and_companion() -> void:
 	if player_sprite != null and bag_character_preview != null:
 		bag_character_preview.texture = player_sprite.texture
 	player.spear_thrown.connect(_on_player_spear_thrown)
-	player.smoke_used.connect(_on_player_smoke_used)
+	#player.smoke_used.connect(...) removed
 	player.player_died.connect(_on_player_died)
 	player.health_changed.connect(_on_player_health_changed)
 	player.stamina_changed.connect(func(_current: float, _max_v: float) -> void:
@@ -856,7 +1108,7 @@ func _spawn_player_and_companion() -> void:
 func _save_game(show_notice: bool = false) -> bool:
 	if _is_restoring_save:
 		return false
-	if player == null or progression == null or run_manager == null or dark_world == null:
+	if player == null or progression == null or run_manager == null:
 		return false
 
 	var file := FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
@@ -868,9 +1120,12 @@ func _save_game(show_notice: bool = false) -> bool:
 	var payload: Dictionary = {
 		"version": SAVE_VERSION,
 		"saved_at_unix": Time.get_unix_time_from_system(),
+		"hub_turn_one_completed": _hub_turn_one_completed,
+		"hub_turn_one_wait_elapsed": _hub_turn_one_wait_elapsed,
+		"hub_turn_two_completed": _hub_turn_two_completed,
+		"hub_turn_two_wait_elapsed": _hub_turn_two_wait_elapsed,
 		"run": run_manager.get_save_data(),
 		"progression": progression.get_save_data(),
-		"dark_map_id": dark_world.get_active_map_id(),
 		"player": {
 			"position": _vector_to_dict(player.global_position),
 			"hp": player.hp,
@@ -906,20 +1161,33 @@ func _load_game_if_exists() -> bool:
 	var data: Dictionary = parsed as Dictionary
 	var run_data: Dictionary = data.get("run", {}) as Dictionary
 	var progression_data: Dictionary = data.get("progression", {}) as Dictionary
-	var dark_map_id: String = String(data.get("dark_map_id", dark_world.get_active_map_id()))
+	_hub_turn_one_completed = bool(data.get("hub_turn_one_completed", false))
+	_hub_turn_one_started = _hub_turn_one_completed
+	_hub_turn_one_active = false
+	_hub_turn_one_boss_deployed = false
+	_hub_turn_one_phase = 0
+	_hub_turn_one_alive = 0
+	_hub_turn_one_spawned_total = 0
+	_hub_turn_one_wait_elapsed = clampf(float(data.get("hub_turn_one_wait_elapsed", 0.0)), 0.0, HUB_TURN_ONE_DELAY_SECONDS)
+	_hub_turn_two_completed = bool(data.get("hub_turn_two_completed", false))
+	_hub_turn_two_started = _hub_turn_two_completed
+	_hub_turn_two_active = false
+	_hub_turn_two_boss_deployed = false
+	_hub_turn_two_phase = 0
+	_hub_turn_two_alive = 0
+	_hub_turn_two_spawned_total = 0
+	_hub_turn_two_wait_elapsed = clampf(float(data.get("hub_turn_two_wait_elapsed", 0.0)), 0.0, HUB_TURN_TWO_DELAY_SECONDS)
+
+	_hub_turn_one_warned = _hub_turn_one_completed or (HUB_TURN_ONE_DELAY_SECONDS - _hub_turn_one_wait_elapsed <= 10.0)
+	_hub_turn_two_warned = _hub_turn_two_completed or (HUB_TURN_TWO_DELAY_SECONDS - _hub_turn_two_wait_elapsed <= 10.0)
 	var player_data: Dictionary = data.get("player", {}) as Dictionary
 	var companion_data: Dictionary = data.get("companion", {}) as Dictionary
 
 	_is_restoring_save = true
 	progression.apply_save_data(progression_data)
 	run_manager.apply_save_data(run_data)
-	if !dark_map_id.is_empty():
-		dark_world.set_active_map(dark_map_id)
-
-	if run_manager.current_world == "darkworld":
-		_enter_dark_world()
-	else:
-		_enter_hub(true)
+	run_manager.set_world("hub")
+	_enter_hub(true)
 
 	player.global_position = _dict_to_vector(player_data.get("position", {}), player.global_position)
 	player.hp = clampf(float(player_data.get("hp", player.hp_max)), 1.0, player.hp_max)
@@ -963,92 +1231,821 @@ func _update_camera_limits(world_size: Vector2) -> void:
 	cam.limit_bottom = int(world_size.y)
 
 
+func _set_tree_paused(paused: bool) -> void:
+	var tree := get_tree()
+	if tree != null:
+		tree.paused = paused
+
+
 func _enter_hub(initial_spawn: bool) -> void:
 	if _bag_open:
 		_bag_open = false
 		backpack_panel.visible = false
-	_close_dark_map_selector(false)
 	_close_butcher_menu(false)
-	get_tree().paused = false
+	_set_tree_paused(false)
 	run_manager.set_world("hub")
 	hub_world.visible = true
-	dark_world.visible = false
 	hub_world.set_collision_enabled(true)
-	dark_world.set_collision_enabled(false)
+	player.z_index = 12
+	cau_vang.z_index = 11
 	AudioManager.play_bgm("hub_guitar")
 	_clear_enemies()
 	_hide_dialogue()
 
 	if initial_spawn:
-		player.global_position = hub_world.get_spawn_point()
+		player.global_position = hub_world.get_gate_point()
 	else:
-		player.global_position = hub_world.get_gate_point() + Vector2(-130, 0)
+		player.global_position = hub_world.get_spawn_point()
 
 	cau_vang.global_position = player.global_position + Vector2(70, 24)
 	_update_camera_limits(hub_world.world_size)
 	_show_top_notice("🌇 Thế giới: Chợ Chiều", 1.4)
+	if !_hub_turn_one_started and !_hub_turn_one_completed:
+		if _hub_turn_one_wait_elapsed <= 0.0:
+			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa cướp sẽ tràn vào!", 1.8)
+	if _hub_turn_one_completed and !_hub_turn_two_started and !_hub_turn_two_completed:
+		if _hub_turn_two_wait_elapsed <= 0.0:
+			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa cướp sẽ tràn vào!", 1.9)
 	if !_is_restoring_save:
 		_save_game(false)
 
 
 func _enter_dark_world() -> void:
-	if _bag_open:
-		_bag_open = false
-		backpack_panel.visible = false
-	_close_dark_map_selector(false)
-	_close_butcher_menu(false)
-	get_tree().paused = false
-	run_manager.set_world("darkworld")
-	hub_world.visible = false
-	dark_world.visible = true
-	hub_world.set_collision_enabled(false)
-	dark_world.set_collision_enabled(true)
-	AudioManager.play_map_bgm(dark_world.get_active_map_id())
-	_hide_dialogue()
-
-	player.global_position = dark_world.get_entry_point()
-	cau_vang.global_position = player.global_position + Vector2(80, 20)
-	_update_camera_limits(dark_world.world_size)
-	_spawn_darkworld_enemies()
-	_update_hud()
-	_show_top_notice("🌌 Dị Giới: %s" % dark_world.get_active_map_name(), 1.4)
-	if !_is_restoring_save:
-		_save_game(false)
+	return
 
 
 func _spawn_darkworld_enemies() -> void:
-	_clear_enemies()
-	var spawn_profiles: Array[Dictionary] = dark_world.get_spawn_profiles()
-	_enemies_alive = spawn_profiles.size()
-	for profile in spawn_profiles:
-		var is_boss: bool = bool(profile.get("is_boss", false))
-		var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
-		var enemy := enemy_scene.instantiate() as GangEnemy
-		enemy.hp_max *= float(profile.get("hp_mult", 1.0))
-		enemy.move_speed *= float(profile.get("speed_mult", 1.0))
-		enemy.contact_damage *= float(profile.get("damage_mult", 1.0))
-		enemy.money_drop = int(round(float(enemy.money_drop) * float(profile.get("money_mult", 1.0))))
-		enemy.scale = Vector2.ONE * (1.24 if is_boss else 1.0)
-		enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
-		enemy.global_position = profile.get("position", Vector2.ZERO)
-		enemy.configure_profile(profile)
-		enemy.set_target(player)
-		var exp_drop: int = int(profile.get("exp_drop", 18))
-		var enemy_name: String = String(profile.get("name", "Địch"))
-		enemy.defeated.connect(func(money_drop: int) -> void:
-			run_manager.add_money(money_drop)
-			progression.gain_weapon_mastery(1)
-			var leveled_up: int = progression.gain_character_exp(exp_drop)
-			if leveled_up > 0:
-				_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.7)
-			elif is_boss:
-				_show_top_notice("👑 Hạ boss %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.7)
-			_update_hud()
-			_enemies_alive -= 1
-			if _enemies_alive <= 0:
-				_show_victory_banner()
+	return
+
+
+func _maybe_start_hub_turn_one_event() -> void:
+	if _is_restoring_save:
+		return
+	if run_manager == null or player == null:
+		return
+	if run_manager.current_world != "hub":
+		return
+	if _hub_turn_one_started or _hub_turn_one_completed:
+		return
+
+	_hub_turn_one_started = true
+	_hub_turn_one_active = true
+	_hub_turn_one_boss_deployed = false
+	_hub_turn_one_phase = 1
+	_hub_turn_one_alive = 0
+	_hub_turn_one_spawned_total = 0
+	_hub_turn_one_wait_elapsed = HUB_TURN_ONE_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("set_stall_turn_profile"):
+		hub_world.call("set_stall_turn_profile", 1)
+	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
+		hub_world.call("start_npc_emergency_evacuation", "Quái đang tràn vào")
+	_show_top_notice("🚨 Turn 1: Quái đang tràn vào công viên!", 2.0)
+	_spawn_hub_turn_one_raiders()
+	_trigger_hub_turn_one_casino_crash_phase()
+
+
+func _spawn_hub_turn_one_raiders() -> void:
+	if player == null:
+		return
+	var raider_profiles: Array[Dictionary] = [
+		{
+			"position": Vector2(760, 636),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_runner",
+			"skill": "dash",
+			"color": Color(0.95, 0.55, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
+			"hp_mult": 0.92,
+			"speed_mult": 1.06,
+			"damage_mult": 0.94,
+			"money_mult": 0.82,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(960, 642),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_tattoo",
+			"skill": "blink",
+			"color": Color(0.87, 0.68, 0.95),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_tattoo_idle.svg",
+			"hp_mult": 0.96,
+			"speed_mult": 1.08,
+			"damage_mult": 0.96,
+			"money_mult": 0.84,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(1180, 646),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_bat_hammer",
+			"skill": "heavy_hit",
+			"color": Color(0.95, 0.78, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_hammer_idle.svg",
+			"hp_mult": 1.04,
+			"speed_mult": 0.94,
+			"damage_mult": 1.02,
+			"money_mult": 0.9,
+			"exp_drop": 15
+		},
+		{
+			"position": Vector2(1410, 642),
+			"name": "Đàn em Khu Tự Trị",
+			"role_id": "ngo_blade_runner",
+			"skill": "dash",
+			"color": Color(0.95, 0.55, 0.5),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_dao_runner_idle.svg",
+			"hp_mult": 0.96,
+			"speed_mult": 1.1,
+			"damage_mult": 0.96,
+			"money_mult": 0.84,
+			"exp_drop": 14
+		},
+		{
+			"position": Vector2(1640, 636),
+			"name": "Đội phó Khu Tự Trị",
+			"role_id": "ngo_bat_captain",
+			"skill": "frenzy",
+			"color": Color(0.98, 0.52, 0.78),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_npc_gay_captain_idle.svg",
+			"hp_mult": 1.14,
+			"speed_mult": 1.03,
+			"damage_mult": 1.1,
+			"money_mult": 1.05,
+			"exp_drop": 18
+		},
+		{
+			"position": Vector2(1000, 680),
+			"name": "Đại ca tự trị",
+			"role_id": "boss_overlord",
+			"skill": "frenzy",
+			"color": Color(0.98, 0.22, 0.14),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_boss_ba_tri_idle.svg",
+			"hp_mult": 1.45,
+			"speed_mult": 1.12,
+			"damage_mult": 1.55,
+			"money_mult": 2.2,
+			"exp_drop": 35,
+			"is_boss": true,
+			"scale": 1.25
+		},
+		{
+			"position": Vector2(1300, 680),
+			"name": "Sát thủ áo trắng",
+			"role_id": "boss_shadow",
+			"skill": "frenzy",
+			"color": Color(0.86, 0.86, 0.92),
+			"texture_path": "res://assets/art/darkworld_chars/khu_tu_tri_boss_anh_den_idle.svg",
+			"hp_mult": 1.4,
+			"speed_mult": 1.15,
+			"damage_mult": 1.5,
+			"money_mult": 2.1,
+			"exp_drop": 32,
+			"is_boss": true,
+			"scale": 1.25
+		}
+	]
+
+	for profile_data in raider_profiles:
+		_spawn_hub_turn_one_enemy(profile_data, false)
+	_show_hub_turn_one_counter_notice(true)
+
+
+func _trigger_hub_turn_one_casino_crash_phase() -> void:
+	if !_hub_turn_one_active or _hub_turn_one_boss_deployed:
+		return
+
+	_hub_turn_one_boss_deployed = true
+	_hub_turn_one_phase = 2
+	_show_top_notice("🚗 Boss Sòng Bài lao xe vào công viên!", 1.9)
+	_spawn_hub_crash_car(HUB_CAR_VAN_TEX, Vector2(860, 640), Vector2(930, 930), 0.95)
+	_spawn_hub_crash_car(HUB_CAR_MPV_TEX, Vector2(1260, 648), Vector2(1210, 918), 0.9)
+	_spawn_hub_crash_car(HUB_CAR_TRUCK_TEX, Vector2(1560, 636), Vector2(1470, 948), 1.05)
+	if !_hub_turn_one_active or run_manager == null or run_manager.current_world != "hub":
+		return
+	var casino_wave: Array[Dictionary] = [
+		{
+			"position": Vector2(1470, 950),
+			"name": "Boss Phi Bàn",
+			"role_id": "boss_casino_king",
+			"skill": "overlord",
+			"color": Color(0.98, 0.82, 0.34),
+			"texture_path": "res://assets/art/darkworld_chars/song_bai_boss_casino_king_idle.svg",
+			"attack_vfx_tint": Color(1.0, 0.84, 0.2, 0.94),
+			"attack_pose_time": 0.16,
+			"is_ranged": true,
+			"anim_style": "sway",
+			"player_style": true,
+			"player_melee_only": false,
+			"player_throw_count": 2,
+			"player_throw_interval": 1.25,
+			"player_prefer_min_dist": 150.0,
+			"player_prefer_max_dist": 260.0,
+			"player_throw_min_dist": 120.0,
+			"player_throw_max_dist": 330.0,
+			"is_boss": true,
+			"scale": 1.26,
+			"boss_damage_min": 8.0,
+			"boss_damage_max": 14.0,
+			"boss_keep_distance": 62.0,
+			"boss_chase_distance": 430.0,
+			"hp_mult": 2.0,
+			"speed_mult": 1.16,
+			"damage_mult": 1.25,
+			"money_mult": 2.4,
+			"exp_drop": 48
+		}
+	]
+	for profile_data in casino_wave:
+		_spawn_hub_turn_one_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+	_show_top_notice("👑 Boss Phi Bàn đã nhảy khỏi xe, truy sát người chơi!", 2.2)
+	_show_hub_turn_one_counter_notice(true)
+
+
+func _spawn_hub_crash_car(texture: Texture2D, start_pos: Vector2, end_pos: Vector2, duration: float, style: Dictionary = {}) -> void:
+	if texture == null or entities == null:
+		return
+	var car := Sprite2D.new()
+	car.texture = texture
+	car.global_position = start_pos
+	var start_scale: float = float(style.get("start_scale", 0.46))
+	var end_scale: float = float(style.get("end_scale", 0.64))
+	var start_rotation: float = float(style.get("start_rotation", randf_range(-0.09, 0.09)))
+	var impact_tint: Color = style.get("impact_tint", Color(1.0, 0.72, 0.34, 0.65))
+	var drift_spin: float = float(style.get("drift_spin", randf_range(-0.34, 0.34)))
+	car.scale = Vector2(start_scale, start_scale)
+	car.rotation = start_rotation
+	car.z_index = 20
+	car.modulate = style.get("car_modulate", Color(1.0, 1.0, 1.0, 0.97))
+
+	var shadow := Sprite2D.new()
+	shadow.texture = texture
+	shadow.global_position = start_pos + Vector2(12, 14)
+	shadow.scale = car.scale * 1.02
+	shadow.rotation = start_rotation
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.28)
+	shadow.z_index = 18
+	entities.add_child(shadow)
+
+	var streak := Line2D.new()
+	streak.width = 7.0
+	streak.default_color = impact_tint
+	streak.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	streak.end_cap_mode = Line2D.LINE_CAP_ROUND
+	streak.z_index = 19
+	streak.points = PackedVector2Array([start_pos, start_pos])
+	entities.add_child(streak)
+
+	entities.add_child(car)
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_IN)
+	tween.tween_property(car, "global_position", end_pos, duration)
+	tween.parallel().tween_property(car, "rotation", drift_spin, duration)
+	tween.parallel().tween_property(car, "scale", Vector2(end_scale, end_scale), duration)
+	tween.parallel().tween_method(func(t: float) -> void:
+		if streak == null:
+			return
+		var p: Vector2 = start_pos.lerp(end_pos, t)
+		streak.points = PackedVector2Array([start_pos.lerp(end_pos, maxf(0.0, t - 0.16)), p])
+	, 0.0, 1.0, duration)
+	tween.parallel().tween_method(func(t: float) -> void:
+		if shadow == null:
+			return
+		shadow.global_position = start_pos.lerp(end_pos, t) + Vector2(12, 14)
+		shadow.rotation = lerpf(start_rotation, drift_spin, t)
+		shadow.scale = Vector2.ONE * lerpf(start_scale, end_scale * 1.02, t)
+	, 0.0, 1.0, duration)
+	tween.tween_callback(func() -> void:
+		if car == null:
+			return
+		_spawn_hub_car_impact_wave(end_pos, impact_tint)
+		var shake := create_tween()
+		shake.tween_property(car, "position", car.position + Vector2(12, -8), 0.05)
+		shake.tween_property(car, "position", car.position + Vector2(-14, 9), 0.05)
+		shake.tween_property(car, "position", car.position + Vector2(6, -4), 0.04)
+		shake.tween_property(car, "modulate:a", 0.35, 0.30)
+		shake.parallel().tween_property(streak, "modulate:a", 0.0, 0.32)
+		shake.parallel().tween_property(shadow, "modulate:a", 0.0, 0.3)
+		shake.tween_callback(func() -> void:
+			if car != null:
+				car.queue_free()
+			if streak != null:
+				streak.queue_free()
+			if shadow != null:
+				shadow.queue_free()
 		)
-		entities.add_child(enemy)
+	)
+
+
+func _spawn_hub_car_impact_wave(center: Vector2, tint: Color) -> void:
+	if entities == null:
+		return
+	var ring := Line2D.new()
+	ring.width = 6.0
+	ring.default_color = tint
+	ring.closed = true
+	ring.z_index = 22
+	var radius: float = 26.0
+	var points: PackedVector2Array = PackedVector2Array()
+	for i in 20:
+		var ang: float = TAU * float(i) / 20.0
+		points.append(center + Vector2(cos(ang), sin(ang)) * radius)
+	ring.points = points
+	entities.add_child(ring)
+
+	var flash := ColorRect.new()
+	flash.position = center - Vector2(56, 56)
+	flash.size = Vector2(112, 112)
+	flash.color = Color(tint.r, tint.g, tint.b, 0.48)
+	flash.z_index = 21
+	entities.add_child(flash)
+
+	var tw := create_tween()
+	tw.set_trans(Tween.TRANS_QUAD)
+	tw.set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(t: float) -> void:
+		if ring == null:
+			return
+		var r: float = lerpf(26.0, 140.0, t)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for j in 20:
+			var a: float = TAU * float(j) / 20.0
+			pts.append(center + Vector2(cos(a), sin(a)) * r)
+		ring.points = pts
+	, 0.0, 1.0, 0.28)
+	tw.parallel().tween_property(ring, "modulate:a", 0.0, 0.30)
+	tw.parallel().tween_property(flash, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(func() -> void:
+		if ring != null:
+			ring.queue_free()
+		if flash != null:
+			flash.queue_free()
+	)
+
+
+func _assign_enemy_hub_stall_objective(enemy: GangEnemy, is_boss: bool) -> void:
+	if enemy == null or hub_world == null:
+		return
+	if !hub_world.has_method("get_nearest_alive_stall_target"):
+		return
+	if !enemy.has_method("set_stall_objective"):
+		return
+	var target_variant: Variant = hub_world.call("get_nearest_alive_stall_target", enemy.global_position)
+	if !(target_variant is Node2D):
+		return
+	var target: Node2D = target_variant as Node2D
+	if target == null:
+		return
+	var damage_mult: float = 3.4 if is_boss else 2.1
+	enemy.call("set_stall_objective", target, hub_world, damage_mult, 120.0 if is_boss else 94.0)
+
+
+func _refresh_hub_enemy_stall_objectives(delta: float) -> void:
+	if run_manager == null or run_manager.current_world != "hub":
+		return
+	if hub_world == null or entities == null:
+		return
+	if !hub_world.has_method("has_alive_stalls"):
+		return
+
+	_hub_enemy_stall_retarget_cd = maxf(0.0, _hub_enemy_stall_retarget_cd - delta)
+	if _hub_enemy_stall_retarget_cd > 0.0:
+		return
+	_hub_enemy_stall_retarget_cd = 0.35
+
+	if !bool(hub_world.call("has_alive_stalls")):
+		return
+
+	for child in entities.get_children():
+		if !(child is GangEnemy):
+			continue
+		var enemy := child as GangEnemy
+		_assign_enemy_hub_stall_objective(enemy, bool(enemy.is_boss))
+
+
+func _get_hub_stall_counter_text() -> String:
+	if hub_world == null:
+		return ""
+	if !hub_world.has_method("get_intact_stall_count") or !hub_world.has_method("get_total_combat_stall_count"):
+		return ""
+	var intact: int = int(hub_world.call("get_intact_stall_count"))
+	var total: int = int(hub_world.call("get_total_combat_stall_count"))
+	if total <= 0:
+		return ""
+	return " | Sạp còn %d/%d" % [intact, total]
+
+
+func _spawn_hub_turn_one_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
+	if player == null:
+		return
+	var configured_profile: Dictionary = profile_data.duplicate(true)
+	configured_profile["show_hp_bar"] = true
+	var is_boss: bool = is_boss_override or bool(profile_data.get("is_boss", false))
+	var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
+	var enemy := enemy_scene.instantiate() as GangEnemy
+	enemy.hp_max *= float(profile_data.get("hp_mult", 1.0))
+	enemy.move_speed *= float(profile_data.get("speed_mult", 1.0))
+	enemy.contact_damage *= float(profile_data.get("damage_mult", 1.0))
+	enemy.money_drop = int(round(float(enemy.money_drop) * float(profile_data.get("money_mult", 1.0))))
+	enemy.scale = Vector2.ONE * float(profile_data.get("scale", 1.0 if !is_boss else 1.24))
+	enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
+	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
+	enemy.configure_profile(configured_profile)
+	enemy.set_target(player)
+	_assign_enemy_hub_stall_objective(enemy, is_boss)
+	var exp_drop: int = int(profile_data.get("exp_drop", 16))
+	var enemy_name: String = String(profile_data.get("name", "Địch"))
+	enemy.defeated.connect(func(money_drop: int) -> void:
+		run_manager.add_money(money_drop)
+		progression.gain_weapon_mastery(1)
+		var leveled_up: int = progression.gain_character_exp(exp_drop)
+		if leveled_up > 0:
+			_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.6)
+		elif is_boss:
+			_show_top_notice("👑 Hạ %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.9)
+		else:
+			_show_top_notice("⚔️ Hạ %s +%dk" % [enemy_name, money_drop], 0.8)
+		_update_hud()
+		_hub_turn_one_alive = maxi(0, _hub_turn_one_alive - 1)
+		_show_hub_turn_one_counter_notice(false)
+		if _hub_turn_one_active and _hub_turn_one_alive <= 0:
+			_hub_turn_one_active = false
+			_hub_turn_one_completed = true
+			_hub_turn_one_phase = 3
+			_hub_turn_one_spawned_total = 0
+			_hub_turn_one_wait_elapsed = 0.0
+			_hub_turn_two_wait_elapsed = 0.0
+			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+				hub_world.call("end_npc_emergency_evacuation", 1.0)
+			_show_top_notice("✅ Turn 1 hoàn tất: bảo vệ được công viên Chợ Chiều!", 2.2)
+			_show_top_notice("⏳ Chợ Chiều báo động: 30s nữa cướp sẽ tràn vào!", 1.9)
+			_save_game(false)
+	)
+	entities.add_child(enemy)
+	_hub_turn_one_alive += 1
+	_hub_turn_one_spawned_total += 1
+
+
+func _show_hub_turn_one_counter_notice(force_long: bool = false) -> void:
+	if !_hub_turn_one_active:
+		return
+	if _hub_turn_one_spawned_total <= 0:
+		return
+	var counter_text: String = "📢 Chợ Chiều: Cướp xuất hiện %d | Còn lại %d%s" % [_hub_turn_one_spawned_total, _hub_turn_one_alive, _get_hub_stall_counter_text()]
+	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
+
+
+func _maybe_start_hub_turn_two_event() -> void:
+	if _is_restoring_save:
+		return
+	if run_manager == null or player == null:
+		return
+	if run_manager.current_world != "hub":
+		return
+	if !_hub_turn_one_completed:
+		return
+	if _hub_turn_two_started or _hub_turn_two_completed:
+		return
+
+	_hub_turn_two_started = true
+	_hub_turn_two_active = true
+	_hub_turn_two_boss_deployed = false
+	_hub_turn_two_phase = 1
+	_hub_turn_two_alive = 0
+	_hub_turn_two_spawned_total = 0
+	_hub_turn_two_wait_elapsed = HUB_TURN_TWO_DELAY_SECONDS
+	if hub_world != null and hub_world.has_method("set_stall_turn_profile"):
+		hub_world.call("set_stall_turn_profile", 2)
+	if hub_world != null and hub_world.has_method("start_npc_emergency_evacuation"):
+		hub_world.call("start_npc_emergency_evacuation", "Quái đang tràn vào")
+	_show_top_notice("🚨 Turn 2: Quái đang tràn vào công viên!", 2.0)
+	_spawn_hub_turn_two_raiders()
+	_trigger_hub_turn_two_harbor_boss_phase()
+
+
+func _spawn_hub_turn_two_raiders() -> void:
+	if player == null:
+		return
+	var raider_profiles: Array[Dictionary] = [
+		{
+			"position": Vector2(650, 644),
+			"name": "Vệ sĩ Kho Hàng",
+			"role_id": "kho_ve_si_non_cung",
+			"skill": "guard",
+			"color": Color(0.66, 0.82, 0.96),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ve_si_non_cung_idle.svg",
+			"hp_mult": 1.34,
+			"speed_mult": 1.14,
+			"damage_mult": 1.22,
+			"money_mult": 1.2,
+			"exp_drop": 28
+		},
+		{
+			"position": Vector2(890, 636),
+			"name": "Bốc xếp Mohawk",
+			"role_id": "kho_boc_xep_mohawk",
+			"skill": "stomp",
+			"color": Color(0.95, 0.69, 0.42),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_boc_xep_toc_mohawk_idle.svg",
+			"hp_mult": 1.38,
+			"speed_mult": 1.1,
+			"damage_mult": 1.26,
+			"money_mult": 1.24,
+			"exp_drop": 30
+		},
+		{
+			"position": Vector2(1140, 632),
+			"name": "Tay súng kính đen",
+			"role_id": "kho_tay_sung_kinh_den",
+			"skill": "burst",
+			"color": Color(0.72, 0.86, 0.96),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
+			"hp_mult": 1.3,
+			"speed_mult": 1.18,
+			"damage_mult": 1.24,
+			"money_mult": 1.24,
+			"exp_drop": 31
+		},
+		{
+			"position": Vector2(1400, 640),
+			"name": "Kẻ pha hóa chất",
+			"role_id": "kho_hoa_chat_mat_seo",
+			"skill": "poison",
+			"color": Color(0.68, 0.9, 0.66),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_hoa_chat_mat_seo_idle.svg",
+			"hp_mult": 1.28,
+			"speed_mult": 1.14,
+			"damage_mult": 1.28,
+			"money_mult": 1.24,
+			"exp_drop": 31
+		},
+		{
+			"position": Vector2(1660, 646),
+			"name": "Đập thùng lực điền",
+			"role_id": "kho_dap_thung_beo",
+			"skill": "heavy_hit",
+			"color": Color(0.92, 0.62, 0.52),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_dap_thung_beo_idle.svg",
+			"hp_mult": 1.48,
+			"speed_mult": 1.04,
+			"damage_mult": 1.32,
+			"money_mult": 1.28,
+			"exp_drop": 34
+		},
+		{
+			"position": Vector2(1040, 840),
+			"name": "Kỹ thuật cắt sắt",
+			"role_id": "kho_ky_thuat_cat_sat",
+			"skill": "dash",
+			"color": Color(0.72, 0.84, 0.76),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_ky_thuat_cat_sat_idle.svg",
+			"hp_mult": 1.32,
+			"speed_mult": 1.26,
+			"damage_mult": 1.24,
+			"money_mult": 1.28,
+			"exp_drop": 32
+		},
+		{
+			"position": Vector2(1540, 860),
+			"name": "Tổ xung kích kho",
+			"role_id": "kho_tay_sung_kinh_den",
+			"skill": "burst",
+			"color": Color(0.82, 0.9, 0.98),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_npc_tay_sung_kinh_den_idle.svg",
+			"hp_mult": 1.36,
+			"speed_mult": 1.22,
+			"damage_mult": 1.28,
+			"money_mult": 1.3,
+			"exp_drop": 34
+		},
+		{
+			"position": Vector2(1000, 680),
+			"name": "Đội trưởng bảo vệ",
+			"role_id": "boss_kho_captain",
+			"skill": "frenzy",
+			"color": Color(0.62, 0.82, 0.96),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_boss_doi_truong_bao_ve_idle.svg",
+			"hp_mult": 2.2,
+			"speed_mult": 1.12,
+			"damage_mult": 1.4,
+			"money_mult": 2.8,
+			"exp_drop": 55,
+			"is_boss": true,
+			"scale": 1.25
+		},
+		{
+			"position": Vector2(1360, 680),
+			"name": "Ông trùm buôn lậu",
+			"role_id": "boss_kho_smuggler",
+			"skill": "burst",
+			"color": Color(0.96, 0.72, 0.32),
+			"texture_path": "res://assets/art/darkworld_chars/kho_hang_boss_ong_trum_buon_lau_idle.svg",
+			"hp_mult": 2.0,
+			"speed_mult": 1.15,
+			"damage_mult": 1.35,
+			"money_mult": 3.0,
+			"exp_drop": 58,
+			"is_boss": true,
+			"is_ranged": true,
+			"scale": 1.25
+		}
+	]
+
+	for profile_data in raider_profiles:
+		_spawn_hub_turn_two_enemy(profile_data, false)
+	_show_hub_turn_two_counter_notice(true)
+
+
+func _trigger_hub_turn_two_harbor_boss_phase() -> void:
+	if !_hub_turn_two_active or _hub_turn_two_boss_deployed:
+		return
+
+	_hub_turn_two_boss_deployed = true
+	_hub_turn_two_phase = 2
+	_show_top_notice("🔥 Convoy Bến Cảng lao thẳng vào Chợ Chiều!", 2.0)
+	_spawn_hub_crash_car(HUB_CAR_VAN_TEX, Vector2(1960, 626), Vector2(1670, 905), 0.9, {
+		"start_scale": 0.48,
+		"end_scale": 0.66,
+		"drift_spin": -0.38,
+		"impact_tint": Color(1.0, 0.48, 0.2, 0.68),
+		"car_modulate": Color(1.0, 0.96, 0.9, 1.0)
+	})
+	_spawn_hub_crash_car(HUB_CAR_TRUCK_TEX, Vector2(1740, 638), Vector2(1535, 920), 1.0, {
+		"start_scale": 0.52,
+		"end_scale": 0.72,
+		"drift_spin": 0.34,
+		"impact_tint": Color(0.95, 0.66, 0.22, 0.70),
+		"car_modulate": Color(0.95, 1.0, 1.0, 1.0)
+	})
+	_spawn_hub_crash_car(HUB_CAR_MPV_TEX, Vector2(1280, 646), Vector2(1315, 910), 0.95, {
+		"start_scale": 0.46,
+		"end_scale": 0.64,
+		"drift_spin": -0.27,
+		"impact_tint": Color(0.72, 0.9, 1.0, 0.64),
+		"car_modulate": Color(0.9, 0.97, 1.0, 1.0)
+	})
+	if !_hub_turn_two_active or run_manager == null or run_manager.current_world != "hub":
+		return
+	var harbor_wave: Array[Dictionary] = [
+			{
+				"position": Vector2(1535, 934),
+				"name": "Boss Đen cầm súng",
+				"role_id": "boss_port_mafia",
+				"skill": "burst",
+				"color": Color(0.2, 0.2, 0.2),
+				"texture_path": "res://assets/art/darkworld_chars/ben_cang_den_boss_port_mafia_idle.svg",
+				"attack_pose_time": 0.12,
+				"is_ranged": true,
+				"anim_style": "sway",
+				"player_style": true,
+				"player_melee_only": false,
+				"player_throw_count": 4,
+				"player_throw_interval": 0.42,
+				"player_prefer_min_dist": 190.0,
+				"player_prefer_max_dist": 320.0,
+				"player_throw_min_dist": 140.0,
+				"player_throw_max_dist": 430.0,
+				"player_throw_color": Color(0.88, 0.93, 1.0, 0.98),
+				"is_boss": true,
+				"scale": 1.34,
+				"boss_damage_min": 11.0,
+				"boss_damage_max": 19.0,
+				"boss_keep_distance": 78.0,
+				"boss_chase_distance": 500.0,
+				"hp_mult": 2.65,
+				"speed_mult": 1.26,
+				"damage_mult": 1.48,
+				"money_mult": 3.2,
+				"exp_drop": 82
+			}
+	]
+	for profile_data in harbor_wave:
+		_spawn_hub_turn_two_enemy(profile_data, bool(profile_data.get("is_boss", false)))
+	_show_top_notice("⚠️ Boss Đen cầm súng đã đổ bộ!", 2.4)
+	_show_hub_turn_two_counter_notice(true)
+
+
+func _spawn_hub_turn_two_enemy(profile_data: Dictionary, is_boss_override: bool) -> void:
+	if player == null:
+		return
+	var configured_profile: Dictionary = profile_data.duplicate(true)
+	configured_profile["show_hp_bar"] = true
+	var is_boss: bool = is_boss_override or bool(profile_data.get("is_boss", false))
+	var enemy_scene: PackedScene = BOSS_ENEMY_SCENE if is_boss else ENEMY_SCENE
+	var enemy := enemy_scene.instantiate() as GangEnemy
+	enemy.hp_max *= float(profile_data.get("hp_mult", 1.0))
+	enemy.move_speed *= float(profile_data.get("speed_mult", 1.0))
+	enemy.contact_damage *= float(profile_data.get("damage_mult", 1.0))
+	enemy.money_drop = int(round(float(enemy.money_drop) * float(profile_data.get("money_mult", 1.0))))
+	enemy.scale = Vector2.ONE * float(profile_data.get("scale", 1.0 if !is_boss else 1.24))
+	enemy.process_mode = Node.PROCESS_MODE_PAUSABLE
+	enemy.global_position = configured_profile.get("position", Vector2.ZERO)
+	enemy.configure_profile(configured_profile)
+	enemy.set_target(player)
+	_assign_enemy_hub_stall_objective(enemy, is_boss)
+	var exp_drop: int = int(profile_data.get("exp_drop", 20))
+	var enemy_name: String = String(profile_data.get("name", "Địch"))
+	enemy.defeated.connect(func(money_drop: int) -> void:
+		run_manager.add_money(money_drop)
+		progression.gain_weapon_mastery(1)
+		var leveled_up: int = progression.gain_character_exp(exp_drop)
+		if leveled_up > 0:
+			_show_top_notice("🌟 Lên cấp! Nhân vật đạt Lv.%d" % progression.character_level, 1.6)
+		elif is_boss:
+			_show_top_notice("👑 Hạ %s! +%dk, +%d EXP" % [enemy_name, money_drop, exp_drop], 1.9)
+		else:
+			_show_top_notice("⚔️ Hạ %s +%dk" % [enemy_name, money_drop], 0.8)
+		_update_hud()
+		_hub_turn_two_alive = maxi(0, _hub_turn_two_alive - 1)
+		_show_hub_turn_two_counter_notice(false)
+		if _hub_turn_two_active and _hub_turn_two_alive <= 0:
+			_hub_turn_two_active = false
+			_hub_turn_two_completed = true
+			_hub_turn_two_phase = 3
+			_hub_turn_two_spawned_total = 0
+			_hub_turn_two_wait_elapsed = 0.0
+			if hub_world != null and hub_world.has_method("heal_all_stalls_full"):
+				hub_world.call("heal_all_stalls_full")
+			if hub_world != null and hub_world.has_method("end_npc_emergency_evacuation"):
+				hub_world.call("end_npc_emergency_evacuation", 1.25)
+			
+			# Hiện thông báo chúc mừng màu vàng trước (2 giây)
+			_show_center_warning("Chúc mừng bạn đã bảo vệ sự bình yên cho khu chợ", 2.0, Color(1.0, 0.8, 0.2))
+			
+			if _skip_victory_video_on_next_turn2_clear:
+				_skip_victory_video_on_next_turn2_clear = false
+				_replay_turns_unlocked = true
+				_refresh_replay_turns_button_visibility()
+			else:
+				# Đợi 2 giây rồi mới chiếu video
+				var timer := get_tree().create_timer(2.0)
+				timer.timeout.connect(func():
+					if _victory_video_player != null:
+						_start_victory_video()
+				)
+			
+			_show_top_notice("✅ Turn 2 hoàn tất: chặn đứng đợt tấn công từ Bến Cảng!", 2.2)
+			_save_game(false)
+	)
+	entities.add_child(enemy)
+	_hub_turn_two_alive += 1
+	_hub_turn_two_spawned_total += 1
+
+
+func _show_hub_turn_two_counter_notice(force_long: bool = false) -> void:
+	if !_hub_turn_two_active:
+		return
+	if _hub_turn_two_spawned_total <= 0:
+		return
+	var counter_text: String = "📢 Chợ Chiều Turn 2: Cướp xuất hiện %d | Còn lại %d%s" % [_hub_turn_two_spawned_total, _hub_turn_two_alive, _get_hub_stall_counter_text()]
+	_show_top_notice(counter_text, 1.9 if force_long else 1.05)
+
+
+func _on_victory_video_mute_toggled(toggled_on: bool) -> void:
+	if _victory_video_player == null:
+		return
+	if toggled_on:
+		_victory_video_player.volume_db = 0.0
+		if _victory_video_mute_btn != null:
+			_victory_video_mute_btn.text = "🔊"
+	else:
+		_victory_video_player.volume_db = -80.0
+		if _victory_video_mute_btn != null:
+			_victory_video_mute_btn.text = "🔇"
+
+
+func _start_victory_video() -> void:
+	if _victory_video_player == null:
+		return
+	AudioManager.stop_bgm(0.1)
+	AudioManager.sfx_enabled = false
+	_victory_video_player.visible = true
+	if _victory_video_mute_btn != null:
+		_victory_video_mute_btn.visible = true
+	if _victory_video_skip_hint != null:
+		_victory_video_skip_hint.visible = true
+	_on_victory_video_mute_toggled(_victory_video_mute_btn == null or _victory_video_mute_btn.button_pressed)
+	_victory_video_player.play()
+
+
+func _finish_victory_video() -> void:
+	if _victory_video_player != null:
+		if _victory_video_player.is_playing():
+			_victory_video_player.stop()
+		_victory_video_player.visible = false
+	if _victory_video_mute_btn != null:
+		_victory_video_mute_btn.visible = false
+	if _victory_video_skip_hint != null:
+		_victory_video_skip_hint.visible = false
+	_replay_turns_unlocked = true
+	_refresh_replay_turns_button_visibility()
+	AudioManager.bgm_enabled = true
+	AudioManager.sfx_enabled = true
+	AudioManager.play_bgm("hub_guitar")
+
+
+func _on_victory_video_finished() -> void:
+	_finish_victory_video()
 
 
 func _clear_enemies() -> void:
@@ -1119,20 +2116,15 @@ func _on_player_died() -> void:
 			DirAccess.remove_absolute(SAVE_FILE_PATH)
 		_show_hub_death_and_restart()
 		return
-	var lost := 0
-	if run_manager.current_world == "darkworld":
-		lost = run_manager.on_player_death()
-		_show_darkworld_defeat_notice(lost)
-	_withdraw_to_hub(true, lost)
+	_withdraw_to_hub(false, 0)
 
 
 func _withdraw_to_hub(from_death: bool, lost_money: int) -> void:
 	if _bag_open:
 		_bag_open = false
 		backpack_panel.visible = false
-	_close_dark_map_selector(false)
 	_close_butcher_menu(false)
-	get_tree().paused = false
+	_set_tree_paused(false)
 	_enter_hub(false)
 	player.heal_full()
 
@@ -1188,19 +2180,6 @@ func _clear_chili_buff() -> void:
 
 
 # ─── Xử LÝ ỜT (hotkey + dùng từ ba lô) ────────────────────────────────────────
-func _process_chili_hotkeys() -> void:
-	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
-		return
-	if Input.is_action_just_pressed("use_ot_bot"):
-		_use_chili("ot_bot")
-	elif Input.is_action_just_pressed("use_ot_kho"):
-		_use_chili("ot_kho")
-	elif Input.is_action_just_pressed("use_ot_ngam"):
-		_use_chili("ot_ngam")
-	elif Input.is_action_just_pressed("use_ot_hiem"):
-		_use_chili("ot_hiem")
-
-
 func _use_chili(chili_type: String) -> void:
 	if player == null or progression == null:
 		return
@@ -1318,6 +2297,8 @@ func _on_player_health_changed(current: float, max_value: float) -> void:
 func _try_auto_consume_meat(current: float, max_value: float) -> void:
 	if progression == null or player == null:
 		return
+	if run_manager == null or run_manager.current_world != "hub":
+		return
 	if current >= max_value * 0.85:
 		return
 
@@ -1335,7 +2316,112 @@ func _try_auto_consume_meat(current: float, max_value: float) -> void:
 	_last_player_hp = player.hp
 
 
+func _get_hub_stall_display_name(stall_id: String) -> String:
+	match stall_id:
+		"sap_thit":
+			return "Sạp thịt"
+		"sap_rau":
+			return "Sạp rau"
+		"quan_tra":
+			return "Quán trà đá"
+		"tap_hoa":
+			return "Tiệm tạp hóa"
+		_:
+			return "Sạp hàng"
+
+
+func _is_stall_repair_confirm_open() -> bool:
+	return _stall_repair_confirm_dialog != null and _stall_repair_confirm_dialog.visible
+
+
+func _open_stall_repair_confirm(stall_id: String) -> void:
+	if stall_id.is_empty():
+		return
+	if _stall_repair_confirm_dialog == null:
+		_setup_stall_repair_confirm_dialog()
+	if _stall_repair_confirm_dialog == null:
+		return
+		
+	_pending_repair_stall_id = stall_id
+	var stall_name: String = _get_hub_stall_display_name(stall_id)
+	
+	if _stall_repair_body_label != null:
+		_stall_repair_body_label.text = "Bạn có muốn sửa %s không?\nCần chi phí là %dk." % [stall_name, HUB_STALL_REPAIR_COST]
+	if _stall_repair_ok_btn != null:
+		_stall_repair_ok_btn.text = "Sửa ngay (-%dk)" % HUB_STALL_REPAIR_COST
+	
+	# Tính toán căn giữa tuyệt đối dựa trên kích thước thực tế
+	var viewport_size := get_viewport_rect().size
+	_stall_repair_confirm_dialog.position = (viewport_size - _stall_repair_confirm_dialog.size) / 2.0
+	
+	if _stall_repair_bg_dim != null:
+		_stall_repair_bg_dim.visible = true
+		_stall_repair_bg_dim.modulate.a = 0.0
+	
+	_stall_repair_confirm_dialog.visible = true
+	_stall_repair_confirm_dialog.scale = Vector2(0.85, 0.85)
+	_stall_repair_confirm_dialog.modulate.a = 0.0
+	
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_stall_repair_confirm_dialog, "scale", Vector2.ONE, 0.3)
+	tw.tween_property(_stall_repair_confirm_dialog, "modulate:a", 1.0, 0.25)
+	if _stall_repair_bg_dim != null:
+		tw.tween_property(_stall_repair_bg_dim, "modulate:a", 1.0, 0.2)
+
+
+func _close_stall_repair_confirm() -> void:
+	if _stall_repair_confirm_dialog == null or !_stall_repair_confirm_dialog.visible:
+		return
+	
+	var tw := create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(_stall_repair_confirm_dialog, "scale", Vector2(0.9, 0.9), 0.15)
+	tw.tween_property(_stall_repair_confirm_dialog, "modulate:a", 0.0, 0.15)
+	if _stall_repair_bg_dim != null:
+		tw.tween_property(_stall_repair_bg_dim, "modulate:a", 0.0, 0.15)
+	
+	tw.chain().tween_callback(func():
+		_stall_repair_confirm_dialog.visible = false
+		if _stall_repair_bg_dim != null:
+			_stall_repair_bg_dim.visible = false
+	)
+
+
+func _on_stall_repair_confirmed() -> void:
+	var stall_id: String = _pending_repair_stall_id
+	_pending_repair_stall_id = ""
+	_close_stall_repair_confirm()
+	if stall_id.is_empty() or hub_world == null:
+		return
+	if hub_world.has_method("is_stall_destroyed") and !bool(hub_world.call("is_stall_destroyed", stall_id)):
+		_show_top_notice("%s đã được sửa rồi." % _get_hub_stall_display_name(stall_id), 0.9)
+		return
+	if !run_manager.spend_money(HUB_STALL_REPAIR_COST):
+		_show_top_notice("💸 Cần %dk để sửa %s." % [HUB_STALL_REPAIR_COST, _get_hub_stall_display_name(stall_id)], 1.1)
+		return
+	var repaired: bool = false
+	if hub_world.has_method("repair_stall"):
+		repaired = bool(hub_world.call("repair_stall", stall_id))
+	if repaired:
+		_update_hud()
+		_show_top_notice("🛠️ Đã sửa %s (-%dk)." % [_get_hub_stall_display_name(stall_id), HUB_STALL_REPAIR_COST], 1.25)
+		return
+	run_manager.add_money(HUB_STALL_REPAIR_COST)
+	_show_top_notice("Không thể sửa sạp lúc này.", 0.95)
+
+
+func _on_stall_repair_canceled() -> void:
+	_pending_repair_stall_id = ""
+	_close_stall_repair_confirm()
+
+
 func _handle_hub_interaction() -> bool:
+	var destroyed_stall: String = ""
+	if hub_world != null and hub_world.has_method("get_near_destroyed_stall"):
+		destroyed_stall = String(hub_world.call("get_near_destroyed_stall", player.global_position))
+	if !destroyed_stall.is_empty():
+		_open_stall_repair_confirm(destroyed_stall)
+		return true
+
 	var stall: String = String(hub_world.get_near_stall(player.global_position))
 	if stall == "":
 		var npc_dialog_data: Dictionary = hub_world.get_near_npc_dialog_data_with_context(player.global_position, {
@@ -1387,11 +2473,7 @@ func _update_hud() -> void:
 		return
 
 	var combat_power: int = _get_combat_power()
-	var world_name: String = "Dị giới"
-	if run_manager.current_world == "hub":
-		world_name = "Chợ chiều"
-	elif run_manager.current_world == "darkworld" and dark_world != null:
-		world_name = dark_world.get_active_map_name()
+	var world_name: String = "Chợ chiều"
 	hud_label.text = "%s   ⭐ Lv.%d   ❤️ %.0f/%.0f   ⚡ %.0f/%.0f   💵 %dk   ⚔️ %d   💨 T%d   🛡️ %d/3   ⛑️ %d/3   🎒 %d/3" % [
 		world_name,
 		progression.character_level,
@@ -1503,26 +2585,41 @@ func _fit_top_cards() -> void:
 	if hud_card == null or hint_card == null or hud_label == null or hint_label == null:
 		return
 
+	var left_margin: float = 20.0
+	var right_margin: float = 14.0
+	var hud_inner_padding: float = 14.0
+	var hint_inner_padding: float = 12.0
+
 	var viewport_width: float = get_viewport_rect().size.x
-	var hud_max_width: float = maxf(260.0, viewport_width - 24.0)
+	var hud_min_width: float = 260.0
+	var hud_max_width: float = maxf(hud_min_width, viewport_width - left_margin - right_margin)
 	if top_action_buttons != null and top_action_buttons.visible:
-		hud_max_width = maxf(260.0, top_action_buttons.position.x - 24.0)
+		hud_max_width = maxf(hud_min_width, top_action_buttons.position.x - left_margin - 4.0)
 
-	var hud_width: float = clampf(_measure_label_text_width(hud_label, hud_label.text) + 28.0, 260.0, hud_max_width)
-	hud_card.position = Vector2(12, 10)
+	var hud_text_max_width: float = maxf(80.0, hud_max_width - (hud_inner_padding * 2.0))
+	var hud_font_size: int = _fit_label_font_to_width(hud_label, hud_label.text, hud_text_max_width - 4.0, 16, 12)
+	var hud_text_width: float = _measure_label_text_width_at_size(hud_label, hud_label.text, hud_font_size)
+	var hud_width: float = clampf(hud_text_width + (hud_inner_padding * 2.0), hud_min_width, hud_max_width)
+	hud_card.position = Vector2(left_margin, 10)
 	hud_card.size = Vector2(hud_width, 46)
-	hud_label.position = Vector2(16, 21)
-	hud_label.size = Vector2(hud_width - 20.0, 32)
+	hud_label.position = Vector2(left_margin + hud_inner_padding, 21)
+	hud_label.size = Vector2(hud_width - (hud_inner_padding * 2.0), 32)
+	hud_label.clip_text = true
 
-	var hint_max_width: float = maxf(96.0, viewport_width - 24.0)
+	var hint_min_width: float = 96.0
+	var hint_max_width: float = maxf(hint_min_width, viewport_width - left_margin - right_margin)
 	if boss_hud_panel != null and boss_hud_panel.visible:
-		hint_max_width = maxf(96.0, boss_hud_panel.position.x - 24.0)
+		hint_max_width = maxf(hint_min_width, boss_hud_panel.position.x - left_margin - 4.0)
 
-	var hint_width: float = clampf(_measure_label_text_width(hint_label, hint_label.text) + 28.0, 96.0, hint_max_width)
-	hint_card.position = Vector2(12, 60)
+	var hint_text_max_width: float = maxf(60.0, hint_max_width - (hint_inner_padding * 2.0))
+	var hint_font_size: int = _fit_label_font_to_width(hint_label, hint_label.text, hint_text_max_width - 4.0, 14, 11)
+	var hint_text_width: float = _measure_label_text_width_at_size(hint_label, hint_label.text, hint_font_size)
+	var hint_width: float = clampf(hint_text_width + (hint_inner_padding * 2.0), hint_min_width, hint_max_width)
+	hint_card.position = Vector2(left_margin, 60)
 	hint_card.size = Vector2(hint_width, 38)
-	hint_label.position = Vector2(16, 66)
-	hint_label.size = Vector2(hint_width - 24.0, 26)
+	hint_label.position = Vector2(left_margin + hint_inner_padding, 66)
+	hint_label.size = Vector2(hint_width - (hint_inner_padding * 2.0), 26)
+	hint_label.clip_text = true
 
 	if boss_hud_panel != null and boss_hud_panel.visible:
 		boss_hud_panel.position = Vector2(maxf(16.0, get_viewport_rect().size.x - boss_hud_panel.size.x - 14.0), 60.0)
@@ -1539,7 +2636,7 @@ func _hide_boss_hud() -> void:
 func _update_boss_hud() -> void:
 	if boss_hud_panel == null or boss_name_label == null or boss_health_bar == null:
 		return
-	if run_manager == null or player == null or run_manager.current_world != "darkworld":
+	if run_manager == null or player == null or run_manager.current_world != "hub":
 		_hide_boss_hud()
 		return
 
@@ -1582,7 +2679,7 @@ func _set_bag_open(open: bool) -> void:
 			player.velocity = Vector2.ZERO
 		_fit_backpack_panel_to_content()
 	backpack_panel.visible = _bag_open
-	get_tree().paused = _bag_open
+	_set_tree_paused(_bag_open)
 	_update_bag_panel()
 
 
@@ -1822,48 +2919,15 @@ func _open_grocery_menu() -> void:
 
 
 func _open_dark_map_selector() -> void:
-	if dark_map_select_panel == null:
-		return
-	if _bag_open:
-		_set_bag_open(false)
-	if _butcher_menu_open:
-		_close_butcher_menu(false)
-	_refresh_dark_map_selector()
-	_map_select_open = true
-	dark_map_select_panel.visible = true
-	get_tree().paused = true
+	return
 
 
 func _close_dark_map_selector(restore_pause: bool = true) -> void:
-	_map_select_open = false
-	if dark_map_select_panel != null:
-		dark_map_select_panel.visible = false
-	if restore_pause and !_bag_open and !_butcher_menu_open and !_dino_game_open:
-		get_tree().paused = false
+	return
 
 
 func _start_selected_dark_map() -> void:
-	if dark_map_list == null or _dark_map_ids.is_empty():
-		return
-	var selected_items: PackedInt32Array = dark_map_list.get_selected_items()
-	var selected_index: int = 0 if selected_items.is_empty() else int(selected_items[0])
-	selected_index = clampi(selected_index, 0, _dark_map_ids.size() - 1)
-	var map_id: String = _dark_map_ids[selected_index]
-	if !_is_map_unlocked(map_id, selected_index):
-		var prev_name: String = ""
-		if selected_index > 0:
-			for entry in dark_world.get_map_entries():
-				if String(entry.get("id", "")) == _dark_map_ids[selected_index - 1]:
-					prev_name = String(entry.get("title", "Lv trước"))
-					break
-		_show_top_notice("🔒 Cần hoàn thành [%s] trước để mở khoá bản đồ này!" % prev_name, 2.5)
-		return
-	if !dark_world.set_active_map(map_id):
-		_show_top_notice("Không thể mở bản đồ này.")
-		return
-	_close_dark_map_selector(false)
-	_enter_dark_world()
-
+	return
 
 func _open_market_menu(mode: String) -> void:
 	if butcher_menu_panel == null:
@@ -1878,7 +2942,7 @@ func _open_market_menu(mode: String) -> void:
 	if butcher_buy_panel != null:
 		butcher_buy_panel.visible = false
 	_update_butcher_price_label()
-	get_tree().paused = true
+	_set_tree_paused(true)
 
 
 func _close_butcher_menu(restore_pause: bool = true) -> void:
@@ -1891,7 +2955,7 @@ func _close_butcher_menu(restore_pause: bool = true) -> void:
 	if butcher_buy_panel != null:
 		butcher_buy_panel.visible = false
 	if restore_pause and !_bag_open:
-		get_tree().paused = false
+		_set_tree_paused(false)
 
 
 func _on_butcher_talk_pressed() -> void:
@@ -2340,7 +3404,7 @@ func _get_tea_bulk_buy_fun_line(amount: int, item_key: String) -> String:
 func _get_butcher_fun_chat() -> String:
 	var talks: Array[String] = [
 		"Bạn: Anh ơi thịt nay tươi không ạ?\nAnh Hàng Thịt: Tươi hơn cả tin nhắn người yêu cũ luôn em ơi 😄\nBạn: Vậy cho em miếng ngon nhất!\nAnh Hàng Thịt: Miếng ngon nhất thì anh để sẵn cho khách đẹp trai rồi!",
-		"Bạn: Anh ơi em nhìn em có hợp nghề bán thịt không?\nAnh Hàng Thịt: Hợp chứ, đứng phụ anh 2 hôm là cơ tay to hơn đi gym luôn!\nBạn: Nghe hơi căng anh nhỉ...\nAnh Hàng Thịt: Kệ, mạnh lên để vào Dị Giới đấm cho đã!",
+		"Bạn: Anh ơi em nhìn em có hợp nghề bán thịt không?\nAnh Hàng Thịt: Hợp chứ, đứng phụ anh 2 hôm là cơ tay to hơn đi gym luôn!\nBạn: Nghe hơi căng anh nhỉ...\nAnh Hàng Thịt: Kệ, mạnh lên để vào Địa bàn băng đảng đấm cho đã!",
 		"Bạn: Anh cho em xin bí kíp chọn thịt ngon với!\nAnh Hàng Thịt: Dễ lắm, thấy anh cười là thịt ngon, anh cau mày là thịt siêu ngon!\nBạn: Ủa sao ngược vậy anh?\nAnh Hàng Thịt: Vì anh tiếc hàng ngon bán cho em đó 😆"
 	]
 	return talks[randi() % talks.size()]
@@ -2359,7 +3423,7 @@ func _get_tea_fun_chat() -> String:
 	var talks: Array[String] = [
 		"Bạn: Cô ơi trà đá nay có mát không ạ?\nCô Bán Trà: Mát từ cổ xuống bụng luôn em, uống phát tỉnh như vừa ngủ đủ 8 tiếng!",
 		"Bạn: Cô pha trà kiểu gì mà thơm vậy?\nCô Bán Trà: Bí kíp là trà ngon với đá sạch, thêm chút tình cảm của cô nữa 😄",
-		"Bạn: Trước khi vào Dị Giới em nên uống cốc nào?\nCô Bán Trà: Mệt thì làm cốc to, nhẹ nhàng thì cốc nhỏ cho đỡ lạnh bụng.",
+		"Bạn: Trước khi vào Địa bàn băng đảng em nên uống cốc nào?\nCô Bán Trà: Mệt thì làm cốc to, nhẹ nhàng thì cốc nhỏ cho đỡ lạnh bụng.",
 		"Bạn: Thuốc lào loại nào nặng đô nhất cô?\nCô Bán Trà: Tiên Lãng nha, kéo một hơi là đầu óc sáng như bật đèn!",
 		"Bạn: Em vừa chạy map về, hụt hơi quá...\nCô Bán Trà: Ngồi xuống đây, cô rót cho cốc mát lạnh rồi hẵng đi tiếp.",
 		"Bạn: Cô bán từ sáng tới tối có mệt không?\nCô Bán Trà: Mệt chứ, mà thấy khách vui là cô có động lực liền.",
@@ -2413,7 +3477,7 @@ func _open_dino_game_popup() -> void:
 	if dino_game_popup == null:
 		return
 	_dino_game_open = true
-	get_tree().paused = true
+	_set_tree_paused(true)
 	dino_game_popup.visible = true
 	_reset_dino_round(false)
 
@@ -2424,7 +3488,7 @@ func _close_dino_game_popup() -> void:
 	if dino_game_popup != null:
 		dino_game_popup.visible = false
 	if !_bag_open and !_butcher_menu_open:
-		get_tree().paused = false
+		_set_tree_paused(false)
 
 
 func _reset_dino_round(clear_reward: bool = true) -> void:
@@ -2534,8 +3598,51 @@ func _show_top_notice(text: String, duration: float = 1.2) -> void:
 		return
 	top_notice_label.text = text
 	_top_notice_timer = maxf(duration, 0.3)
-	top_notice_panel.visible = true
-	_layout_top_notice()
+	
+	if not top_notice_panel.visible:
+		top_notice_panel.visible = true
+		top_notice_panel.modulate.a = 0.0
+		var target_y = _get_top_notice_target_y()
+		top_notice_panel.position.y = target_y - 40.0
+		
+		var tw = create_tween().set_parallel(true)
+		tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(top_notice_panel, "position:y", target_y, 0.4)
+		tw.tween_property(top_notice_panel, "modulate:a", 1.0, 0.3)
+	else:
+		_layout_top_notice()
+
+func _get_top_notice_target_y() -> float:
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var target_y: float = 106.0
+	if _bag_open and backpack_panel != null and backpack_panel.visible:
+		target_y = backpack_panel.position.y + backpack_panel.size.y + 12.0
+	return minf(target_y, viewport_size.y - 46.0)
+
+func _setup_top_notice_style() -> void:
+	if top_notice_panel == null or top_notice_label == null: return
+	
+	# Phong cách hiện đại (Premium Dark with Gold Border)
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.08, 0.12, 0.92) # Dark Purple/Grey
+	style.border_width_left = 2
+	style.border_width_top = 2
+	style.border_width_right = 2
+	style.border_width_bottom = 2
+	style.border_color = Color(1.0, 0.75, 0.2, 0.8) # Gold/Amber
+	style.corner_radius_top_left = 19
+	style.corner_radius_top_right = 19
+	style.corner_radius_bottom_left = 19
+	style.corner_radius_bottom_right = 19
+	style.shadow_color = Color(0, 0, 0, 0.45)
+	style.shadow_size = 12
+	style.shadow_offset = Vector2(0, 6)
+	
+	top_notice_panel.add_theme_stylebox_override("panel", style)
+	top_notice_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8)) # Soft Cream
+	top_notice_label.add_theme_font_size_override("font_size", 18)
+	top_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top_notice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func _layout_top_notice() -> void:
@@ -2556,228 +3663,111 @@ func _layout_top_notice() -> void:
 func _update_top_notice(delta: float) -> void:
 	if top_notice_panel == null or !top_notice_panel.visible:
 		return
-	_layout_top_notice()
+	
+	# Only auto layout if not animating or already shown
+	if top_notice_panel.modulate.a > 0.95:
+		_layout_top_notice()
+		
 	_top_notice_timer -= delta
 	if _top_notice_timer <= 0.0:
-		top_notice_panel.visible = false
+		if top_notice_panel.modulate.a > 0.5: # Prevent multiple hide tweens
+			var tw = create_tween().set_parallel(true)
+			tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(top_notice_panel, "position:y", top_notice_panel.position.y - 20.0, 0.3)
+			tw.tween_property(top_notice_panel, "modulate:a", 0.0, 0.3)
+			tw.chain().tween_callback(func(): top_notice_panel.visible = false)
+
+
+func _show_center_warning(text: String, duration: float = 2.0, base_color: Color = Color(1.0, 0.1, 0.1)) -> void:
+	if hud_card == null:
+		return
+	var canvas_layer: Node = hud_card.get_parent()
+	if canvas_layer == null:
+		return
+
+	if _center_warning_panel != null:
+		_center_warning_panel.queue_free()
+
+	_center_warning_panel = Panel.new()
+	_center_warning_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center_warning_panel.size = Vector2(850, 120) # Mở rộng để chứa đủ 1 dòng
+	
+	var style := StyleBoxFlat.new()
+	# Tính toán màu nền tối dựa trên base_color
+	var bg_col = base_color * 0.25
+	bg_col.a = 0.92
+	style.bg_color = bg_col 
+	
+	style.border_width_left = 4
+	style.border_width_top = 4
+	style.border_width_right = 4
+	style.border_width_bottom = 4
+	style.border_color = base_color
+	style.corner_radius_top_left = 20
+	style.corner_radius_top_right = 20
+	style.corner_radius_bottom_right = 20
+	style.corner_radius_bottom_left = 20
+	style.shadow_color = base_color * 0.4
+	style.shadow_size = 30
+	_center_warning_panel.add_theme_stylebox_override("panel", style)
+
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 34) # Font nhỏ hơn một chút cho cân đối
+	
+	# Nếu là màu vàng/sáng thì chữ đen cho dễ đọc, nếu đỏ/tối thì chữ trắng
+	if base_color.get_luminance() > 0.5:
+		label.add_theme_color_override("font_color", Color(0, 0, 0))
+		label.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.4))
+	else:
+		label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_constant_override("outline_size", 8) 
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF # Tắt xuống dòng để đảm bảo nằm trên 1 dòng
+	label.size = _center_warning_panel.size
+	_center_warning_panel.add_child(label)
+
+	canvas_layer.add_child(_center_warning_panel)
+	var vp: Vector2 = get_viewport_rect().size
+	_center_warning_panel.position = Vector2((vp.x - _center_warning_panel.size.x) * 0.5, (vp.y - _center_warning_panel.size.y) * 0.5)
+	
+	# Animation xuất hiện mạnh mẽ
+	_center_warning_panel.modulate.a = 0.0
+	_center_warning_panel.scale = Vector2(0.3, 0.3) # Bắt đầu nhỏ xíu
+	_center_warning_panel.pivot_offset = _center_warning_panel.size * 0.5
+	
+	var tw := create_tween().set_parallel(true)
+	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_center_warning_panel, "modulate:a", 1.0, 0.3)
+	tw.tween_property(_center_warning_panel, "scale", Vector2.ONE, 0.4)
+	
+	# Hiệu ứng nhấp nháy đỏ rực
+	var flash_tw := create_tween().set_loops()
+	flash_tw.tween_property(_center_warning_panel, "modulate", Color(1.2, 1.2, 1.2, 1.0), 0.2)
+	flash_tw.tween_property(_center_warning_panel, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
+
+	await get_tree().create_timer(duration).timeout
+	
+	if _center_warning_panel != null:
+		var fade_tw := create_tween().set_parallel(true)
+		fade_tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fade_tw.tween_property(_center_warning_panel, "modulate:a", 0.0, 0.3)
+		fade_tw.tween_property(_center_warning_panel, "scale", Vector2(1.5, 1.5), 0.3)
+		fade_tw.chain().tween_callback(func(): 
+			if _center_warning_panel != null:
+				_center_warning_panel.queue_free()
+				_center_warning_panel = null
+		)
 
 
 func _is_near(a: Vector2, b: Vector2, radius: float) -> bool:
 	return a.distance_to(b) <= radius
-
-
-func _show_victory_banner() -> void:
-	var map_id: String = ""
-	var map_name: String = "Dị Giới"
-	if dark_world != null:
-		map_id = dark_world.get_active_map_id()
-		map_name = dark_world.get_active_map_name()
-	var newly_unlocked: String = ""
-	if !map_id.is_empty() and progression != null and !progression.maps_cleared.has(map_id):
-		progression.maps_cleared.append(map_id)
-		var entries: Array[Dictionary] = dark_world.get_map_entries() if dark_world != null else []
-		for i in entries.size():
-			if String(entries[i].get("id", "")) == map_id and i + 1 < entries.size():
-				var next_tier: int = int(entries[i + 1].get("tier", i + 2))
-				var next_title: String = String(entries[i + 1].get("title", ""))
-				newly_unlocked = "Lv.%d · %s" % [next_tier, next_title]
-				break
-		_save_game(false)
-	_build_victory_overlay_if_needed()
-	if _victory_overlay == null:
-		return
-	var title_label := _victory_overlay.get_node_or_null("TitleLabel") as Label
-	var sub_label := _victory_overlay.get_node_or_null("SubLabel") as Label
-	if title_label != null:
-		title_label.text = "🏆 CHIẾN THẮNG!"
-	if sub_label != null:
-		var sub_text: String = "Đã dọn sạch: %s\nNhấn [R] để quay về Chợ Chiều" % map_name
-		if !newly_unlocked.is_empty():
-			sub_text += "\n🔓 Mở khoá: %s" % newly_unlocked
-		sub_label.text = sub_text
-	_victory_overlay.visible = true
-	var vp := get_viewport_rect().size
-	_victory_overlay.position = Vector2((vp.x - _victory_overlay.size.x) * 0.5, (vp.y - _victory_overlay.size.y) * 0.5)
-	var notice_text: String = "🏆 Dọn sạch %s! Nhấn [R] để rút về Chợ Chiều." % map_name
-	if !newly_unlocked.is_empty():
-		notice_text += "  🔓 Mở khoá: %s" % newly_unlocked
-	_show_top_notice(notice_text, 6.0)
-
-
-func _hide_victory_banner() -> void:
-	if _victory_overlay != null:
-		_victory_overlay.visible = false
-
-
-func _is_map_unlocked(map_id: String, index: int) -> bool:
-	if index <= 0:
-		return true
-	if progression == null or index >= _dark_map_ids.size():
-		return index == 0
-	var prev_id: String = _dark_map_ids[index - 1]
-	return prev_id != "" and progression.maps_cleared.has(prev_id)
-
-
-func _show_darkworld_defeat_notice(lost_money: int) -> void:
-	if hud_card == null:
-		return
-	var canvas_layer: Node = hud_card.get_parent()
-	if canvas_layer == null:
-		return
-
-	if _darkworld_defeat_overlay != null:
-		_darkworld_defeat_overlay.queue_free()
-		_darkworld_defeat_overlay = null
-
-	var panel := Panel.new()
-	panel.name = "DarkworldDefeatOverlay"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.size = Vector2(520, 200)
-
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.03, 0.03, 0.93)
-	style.border_width_left = 3
-	style.border_width_top = 3
-	style.border_width_right = 3
-	style.border_width_bottom = 3
-	style.border_color = Color(0.9, 0.25, 0.25, 0.85)
-	style.corner_radius_top_left = 16
-	style.corner_radius_top_right = 16
-	style.corner_radius_bottom_right = 16
-	style.corner_radius_bottom_left = 16
-	style.shadow_color = Color(0.7, 0.1, 0.1, 0.45)
-	style.shadow_size = 24
-	panel.add_theme_stylebox_override("panel", style)
-
-	var title := Label.new()
-	title.text = "☠️ YẾU QUÁ LUYỆN THÊM ĐII!!!"
-	title.add_theme_font_size_override("font_size", 36)
-	title.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3, 1.0))
-	title.add_theme_color_override("font_shadow_color", Color(0.4, 0.0, 0.0, 0.85))
-	title.add_theme_constant_override("shadow_offset_x", 0)
-	title.add_theme_constant_override("shadow_offset_y", 3)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(0, 26)
-	title.size = Vector2(520, 48)
-	panel.add_child(title)
-
-	var sep := ColorRect.new()
-	sep.color = Color(0.9, 0.25, 0.25, 0.28)
-	sep.position = Vector2(36, 84)
-	sep.size = Vector2(448, 2)
-	panel.add_child(sep)
-
-	var sub := Label.new()
-	var loss_text: String = "Mất %dk tiền" % lost_money if lost_money > 0 else "Không mất tiền"
-	sub.text = "%s — Đã rút lui về Chợ Chiều." % loss_text
-	sub.add_theme_font_size_override("font_size", 19)
-	sub.add_theme_color_override("font_color", Color(0.95, 0.75, 0.75, 1.0))
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.position = Vector2(16, 100)
-	sub.size = Vector2(488, 72)
-	panel.add_child(sub)
-
-	var vp: Vector2 = get_viewport_rect().size
-	canvas_layer.add_child(panel)
-	panel.position = Vector2((vp.x - panel.size.x) * 0.5, (vp.y - panel.size.y) * 0.5)
-	_darkworld_defeat_overlay = panel
-
-	var t := create_tween()
-	t.tween_interval(2.5)
-	t.tween_callback(func() -> void:
-		if _darkworld_defeat_overlay != null:
-			_darkworld_defeat_overlay.queue_free()
-			_darkworld_defeat_overlay = null
-	)
-
-
-func _show_hub_death_and_restart() -> void:
-	get_tree().paused = true
-	if hud_card == null:
-		get_tree().paused = false
-		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
-		return
-	var canvas_layer: Node = hud_card.get_parent()
-	if canvas_layer == null:
-		get_tree().paused = false
-		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
-		return
-
-	if _hub_death_overlay != null:
-		_hub_death_overlay.queue_free()
-		_hub_death_overlay = null
-
-	var panel := Panel.new()
-	panel.name = "HubDeathOverlay"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-
-	var vp: Vector2 = get_viewport_rect().size
-	panel.size = Vector2(600, 260)
-
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.02, 0.02, 0.96)
-	style.border_width_left = 3
-	style.border_width_top = 3
-	style.border_width_right = 3
-	style.border_width_bottom = 3
-	style.border_color = Color(0.95, 0.2, 0.2, 0.9)
-	style.corner_radius_top_left = 18
-	style.corner_radius_top_right = 18
-	style.corner_radius_bottom_right = 18
-	style.corner_radius_bottom_left = 18
-	style.shadow_color = Color(0.8, 0.1, 0.1, 0.5)
-	style.shadow_size = 32
-	panel.add_theme_stylebox_override("panel", style)
-
-	var title := Label.new()
-	title.text = "☠️ BẠN ĐÃ CHẾT"
-	title.add_theme_font_size_override("font_size", 42)
-	title.add_theme_color_override("font_color", Color(1.0, 0.22, 0.22, 1.0))
-	title.add_theme_color_override("font_shadow_color", Color(0.5, 0.0, 0.0, 0.9))
-	title.add_theme_constant_override("shadow_offset_x", 0)
-	title.add_theme_constant_override("shadow_offset_y", 3)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.position = Vector2(0, 30)
-	title.size = Vector2(600, 56)
-	panel.add_child(title)
-
-	var sep := ColorRect.new()
-	sep.color = Color(0.95, 0.2, 0.2, 0.3)
-	sep.position = Vector2(40, 98)
-	sep.size = Vector2(520, 2)
-	panel.add_child(sep)
-
-	var sub := Label.new()
-	sub.name = "SubLabel"
-	sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 3 giây..."
-	sub.add_theme_font_size_override("font_size", 20)
-	sub.add_theme_color_override("font_color", Color(0.95, 0.78, 0.78, 1.0))
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub.position = Vector2(20, 114)
-	sub.size = Vector2(560, 60)
-	panel.add_child(sub)
-
-	canvas_layer.add_child(panel)
-	panel.position = Vector2((vp.x - panel.size.x) * 0.5, (vp.y - panel.size.y) * 0.5)
-	_hub_death_overlay = panel
-
-	var t := create_tween()
-	t.tween_interval(1.0)
-	t.tween_callback(func() -> void:
-		sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 2 giây..."
-	)
-	t.tween_interval(1.0)
-	t.tween_callback(func() -> void:
-		sub.text = "Toàn bộ dữ liệu đã bị xóa.\nTrò chơi sẽ khởi động lại sau 1 giây..."
-	)
-	t.tween_interval(1.0)
-	t.tween_callback(func() -> void:
-		get_tree().paused = false
-		get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
-	)
 
 
 func _build_victory_overlay_if_needed() -> void:
@@ -2831,7 +3821,7 @@ func _build_victory_overlay_if_needed() -> void:
 
 	var sub := Label.new()
 	sub.name = "SubLabel"
-	sub.text = "Đã dọn sạch map!\nNhấn [R] để quay về Chợ Chiều"
+	sub.text = "Đã dọn sạch khu vực!\nNhấn [R] để quay về Chợ Chiều"
 	sub.add_theme_font_size_override("font_size", 18)
 	sub.add_theme_color_override("font_color", Color(0.95, 0.98, 0.88, 1.0))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2844,7 +3834,54 @@ func _build_victory_overlay_if_needed() -> void:
 	_victory_overlay = panel
 
 
+func _show_victory_banner() -> void:
+	var map_name: String = "Chợ chiều"
+	_build_victory_overlay_if_needed()
+	if _victory_overlay == null:
+		return
+	var title_label := _victory_overlay.get_node_or_null("TitleLabel") as Label
+	var sub_label := _victory_overlay.get_node_or_null("SubLabel") as Label
+	if title_label != null:
+		title_label.text = "🏆 CHIẾN THẮNG!"
+	if sub_label != null:
+		var sub_text: String = "Đã dọn sạch: %s\nNhấn [R] để quay về Chợ Chiều" % map_name
+		sub_label.text = sub_text
+	_victory_overlay.visible = true
+	var vp := get_viewport_rect().size
+	_victory_overlay.position = Vector2((vp.x - _victory_overlay.size.x) * 0.5, (vp.y - _victory_overlay.size.y) * 0.5)
+	var notice_text: String = "🏆 Dọn sạch %s! Nhấn [R] để rút về Chợ Chiều." % map_name
+	_show_top_notice(notice_text, 6.0)
+
+
+func _hide_victory_banner() -> void:
+	if _victory_overlay != null:
+		_victory_overlay.visible = false
+
+
+func _is_map_unlocked(map_id: String, index: int) -> bool:
+	return true
+
+
+func _show_darkworld_defeat_notice(lost_money: int) -> void:
+	return
+
+
+func _show_hub_death_and_restart() -> void:
+	_set_tree_paused(false)
+	get_tree().change_scene_to_file(START_MENU_SCENE_PATH)
+
+func _update_custom_map_nav_ui() -> void:
+	return
+func _on_map_nav_up() -> void:
+	return
+
+func _on_map_nav_down() -> void:
+	return
+
+
 func _show_dialogue(speaker: String, text: String) -> void:
+	if dialogue_panel == null or speaker_label == null or dialogue_label == null or continue_label == null:
+		return
 	dialogue_panel.visible = true
 	speaker_label.text = speaker
 	_dialogue_full_text = text
@@ -2856,6 +3893,8 @@ func _show_dialogue(speaker: String, text: String) -> void:
 
 
 func _hide_dialogue() -> void:
+	if dialogue_panel == null:
+		return
 	dialogue_panel.visible = false
 	_dialogue_full_text = ""
 	_dialogue_char_index = 0
@@ -2864,7 +3903,7 @@ func _hide_dialogue() -> void:
 
 
 func _update_dialogue(delta: float) -> void:
-	if !dialogue_panel.visible:
+	if dialogue_panel == null or !dialogue_panel.visible:
 		return
 
 	if _dialogue_char_index < _dialogue_full_text.length():
@@ -2874,17 +3913,19 @@ func _update_dialogue(delta: float) -> void:
 			_dialogue_char_index += 1
 			dialogue_label.text = _dialogue_full_text.substr(0, _dialogue_char_index)
 
-		continue_label.text = "Đang nói..."
+		if continue_label != null:
+			continue_label.text = "Đang nói..."
 		return
 
-	continue_label.text = "Nhấn E để tiếp"
+	if continue_label != null:
+		continue_label.text = "Nhấn E để tiếp"
 	_dialogue_linger_timer -= delta
 	if _dialogue_linger_timer <= 0.0:
 		_hide_dialogue()
 
 
 func _consume_dialogue_interaction() -> bool:
-	if !dialogue_panel.visible:
+	if dialogue_panel == null or !dialogue_panel.visible:
 		return false
 
 	if !Input.is_action_just_pressed("interact"):
@@ -2893,9 +3934,434 @@ func _consume_dialogue_interaction() -> bool:
 	if _dialogue_char_index < _dialogue_full_text.length():
 		_dialogue_char_index = _dialogue_full_text.length()
 		dialogue_label.text = _dialogue_full_text
-		continue_label.text = "Nhấn E để đóng"
+		if continue_label != null:
+			continue_label.text = "Nhấn E để đóng"
 		_dialogue_linger_timer = 2.4
 		return true
 
 	_hide_dialogue()
 	return true
+
+func _setup_settings_popup() -> void:
+	if save_game_button != null:
+		save_game_button.text = "⚙ Cài đặt"
+		if save_game_button.pressed.is_connected(_on_save_game_button_pressed):
+			save_game_button.pressed.disconnect(_on_save_game_button_pressed)
+		if not save_game_button.pressed.is_connected(_show_settings):
+			save_game_button.pressed.connect(_show_settings)
+
+	if music_toggle_button != null: music_toggle_button.visible = false
+	if back_to_menu_button != null: back_to_menu_button.visible = false
+
+	_settings_popup = Panel.new()
+	_settings_popup.custom_minimum_size = Vector2(400, 650)
+	_settings_popup.process_mode = Node.PROCESS_MODE_ALWAYS
+
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color(0.14, 0.17, 0.22, 0.95)
+	style.border_width_left = 3
+	style.border_width_right = 3
+	style.border_width_top = 3
+	style.border_width_bottom = 3
+	style.border_color = Color(1.0, 0.82, 0.30, 1.0)
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_left = 12
+	style.corner_radius_bottom_right = 12
+	_settings_popup.add_theme_stylebox_override("panel", style)
+
+	var margin = MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 25)
+	margin.add_theme_constant_override("margin_bottom", 25)
+	_settings_popup.add_child(margin)
+
+	var vbox = VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 18)
+	margin.add_child(vbox)
+
+	var title = Label.new()
+	title.text = "CÀI ĐẶT"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
+	vbox.add_child(title)
+
+	var btn_save = Button.new()
+	btn_save.text = "Lưu Game"
+	btn_save.pressed.connect(func(): _on_save_game_button_pressed(); _hide_settings())
+	vbox.add_child(btn_save)
+
+	# --- Sound Section ---
+	var separator = HSeparator.new()
+	separator.add_theme_constant_override("separation", 5)
+	vbox.add_child(separator)
+
+	var sound_card = PanelContainer.new()
+	var sound_style = StyleBoxFlat.new()
+	sound_style.bg_color = Color(0.20, 0.24, 0.30, 0.92)
+	sound_style.border_width_left = 1
+	sound_style.border_width_right = 1
+	sound_style.border_width_top = 1
+	sound_style.border_width_bottom = 1
+	sound_style.border_color = Color(0.58, 0.67, 0.78, 0.9)
+	sound_style.corner_radius_top_left = 10
+	sound_style.corner_radius_top_right = 10
+	sound_style.corner_radius_bottom_left = 10
+	sound_style.corner_radius_bottom_right = 10
+	sound_card.add_theme_stylebox_override("panel", sound_style)
+	vbox.add_child(sound_card)
+
+	var sound_margin = MarginContainer.new()
+	sound_margin.add_theme_constant_override("margin_left", 14)
+	sound_margin.add_theme_constant_override("margin_right", 14)
+	sound_margin.add_theme_constant_override("margin_top", 12)
+	sound_margin.add_theme_constant_override("margin_bottom", 12)
+	sound_card.add_child(sound_margin)
+
+	var sound_box = VBoxContainer.new()
+	sound_box.add_theme_constant_override("separation", 10)
+	sound_margin.add_child(sound_box)
+
+	var sound_title = Label.new()
+	sound_title.text = "ÂM THANH"
+	sound_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sound_title.add_theme_font_size_override("font_size", 16)
+	sound_title.add_theme_color_override("font_color", Color(1.0, 0.91, 0.45, 1.0))
+	sound_box.add_child(sound_title)
+
+	var row_bgm = HBoxContainer.new()
+	row_bgm.add_theme_constant_override("separation", 8)
+	sound_box.add_child(row_bgm)
+
+	var lbl_bgm = Label.new()
+	lbl_bgm.text = "Nhạc nền"
+	lbl_bgm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_bgm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row_bgm.add_child(lbl_bgm)
+
+	var state_bgm = Label.new()
+	state_bgm.text = "Bật" if AudioManager.bgm_enabled else "Tắt"
+	state_bgm.custom_minimum_size = Vector2(42, 0)
+	state_bgm.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row_bgm.add_child(state_bgm)
+
+	var btn_bgm = CheckButton.new()
+	btn_bgm.text = ""
+	btn_bgm.button_pressed = AudioManager.bgm_enabled
+	btn_bgm.focus_mode = Control.FOCUS_NONE
+	btn_bgm.toggled.connect(func(toggled_on: bool):
+		if AudioManager.bgm_enabled != toggled_on:
+			AudioManager.toggle_bgm()
+		state_bgm.text = "Bật" if toggled_on else "Tắt"
+	)
+	row_bgm.add_child(btn_bgm)
+
+	var row_sfx = HBoxContainer.new()
+	row_sfx.add_theme_constant_override("separation", 8)
+	sound_box.add_child(row_sfx)
+
+	var lbl_sfx = Label.new()
+	lbl_sfx.text = "Hiệu ứng"
+	lbl_sfx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_sfx.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row_sfx.add_child(lbl_sfx)
+
+	var state_sfx = Label.new()
+	state_sfx.text = "Bật" if AudioManager.sfx_enabled else "Tắt"
+	state_sfx.custom_minimum_size = Vector2(42, 0)
+	state_sfx.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row_sfx.add_child(state_sfx)
+
+	var btn_sfx = CheckButton.new()
+	btn_sfx.text = ""
+	btn_sfx.button_pressed = AudioManager.sfx_enabled
+	btn_sfx.focus_mode = Control.FOCUS_NONE
+	btn_sfx.toggled.connect(func(toggled_on: bool):
+		AudioManager.sfx_enabled = toggled_on
+		state_sfx.text = "Bật" if toggled_on else "Tắt"
+	)
+	row_sfx.add_child(btn_sfx)
+
+	var vol_label = Label.new()
+	vol_label.text = "Âm lượng tổng:"
+	vol_label.add_theme_font_size_override("font_size", 16)
+	vol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	sound_box.add_child(vol_label)
+
+	var vol_slider = HSlider.new()
+	vol_slider.min_value = 0.001
+	vol_slider.max_value = 1.0
+	vol_slider.step = 0.05
+	vol_slider.value = db_to_linear(AudioServer.get_bus_volume_db(0))
+	vol_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sound_box.add_child(vol_slider)
+
+	var vol_value = Label.new()
+	vol_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vol_value.text = str(int(round(vol_slider.value * 100.0))) + "%"
+	vol_value.add_theme_color_override("font_color", Color(0.84, 0.88, 0.95, 1.0))
+	sound_box.add_child(vol_value)
+
+	vol_slider.value_changed.connect(func(v: float):
+		AudioServer.set_bus_volume_db(0, linear_to_db(v))
+		vol_value.text = str(int(round(v * 100.0))) + "%"
+	)
+
+	var separator2 = HSeparator.new()
+	separator2.add_theme_constant_override("separation", 5)
+	vbox.add_child(separator2)
+	# --- End Sound ---
+
+	var btn_menu = Button.new()
+	btn_menu.text = "Về Menu Chính"
+	btn_menu.pressed.connect(func(): _set_tree_paused(false); _on_back_to_menu_button_pressed())
+	vbox.add_child(btn_menu)
+
+	var btn_quit = Button.new()
+	btn_quit.text = "Thoát Game"
+	btn_quit.pressed.connect(func(): get_tree().quit())
+	vbox.add_child(btn_quit)
+
+	var btn_close = Button.new()
+	btn_close.text = "Đóng"
+	btn_close.pressed.connect(_hide_settings)
+	vbox.add_child(btn_close)
+
+	var base_buttons = [btn_save, btn_menu, btn_quit, btn_close]
+	for btn in base_buttons:
+		btn.add_theme_font_size_override("font_size", 18)
+		btn.custom_minimum_size.y = 40
+		btn.focus_mode = Control.FOCUS_NONE
+
+	var btn_style = StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.27, 0.32, 0.40, 0.96)
+	btn_style.corner_radius_top_left = 7
+	btn_style.corner_radius_top_right = 7
+	btn_style.corner_radius_bottom_left = 7
+	btn_style.corner_radius_bottom_right = 7
+
+	var btn_style_hover = btn_style.duplicate()
+	btn_style_hover.bg_color = Color(0.35, 0.41, 0.51, 0.98)
+
+	for btn in base_buttons:
+		btn.add_theme_stylebox_override("normal", btn_style)
+		btn.add_theme_stylebox_override("hover", btn_style_hover)
+		btn.add_theme_stylebox_override("pressed", btn_style_hover)
+
+	btn_bgm.add_theme_font_size_override("font_size", 18)
+	btn_bgm.custom_minimum_size.y = 40
+	btn_sfx.add_theme_font_size_override("font_size", 18)
+	btn_sfx.custom_minimum_size.y = 40
+
+	_settings_popup.visible = false
+
+	var ui_node = get_node_or_null("UI")
+	if ui_node: ui_node.add_child(_settings_popup)
+
+
+func _setup_stall_repair_confirm_dialog() -> void:
+	if _stall_repair_confirm_dialog != null:
+		return
+	
+	var ui_node := get_node_or_null("UI")
+	if ui_node == null: return
+
+	# Lớp nền mờ (Background Dim) để làm nổi bật popup và chặn tương tác bên dưới
+	_stall_repair_bg_dim = ColorRect.new()
+	_stall_repair_bg_dim.name = "StallRepairDimBackground"
+	_stall_repair_bg_dim.color = Color(0, 0, 0, 0.45)
+	_stall_repair_bg_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stall_repair_bg_dim.visible = false
+	_stall_repair_bg_dim.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_node.add_child(_stall_repair_bg_dim)
+
+	# Panel chính
+	_stall_repair_confirm_dialog = Panel.new()
+	_stall_repair_confirm_dialog.name = "StallRepairCustomPopup"
+	_stall_repair_confirm_dialog.custom_minimum_size = Vector2(500, 220)
+	_stall_repair_confirm_dialog.size = _stall_repair_confirm_dialog.custom_minimum_size
+	_stall_repair_confirm_dialog.pivot_offset = _stall_repair_confirm_dialog.size / 2.0
+	_stall_repair_confirm_dialog.visible = false
+	_stall_repair_confirm_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	ui_node.add_child(_stall_repair_confirm_dialog)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.08, 0.1, 0.14, 0.98) # Màu tối sâu cực đẹp
+	panel_style.border_width_left = 2
+	panel_style.border_width_top = 2
+	panel_style.border_width_right = 2
+	panel_style.border_width_bottom = 2
+	panel_style.border_color = Color(0.2, 0.6, 1.0, 0.4) # Viền xanh neon mờ
+	panel_style.corner_radius_top_left = 24
+	panel_style.corner_radius_top_right = 24
+	panel_style.corner_radius_bottom_right = 24
+	panel_style.corner_radius_bottom_left = 24
+	panel_style.shadow_color = Color(0, 0, 0, 0.7)
+	panel_style.shadow_size = 40
+	panel_style.shadow_offset = Vector2(0, 10)
+	_stall_repair_confirm_dialog.add_theme_stylebox_override("panel", panel_style)
+
+	# VBox chứa nội dung
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vbox.add_theme_constant_override("separation", 25) # Tăng khoảng cách để bù cho việc bỏ tiêu đề
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stall_repair_confirm_dialog.add_child(vbox)
+
+	# Body text
+	_stall_repair_body_label = Label.new()
+	_stall_repair_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stall_repair_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stall_repair_body_label.add_theme_font_size_override("font_size", 20) # Tăng size chữ một chút cho nổi bật
+	_stall_repair_body_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+	_stall_repair_body_label.custom_minimum_size.x = 440
+	vbox.add_child(_stall_repair_body_label)
+
+	# HBox chứa nút
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 30)
+	vbox.add_child(hbox)
+
+	# Nút xác nhận
+	_stall_repair_ok_btn = Button.new()
+	_stall_repair_ok_btn.custom_minimum_size = Vector2(160, 45)
+	_stall_repair_ok_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_stall_repair_ok_btn.pressed.connect(_on_stall_repair_confirmed)
+	hbox.add_child(_stall_repair_ok_btn)
+	
+	var ok_style := StyleBoxFlat.new()
+	ok_style.bg_color = Color(0.1, 0.5, 0.25, 0.9) # Xanh lá chuyên nghiệp
+	ok_style.corner_radius_top_left = 12
+	ok_style.corner_radius_top_right = 12
+	ok_style.corner_radius_bottom_right = 12
+	ok_style.corner_radius_bottom_left = 12
+	_stall_repair_ok_btn.add_theme_stylebox_override("normal", ok_style)
+	
+	var ok_hover := ok_style.duplicate()
+	ok_hover.bg_color = Color(0.15, 0.65, 0.3, 1.0)
+	_stall_repair_ok_btn.add_theme_stylebox_override("hover", ok_hover)
+
+	# Nút hủy
+	_stall_repair_cancel_btn = Button.new()
+	_stall_repair_cancel_btn.text = "Để sau"
+	_stall_repair_cancel_btn.custom_minimum_size = Vector2(120, 45)
+	_stall_repair_cancel_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_stall_repair_cancel_btn.pressed.connect(_on_stall_repair_canceled)
+	hbox.add_child(_stall_repair_cancel_btn)
+	
+	var cancel_style := StyleBoxFlat.new()
+	cancel_style.bg_color = Color(0.3, 0.35, 0.4, 0.8)
+	cancel_style.corner_radius_top_left = 12
+	cancel_style.corner_radius_top_right = 12
+	cancel_style.corner_radius_bottom_right = 12
+	cancel_style.corner_radius_bottom_left = 12
+	_stall_repair_cancel_btn.add_theme_stylebox_override("normal", cancel_style)
+	
+	var cancel_hover := cancel_style.duplicate()
+	cancel_hover.bg_color = Color(0.4, 0.45, 0.5, 1.0)
+	_stall_repair_cancel_btn.add_theme_stylebox_override("hover", cancel_hover)
+
+func _show_settings() -> void:
+	if _settings_popup:
+		_settings_popup.visible = true
+		var screen_size = get_viewport_rect().size
+		_settings_popup.position = (screen_size - _settings_popup.custom_minimum_size) / 2.0
+		_set_tree_paused(true)
+
+func _hide_settings() -> void:
+	if _settings_popup:
+		var is_inventory_open = _bag_open if "_bag_open" in self else false
+		_settings_popup.visible = false
+		if not is_inventory_open:
+			_set_tree_paused(false)
+
+func _process_chili_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _chili_auto_use_timer > 0.0:
+		_chili_auto_use_timer -= get_process_delta_time()
+		if _chili_auto_use_timer <= 0.0:
+			_use_chili(_chili_types_list[_current_chili_index])
+
+func _process_smoke_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _tobacco_auto_use_timer > 0.0:
+		_tobacco_auto_use_timer -= get_process_delta_time()
+		if _tobacco_auto_use_timer <= 0.0:
+			_execute_smoke_action(_tobacco_types_list[_current_tobacco_index])
+
+func _process_food_hotkeys() -> void:
+	if _bag_open or _butcher_menu_open or _map_select_open or _dino_game_open:
+		return
+	if _meat_auto_use_timer > 0.0:
+		_meat_auto_use_timer -= get_process_delta_time()
+		if _meat_auto_use_timer <= 0.0:
+			_execute_meat_action(_meat_types_list[_current_meat_index])
+	if _veggie_auto_use_timer > 0.0:
+		_veggie_auto_use_timer -= get_process_delta_time()
+		if _veggie_auto_use_timer <= 0.0:
+			_execute_veggie_action(_veggie_types_list[_current_veggie_index])
+
+func _execute_smoke_action(tobacco_type: String) -> void:
+	if player == null or progression == null:
+		return
+	if player.stamina < 5.0:
+		_show_top_notice("❌ Không đủ thể lực!", 2.0)
+		return
+	if !progression.consume_tobacco(tobacco_type):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	player.stamina -= 5.0
+	player.stamina_changed.emit(player.stamina, player.stamina_max)
+	AudioManager.play_sfx("smoke")
+	var position: Vector2 = player.global_position
+	var pipe_tier: int = progression.smoke_tier
+	var stamina_gain: float = _get_tobacco_stamina_gain(tobacco_type, pipe_tier)
+	player.recover_stamina(stamina_gain)
+	var stun_time := progression.get_smoke_stun_time() * progression.get_tobacco_power_multiplier(tobacco_type)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is GangEnemy:
+			var enemy := node as GangEnemy
+			if enemy.global_position.distance_to(position) <= 180.0:
+				enemy.apply_stun(stun_time)
+	var buff_summary: String = _apply_smoke_combo_buff(tobacco_type, pipe_tier)
+	if hint_label:
+		hint_label.text = "Hút %s (Điếu T%d) | còn %d điếu" % [
+			progression.get_tobacco_display_name(tobacco_type),
+			pipe_tier,
+			progression.get_tobacco_count(tobacco_type)
+		]
+	_show_top_notice("🚬 Đã hút %s | %s" % [progression.get_tobacco_display_name(tobacco_type), buff_summary], 2.5)
+	_update_bag_panel()
+	_update_hud()
+
+func _execute_meat_action(type_name: String) -> void:
+	if player == null or progression == null: return
+	if !progression.consume_meat(type_name):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	var heal_amt = progression.get_meat_heal_amount(type_name)
+	player.heal(heal_amt)
+	if hint_label:
+		hint_label.text = "🥩 Đã ăn %s (+%.0f HP) | còn %d miếng" % [MEAT_DISPLAY_NAME[type_name], heal_amt, progression.get_meat_count(type_name)]
+	_show_top_notice("🥩 Đã ăn %s (+%.0f HP)" % [MEAT_DISPLAY_NAME[type_name], heal_amt], 2.0)
+	_update_bag_panel()
+	_update_hud()
+
+func _execute_veggie_action(type_name: String) -> void:
+	if player == null or progression == null: return
+	if !progression.consume_veggie(type_name):
+		_show_top_notice(EMPTY_ITEM_NOTICE)
+		return
+	var sta_amt = progression.get_veggie_stamina_recover(type_name)
+	player.recover_stamina(sta_amt)
+	if hint_label:
+		hint_label.text = "🥬 Đã ăn %s (+%.0f Thể lực) | còn %d món" % [VEGGIE_DISPLAY_NAME[type_name], sta_amt, progression.get_veggie_count(type_name)]
+	_show_top_notice("🥬 Đã ăn %s (+%.0f Thể Lực)" % [VEGGIE_DISPLAY_NAME[type_name], sta_amt], 2.0)
+	_update_bag_panel()
+	_update_hud()

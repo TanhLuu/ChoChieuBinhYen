@@ -11,11 +11,10 @@ const BGM_DARK         := preload("res://assets/audio/music/bgm_dark.wav")
 const BGM_HUB          := preload("res://assets/audio/music/bgm_hub.wav")
 const BGM_GUITAR       := preload("res://assets/audio/music/idoberg-relaxing-guitar-loop-v5-245859.mp3")
 const BGM_HUB_GUITAR   := preload("res://assets/audio/music/grand_project-kids-guitar-logo-470219.mp3")
-const BGM_HEM_NEON     := preload("res://assets/audio/music/bgm_hem_neon.wav")
+const BGM_KHU_TU_TRI   := preload("res://assets/audio/music/bgm_khu_tu_tri.wav")
 const BGM_KHO_HANG     := preload("res://assets/audio/music/bgm_kho_hang.wav")
 const BGM_SONG_BAI     := preload("res://assets/audio/music/bgm_song_bai.wav")
 const BGM_BEN_CANG_DEN := preload("res://assets/audio/music/bgm_ben_cang_den.wav")
-const BGM_PHO_BAO_KE   := preload("res://assets/audio/music/bgm_pho_bao_ke.wav")
 
 # --- preload SFX ---
 const SFX_ATTACK    := preload("res://assets/audio/sfx/sfx_attack.wav")
@@ -36,11 +35,10 @@ const SFX_BOSS_SKILL  := preload("res://assets/audio/sfx/sfx_boss_skill.wav")
 
 # Map ID → tên BGM key
 const MAP_BGM: Dictionary = {
-	"hem_neon":      "hem_neon",
+	"khu_tu_tri":      "khu_tu_tri",
 	"kho_hang":      "kho_hang",
 	"song_bai":      "song_bai",
 	"ben_cang_den":  "ben_cang_den",
-	"pho_bao_ke":    "pho_bao_ke",
 }
 
 # Map tên → stream
@@ -49,11 +47,10 @@ const BGM_MAP: Dictionary = {
 	"hub":           BGM_HUB,
 	"guitar":        BGM_GUITAR,
 	"hub_guitar":    BGM_HUB_GUITAR,
-	"hem_neon":      BGM_HEM_NEON,
+	"khu_tu_tri":    BGM_KHU_TU_TRI,
 	"kho_hang":      BGM_KHO_HANG,
 	"song_bai":      BGM_SONG_BAI,
 	"ben_cang_den":  BGM_BEN_CANG_DEN,
-	"pho_bao_ke":    BGM_PHO_BAO_KE,
 }
 
 const SFX_MAP: Dictionary = {
@@ -86,6 +83,7 @@ func play_map_bgm(map_id: String) -> void:
 @export var sfx_volume_db: float = 0.0
 
 var bgm_enabled: bool = true
+var sfx_enabled: bool = true
 var _music_player: AudioStreamPlayer
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_pool_size: int = 6
@@ -164,6 +162,8 @@ func toggle_bgm() -> bool:
 
 ## Phát SFX theo tên ("attack" | "dodge" | "smoke" | "spear").
 func play_sfx(sfx_name: String) -> void:
+	if not sfx_enabled:
+		return
 	if not SFX_MAP.has(sfx_name):
 		push_warning("AudioManager: không tìm thấy SFX '%s'" % sfx_name)
 		return

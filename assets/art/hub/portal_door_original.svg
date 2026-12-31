@@ -1,19 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="180" height="260" viewBox="0 0 180 260" shape-rendering="crispEdges">
   <rect width="180" height="260" fill="none"/>
-
   <rect x="30" y="30" width="120" height="200" fill="#f37ac6"/>
   <rect x="24" y="24" width="132" height="212" fill="none" stroke="#ffb9e6" stroke-width="8"/>
   <rect x="34" y="34" width="112" height="192" fill="none" stroke="#c23f97" stroke-width="6"/>
-
   <rect x="50" y="52" width="80" height="96" fill="#ffd6f0"/>
   <rect x="54" y="56" width="72" height="88" fill="#fff0fa"/>
-
   <rect x="48" y="170" width="84" height="44" fill="#e45eb4"/>
   <rect x="52" y="174" width="76" height="36" fill="#f68fd0"/>
-
   <rect x="120" y="188" width="8" height="8" fill="#ffe77a"/>
   <rect x="122" y="190" width="4" height="4" fill="#fff8c8"/>
-
   <rect x="16" y="10" width="148" height="12" fill="#ffd8f3" opacity="0.85"/>
   <rect x="10" y="236" width="160" height="10" fill="#814a72" opacity="0.5"/>
 </svg>

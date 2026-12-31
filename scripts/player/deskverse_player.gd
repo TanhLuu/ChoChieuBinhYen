@@ -22,6 +22,8 @@ const _TEX_WALK1: Texture2D = preload("res://assets/art/player_anh_walk1.svg")
 const _TEX_WALK2: Texture2D = preload("res://assets/art/player_anh_walk2.svg")
 const _TEX_ATTACK: Texture2D = preload("res://assets/art/player_anh_attack.svg")
 const _WALK_INTERVAL: float = 0.13  # seconds per walk frame (~7-8 FPS)
+const _BASE_SPRITE_Y: float = -6.0
+const _BASE_SPRITE_SCALE: Vector2 = Vector2(1.15, 1.15)
 
 var hp: float = 100.0
 var stamina: float = 100.0
@@ -86,14 +88,7 @@ func _handle_actions() -> void:
 	if Input.is_action_just_pressed("dodge"):
 		try_dodge()
 
-	if Input.is_action_just_pressed("smoke"):
-		const SMOKE_STAMINA_COST: float = 5.0
-		if stamina < SMOKE_STAMINA_COST:
-			return  # không đủ thể lực hút thuốc
-		stamina -= SMOKE_STAMINA_COST
-		stamina_changed.emit(stamina, stamina_max)
-		AudioManager.play_sfx("smoke")
-		smoke_used.emit(global_position)
+	
 
 
 func _process_timers(delta: float) -> void:
@@ -227,15 +222,36 @@ func _regen_stamina(delta: float) -> void:
 
 
 func _update_visual() -> void:
+	var moving: bool = velocity.length_squared() > 1.0
+	var time_s: float = float(Time.get_ticks_msec()) * 0.001
+	var bob_y: float = _BASE_SPRITE_Y
+	var scale_xy: Vector2 = _BASE_SPRITE_SCALE
+	var extra_rotation: float = 0.0
+
 	sprite.rotation = facing.angle() * 0.05
 	sprite.flip_h = facing.x < 0.0
 	
 	if _attack_cooldown > 0.0:
 		sprite.texture = _TEX_ATTACK
-	elif velocity.length_squared() > 1.0:
+		var attack_phase: float = 1.0 - clampf(_attack_cooldown / 0.18, 0.0, 1.0)
+		bob_y = _BASE_SPRITE_Y - 4.0 - sin(attack_phase * PI) * 2.0
+		scale_xy = Vector2(1.22, 1.08)
+		extra_rotation = 0.08 * signf(facing.x if absf(facing.x) > 0.01 else 1.0)
+	elif moving:
 		sprite.texture = _TEX_WALK1 if _walk_frame == 0 else _TEX_WALK2
+		bob_y = _BASE_SPRITE_Y + (-2.0 if _walk_frame == 0 else 1.5)
+		scale_xy = Vector2(1.08, 1.22) if _walk_frame == 0 else Vector2(1.20, 1.08)
+		extra_rotation = sin(time_s * 12.0) * 0.03
 	else:
 		sprite.texture = _TEX_IDLE
+		var breathe: float = sin(time_s * 3.4)
+		bob_y = _BASE_SPRITE_Y + breathe * 1.4
+		scale_xy = Vector2(1.13 - breathe * 0.01, 1.15 + breathe * 0.025)
+		extra_rotation = sin(time_s * 1.7) * 0.02
+
+	sprite.position = Vector2(0.0, bob_y)
+	sprite.scale = scale_xy
+	sprite.rotation += extra_rotation
 
 
 func set_upgrade_modifiers(damage_bonus: float, crit_bonus: float, damage_reduction: float) -> void:
@@ -289,3 +305,39 @@ func _play_cleaver_slash_effect() -> void:
 	fx_tween.parallel().tween_property(slash, "scale", Vector2(1.12, 1.12), 0.10)
 	fx_tween.parallel().tween_property(slash, "modulate:a", 0.0, 0.12)
 	fx_tween.tween_callback(slash.queue_free)
+
+var _speech_bubble: Label = null
+
+func say(message: String, duration: float = 3.0) -> void:
+	if _speech_bubble == null:
+		_speech_bubble = Label.new()
+		var style = StyleBoxFlat.new()
+		style.bg_color = Color.WHITE
+		style.border_width_left = 2
+		style.border_width_right = 2
+		style.border_width_top = 2
+		style.border_width_bottom = 2
+		style.border_color = Color.BLACK
+		style.corner_radius_top_left = 6
+		style.corner_radius_top_right = 6
+		style.corner_radius_bottom_left = 6
+		style.corner_radius_bottom_right = 6
+		style.content_margin_left = 12
+		style.content_margin_right = 12
+		style.content_margin_top = 8
+		style.content_margin_bottom = 8
+		_speech_bubble.add_theme_stylebox_override("normal", style)
+		_speech_bubble.add_theme_color_override("font_color", Color.BLACK)
+		_speech_bubble.z_index = 4000
+		_speech_bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(_speech_bubble)
+
+	_speech_bubble.text = message
+	_speech_bubble.position = Vector2(-_speech_bubble.size.x / 2, -100)
+	_speech_bubble.modulate.a = 1.0
+	_speech_bubble.show()
+
+	var tween = create_tween()
+	tween.tween_interval(duration)
+	tween.tween_property(_speech_bubble, "modulate:a", 0.0, 0.5)
+	tween.tween_callback(_speech_bubble.hide)
